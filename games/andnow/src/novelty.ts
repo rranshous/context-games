@@ -234,7 +234,8 @@ for (const f of files) {
   for (const m of r.movement) {
     never += m.never; all += m.n;
     // Only bodies that lived 100+ ticks count: a plan of short-lived bodies scores high on a few steps.
-    if (!m.longN || m.longN < 20) continue;
+    // A row without D (CM: a sky sprinter shedding toward death) sprints but never breeds: not a traveller.
+    if (!m.longN || m.longN < 20 || !nameOf(m.key).split('+')[0].includes('D')) continue;
     const speed = m.longNet! / m.longTicks!;
     if (speed > top) { top = speed; best = m; }
   }

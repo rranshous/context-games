@@ -124,6 +124,20 @@ The cross shape that held s3 at 5.9M was the step before the staircase. It had t
 - Median age 160–220 ticks.
 - 40–56% die in 300 ticks, mostly crushed by the pressure.
 
+**s1 went down too** (2026-11-30). Step −2 in s1 was empty until about 7.2M. Its population was 1 at 7.16M, 43 at 7.2M, 2,362 at 7.25M and 15,717 at 7.3M.
+- **The settlers.** They're `CDmM` sprinters in the `K` version of s1's third layout: the protection cell sits beside an `x`, which doubles the `K` to armor 2, exactly what step −2 needs. `CDmM+BCKMMxxx` reached the top 10 at 7.33M (1,346 bodies, 1,344 of them at step −2). At 7.3M there were 10,499 armored `CDmM` at step −2, plus about 2,900 armored husks.
+- **Slower lives, as in s3 and s4.** Over 200 ticks:
+  - The deep sprinters lose 18% and have 0.75 children each.
+  - The sky sprinters at step 4 lose 58% and have 1.50 each.
+- **The crushed are its starving.** "Core crushed" rose from 0.2% to 7.5% of s1's deaths. In a 200-tick replay from 7.3M:
+  - 7,493 of 7,755 crushed deaths were at step −2.
+  - The victims shed code first and their `K`/`x` last, then are crushed once the armor is gone. A typical victim is a husk like `DmM+Kx` that loses its `K` and dies as `m` or `D`. It's starvation under another name, as with the sky's "starved".
+  - The `Dm` and `m` husk rows rose with it: 773 of `Dm`'s 2,192 bodies and 430 of `m`'s 998 are at step −2, where there were none at 7.16M.
+
+  ![](img/survey/deep-s1.png)
+
+  *s1's deep sprinter: `xK` at the end of the second row, armor 2.* [In the viewer (7.3M)](http://lilg:8765/?climb=1&w=climber,diver,hunter&seed=1&bake=runs/bake/climb7-s1&t=7300000&pick=756059016)
+
 ### Lookers and their masts (s2)
 
 | `CLDM` looker | `CTDM` | `C5:mMMD` crawler |
@@ -156,7 +170,7 @@ Below, the densest patch of s2: masts hanging side by side, and a row of `CLDM` 
 - **Where and how it does.** 99% live at step 4. A 200-tick replay at 2.076M compared it with `CLDM`:
   - survival at step 4: 0.236, against 0.212 for `CLDM` at the same step;
   - children: 0.28 a body, against `CLDM`'s 0.15 overall. Most `CLDM` live higher, at steps 5–6, so that comparison flatters `LDMC`.
-- **It crowds itself.** Its colonies are dense (669 measured bodies in 102 tiles), and it does worse beside its own row: −0.15, −0.23, −0.27 over three scans, reaching z −3.8 at 2.076M. Still climbing at 2.089M (1,878), and still crowding itself (−0.22, z −3.4).
+- **It crowds itself.** Its colonies are dense (669 measured bodies in 102 tiles), and it does worse beside its own row: −0.15, −0.23, −0.27 over three scans, reaching z −3.8 at 2.076M. Still climbing at 2.089M (1,878), and still crowding itself (−0.22, z −3.4). **Then it crashed:** 1,599 (2.1M) → 18 (2.15M) → 4 (2.2M). By 2.1M it was doing worse than the `CLDM` around it at step 4 (survival plus children 0.46 against 0.51; its 2.076M edge had reversed), and `CLDM` filled its tiles at the same density. Its fall has nothing to do with the crawlers, which live 4,000 rows lower.
 - At 2.1M: 1,599 bodies, all at step 4. Not every one has the foot: one of the two examples drawn there had move 1. [An `LDMC` with its foot in the viewer (2.1M)](http://lilg:8765/?climb=1&w=climber,diver,hunter&seed=2&bake=runs/bake/climb7-s2&t=2100000&pick=2803306648)
 
 ![](img/survey/looker-ldmc-s2.png)
@@ -220,6 +234,22 @@ T-crawlers at step 3, where they're densest, with lookers' masts among them.
   - survival plus children: 1.08 each.
 
   A scan at 2.057M found `C9` doing worse beside `Ce` (−0.37, z −3.1), which is the wrong way round to explain the swing.
+- **A sweep: the doubled foot** (2026-11-30, 2.1M → 2.2M). `C9:mMMD` fell from 7,530 to 974 while `mm` rows rose in every family (`CfmmMMD`, `C1mmMMD`, `C:mmMMD`, `C5mmMMD`). The rows weren't the cause. A second `x` on the foot did it: it sits on the right of the foot `M`, so the foot reads `xMx` and the `M` is doubled twice over.
+  - **What it gives.** Move 18 against 10, and pace 5.2–5.8 against 3.0–3.5.
+  - **It's selected.** In 200-tick replays at 2.1M, 2.15M and 2.2M, carriers had 0.37–0.44 children a body against 0.26–0.30 without, at the same survival (0.74 against 0.77). Survival plus children came to 1.12–1.18 against 1.01–1.08, about 7% better every time.
+  - **It took over.** The share of crawlers carrying it went 15% → 40% → 62%. The crawler total held at about 17,700, so carriers replaced the rest.
+  - **Gained over and over.** A child gains the `x` 0.4–1% of the time and loses it about 4%, so it isn't one founder's line. At 2.1M nearly all carriers were `C9`, while `CfmmMMD` had none among 795 bodies; by 2.15M `CfmmMMD` had 1,100. Each family picked it up locally.
+  - **Why the rows moved.** At 2.1M the east half was a `C9:mMMD` monoculture, and the west was `Ce` mixed with `mm` colonies.
+    - In the west the sweep ran through the `mm` colonies, so `mm` rows went from 2,686 to 7,177 bodies and `:` rows from 6,268 to 1,633.
+    - In the east the carriers that won happened to carry other digits.
+    - The `:`/`m` slot itself almost never mutates (1–2 changes in about 10,000 parent–child pairs), and rows drift fast, so the rows were labels that rode along.
+  - **Ruled out:** a change of steps (the step map is the same tile for tile), a predator (deaths are flat), and one lineage taking over.
+
+  ![](img/survey/crawler-foot-s2.png)
+
+  *Left: a `C:mmMMD` with the doubled foot (`xMx`). Right: a `C9:mMMD` without it. Redrawn from the replay's text dump, so the plain cells' places are approximate.*
+
+  [Rising: a `C:mmMMD` with the doubled foot, move 18 (2.2M)](http://lilg:8765/?climb=1&w=climber,diver,hunter&seed=2&bake=runs/bake/climb7-s2&t=2200000&pick=3432872584) · [a `CfmmMMD` with it](http://lilg:8765/?climb=1&w=climber,diver,hunter&seed=2&bake=runs/bake/climb7-s2&t=2200000&pick=3331392332) · [falling: a `C9:mMMD` without it, move 10](http://lilg:8765/?climb=1&w=climber,diver,hunter&seed=2&bake=runs/bake/climb7-s2&t=2200000&pick=3209650209)
 
   ![](img/survey/crawler-ce-s2.png)
 
@@ -402,6 +432,9 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-11-24 | s2 | `Ce` crawlers halving while `C9` doubles is drift: same survival plus children (1.08) | [The crawler's digit](#the-crawlers-digit-doesnt-matter-s2) |
 | 2026-11-24 | s1, s3 | Growers touching sprinters lean better, and the sprinters a little worse, scan after scan: a weak form of s2/s4's smothering | [Ecology scan](#what-the-ecology-scan-found) |
 | 2026-11-25 | s2 | `LDMC`: an old looker line with an `xM` foot (pace about 1.8 against 0.67) rising at step 4, 150 → 1,542; it crowds itself | [`LDMC`](#ldmc-a-faster-looker-from-an-old-line-s2) |
+| 2026-11-30 | s4 | Step 6 boomed five-fold (10k → 52k), all short-lived lookers; starvation is now 48% of deaths, the same sink, only bigger | [Up high, the insulated starve](#up-high-the-insulated-starve-outright-s4) |
+| 2026-11-30 | s2 | A selective sweep: a second `x` on the crawlers' foot (`xMx`, move 18 against 10) is gained again and again, gives about 7% more survival plus children, and went from 15% to 62% of crawlers; the row swings rode along | [The crawler's digit](#the-crawlers-digit-doesnt-matter-s2) |
+| 2026-11-30 | s1 | Sprinters settled step −2 (1 → 15,717 bodies, armor 2 from `xK`); its starving are the new "core crushed" deaths (0.2% → 7.5%) | [Deep sprinters](#deep-sprinters) |
 
 ## How they interact
 
@@ -531,6 +564,20 @@ At steps 5–6 the burn outruns the shedding. A 12-cell body at step 6 burns abo
 
 [A step-6 looker that sheds to `LMD` and starves 21 ticks later (2.0M)](http://lilg:8765/?climb=1&w=climber,diver,hunter&seed=4&bake=runs/bake/climb7-s4&t=2000000&pick=1218716775)
 
+- **Step 6 boomed five-fold** (2026-11-30, 2.1M → 2.2M). s4 grew from 196k to 246k bodies, and nearly all of the gain was at step 6, which went from 10,062 to 51,814 bodies. Steps −2 to 5 barely moved, and no new step opened (the top is still 6).
+  - **Who.** `CLMD` lookers went from 6,088 to 33,617, and their `LMD` husks from 1,455 to 7,702. `CxLMD` reappeared there (263). Step 5's `CLMD` fell from 17,150 to 13,215 while `CmMD` there rose from 23,812 to 27,263, so the lookers didn't take a step from the sprinters.
+  - **The same sink, only bigger.** Step 6 is still a churn of lookers that live about 30 ticks:
+    - 0.3% of them survive a 200-tick replay;
+    - each body dies 8.0 times in 200 ticks (8.4 at 2.1M), its place taken by a new birth;
+    - starved deaths there went from 71k to 340k per 200 ticks, still about 84% of step 6's deaths;
+    - 334k looker births at step 6 per 200 ticks keep it filled.
+
+    That's why starvation rose to 48% of s4's deaths, and deaths per body overall from 2.29 to 3.48.
+  - **Layouts.** They're the same inner-`I` (`xMxI`) layouts as before, and very varied: the top plan is 33 bodies out of 33.6k. Only the growers (`CGMD`, `CLMG`, `CLGD`) survive at step 6, at 86–93%.
+  - **Why now is open.** Step 6 is the biggest step (20.6M cells) and mostly empty, so the churn may just be spreading across more of it. Occupied tiles weren't counted.
+
+  [A typical step-6 looker (2.2M)](http://lilg:8765/?climb=1&w=climber,diver,hunter&seed=4&bake=runs/bake/climb7-s4&t=2200000&pick=1662668796)
+
 ### Height sets the pace of life
 
 - **Survival trades against births** across plans in every run (r −0.68 to −0.96, survival + births near 1.2–1.3). The axis is height. Step predicts survival at r −0.94 (s1) and −0.92 (s2). Fast forms only look short-lived because they live high, and within a step pace stops predicting survival.
@@ -555,7 +602,7 @@ At steps 5–6 the burn outruns the shedding. A 12-cell body at step 6 burns abo
 
 ### The farthest travellers go east because the stack is empty
 
-About 90% of the scans' farthest travellers go straight east. The table ranks by net distance, so it only catches bodies whose heading never changes, and that is usually east. Popping an empty stack gives 0, which is east. Rows that lost the instruction setting their heading (`CDM`, `CM`, `M`, `CD_M`…) go straight east forever, and the few west and south travellers are the same with another constant left on the stack (`CD2M`, `CMD5`). The main sprinter rows head every way about equally. Right after a meal a store at its cap reads as east, then north, west and south as it burns, but that's only about 1% of moves. The fastest sustained mover found so far is one of these: s4's `CMD+BCIIMMnxxxx`, a sprinter that lost its `m`, at 0.82 cells a tick net over 100+ ticks (35 bodies, 2.0M).
+About 90% of the scans' farthest travellers go straight east. The table ranks by net distance, so it only catches bodies whose heading never changes, and that is usually east. Popping an empty stack gives 0, which is east. Rows that lost the instruction setting their heading (`CDM`, `CM`, `M`, `CD_M`…) go straight east forever, and the few west and south travellers are the same with another constant left on the stack (`CD2M`, `CMD5`). The main sprinter rows head every way about equally. Right after a meal a store at its cap reads as east, then north, west and south as it burns, but that's only about 1% of moves. The fastest sustained mover found so far is one of these: s4's `CMD+BCIIMMnxxxx`, a sprinter that lost its `m`, at 0.82 cells a tick net over 100+ ticks (35 bodies, 2.0M). s1's `CM` (0.725 cells a tick at 7.33M) is the same thing gone further: a sky `CDmM` partway through shedding, with no `m` and no `D`. It keeps the doubled-`M` staircase and runs east until it dies, sterile; 21 of 143 lived out the replay and none bred. Since 2026-11-30 the speed record skips rows without a `D`.
 
 ## Method and caveats
 
