@@ -3049,3 +3049,11 @@ Scan 7:47–8:36pm on all four: s1 t7357000, s2 t2236000, s3 t8115000, s4 t22390
 - **s1: `CmM`** (1,236) is new as a row, but it's a husk of `CDmM` (it lacks the `D`), most likely the new step −2 colony's starving bodies shedding.
 - **s2:** `C5mmMMD` (1,361 → 2,244) and `C9:mMMD` (974 → 1,466) are rising: crawler labels again, as the doubled-foot sweep carries on through them. `C9:mMMD` is coming back from its crash.
 - **Known:** kin bites (`m?MM` husks and `C1m?MMD` biting their own lineage, `CL]D` biting `CLMD`), a sterile `CmM|` killing 3 `C4SDTM`, and vandals writing into their children (`CLW`, `mWD`, `CLWD`).
+
+## Discovery round 25 (2026-12-01 morning)
+
+Scan 7:47–8:36am on all four: s1 t7398000, s2 t2253000, s3 t8162000, s4 t2251000. Nothing new in kind.
+- **s1:** `C` and `CM` (about 1,300 each) are new as rows, but both are husks of `CDmM`, more of the step −2 colony's starving shedding. `0` and `1` written into others: new to s1, already known in s2.
+- **s2:** `C5mmMMD` climbed steadily (57 → 1,361 → 2,244 → 3,556), and `C:mmMMD` and `Ce:mMMD` fell. These are label swings in the crawler: all the `…mMMD` rows together held at about 17,100 across the last three scans.
+- **Known:** kin bites (`CL|M`, `CM]`), the `CCA4mxB` biter biting `C6SDTM`, a `CWMD` vandal writing into its children, and `CGDM` growers crowding themselves.
+- **Detector: label shifts.** A row's family is the rows of the same length that differ from it in at most two glyphs. Rising, falling and steady-climbing notes now say when the family total held within 15%: the row swung but the kind didn't. Tested on the last eight s2 scans with a scratch ledger. It marks every crawler swing since 2.1M (including `C9:mMMD`'s crash, which was the foot sweep riding through that label), but not `LDMC`'s crash.
