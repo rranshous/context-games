@@ -3042,3 +3042,10 @@ The 12-hour cron had expired after 7 days (no rounds 11-27 to 11-29). Robby resu
 - **s1's `CM` speed record (0.725) isn't a traveller:** it's a sky sprinter shedding toward death, with no `m` (so it heads east) and no `D` (sterile).
 - **Known:** vandals (`CLWM` writing `^`, `FmWD`), thread giants (s1 `0R` and `W`; s2 `G<`, `C1[M`, `[DM`, `2[DM`; s3 `Iv`; s4 `C]D`, `^m`, and `CLMv` at 1,081 cells). `CLM` (sterile) rose steadily in s4 with the step-6 churn.
 - **Detector:** speed records skip rows without a `D`. They breed nothing, so a sprint toward death isn't a traveller.
+
+## Discovery round 24 (2026-11-30 evening)
+
+Scan 7:47–8:36pm on all four: s1 t7357000, s2 t2236000, s3 t8115000, s4 t2239000. Nothing new in kind. (My waiter's pattern left out the seconds and never fired, so this round was read the next morning.)
+- **s1: `CmM`** (1,236) is new as a row, but it's a husk of `CDmM` (it lacks the `D`), most likely the new step −2 colony's starving bodies shedding.
+- **s2:** `C5mmMMD` (1,361 → 2,244) and `C9:mMMD` (974 → 1,466) are rising: crawler labels again, as the doubled-foot sweep carries on through them. `C9:mMMD` is coming back from its crash.
+- **Known:** kin bites (`m?MM` husks and `C1m?MMD` biting their own lineage, `CL]D` biting `CLMD`), a sterile `CmM|` killing 3 `C4SDTM`, and vandals writing into their children (`CLW`, `mWD`, `CLWD`).
