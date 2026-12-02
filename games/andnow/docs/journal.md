@@ -3064,3 +3064,9 @@ Scan 7:47–8:37pm on all four: s1 t7440000, s2 t2269000, s3 t8208000, s4 t22630
 - **s1:** a thread giant running row `C` (548 cells, thread 539×5), a kind first seen in s3. `#` and `|` are written into others, as in s2.
 - **s2:** `C9mmMMD` is rising (679 → 1,218). The new note marks it as a label shift: the crawler family held at about 17,000.
 - **Known:** kin bites (`CM[4` in s3; `CL?D` in s4, killing 3 of its own `CLMD` kin), and s4 vandals writing dots into their children and kin (`CWMD`, `WmMD`).
+
+## Discovery round 27 (2026-12-02 morning)
+
+Scan 7:47–8:37am on all four: s1 t7482000, s2 t2286000, s3 t8255000, s4 t2275000. Nothing new in kind.
+- **Known:** a thread giant running row `CL|D` in s4 (851 cells, thread 837×6). A `CLDW` vandal in s2 writes dots into its children. Kin bites: `C9BM` on `CDmM` (s1), `CM?m` on `CMDm` (s3), and `CLM?` on `CLMD` and `CmM?` on `CmMD` (s4).
+- **Detector: kin bites go on one line.** Most new bite and kill pairs each round are a mutant biting its own kin. These now go on one line per seed ("kin bites by near-mutants of their prey: …"): the biter's row is at most two glyphs off its prey's, or a part of it, and none of the bites are on other lineages. They're still remembered in the ledger. Tested on this round's four scans with a scratch ledger: all four of this round's bite lines collapse, and the vandal stays.

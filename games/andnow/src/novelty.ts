@@ -142,11 +142,23 @@ for (const f of files) {
     const k = `${rowOf(b.pair[0])} → ${rowOf(b.pair[1])}`, e = bites.get(k) ?? { hits: 0, killed: 0, rel: b.rel, rows: [rowOf(b.pair[0]), rowOf(b.pair[1])] };
     e.hits += b.hits; e.killed += b.killed; e.ex ??= b.ex; bites.set(k, e);
   }
+  // Most new bite pairs each round are a mutant of a row biting its own kin (CLM? → CLMD, CM?m → CMDm):
+  // its row at most two glyphs off its prey's, or a part of it, and no other lineage. Those go on one line.
+  const near = (a: string, b: string) => partOf(a, b) || partOf(b, a) || (a.length === b.length && [...a].filter((g, i) => g !== b[i]).length <= 2);
+  const kinNew: string[] = [];
   for (const [k, e] of bites) {
     const ex = e.ex ? ` [example](${link(seed, e.ex.t, e.ex.by)})` : '';
-    if (e.hits >= 10) note(seed, 'bite', k, where, `bites **${k}**: ${e.hits} in ${r.ticks} ticks (${e.rel})${ex}${known(...e.rows)}`);
-    if (e.killed >= 3) note(seed, 'kill', k, where, `kills **${k}**: ${e.killed}${ex}${known(...e.rows)}`);
+    const kinMut = !/other/.test(e.rel) && near(e.rows[0], e.rows[1]);
+    const say = (kind: string, text: string, short: string) => {
+      if (!kinMut) return note(seed, kind, k, where, text);
+      const s = ledger.seen[`${kind}|${k}`];
+      if (!s) { ledger.seen[`${kind}|${k}`] = { first: where, seeds: [seed] }; kinNew.push(short); }
+      else if (!s.seeds.includes(seed)) s.seeds.push(seed);
+    };
+    if (e.hits >= 10) say('bite', `bites **${k}**: ${e.hits} in ${r.ticks} ticks (${e.rel})${ex}${known(...e.rows)}`, `${k} (${e.hits} bites)`);
+    if (e.killed >= 3) say('kill', `kills **${k}**: ${e.killed}${ex}${known(...e.rows)}`, `${k} (${e.killed} kills)`);
   }
+  if (kinNew.length) at(seed).everNew.push(`kin bites by near-mutants of their prey: ${kinNew.join(', ')}`);
 
   // Code written into others, by row pair, and which glyphs.
   type W = { n: number; victims: number; glyphs: Map<string, number>; rel: string; ex?: Report['writes'][0]['ex'] };
