@@ -3057,3 +3057,10 @@ Scan 7:47–8:36am on all four: s1 t7398000, s2 t2253000, s3 t8162000, s4 t22510
 - **s2:** `C5mmMMD` climbed steadily (57 → 1,361 → 2,244 → 3,556), and `C:mmMMD` and `Ce:mMMD` fell. These are label swings in the crawler: all the `…mMMD` rows together held at about 17,100 across the last three scans.
 - **Known:** kin bites (`CL|M`, `CM]`), the `CCA4mxB` biter biting `C6SDTM`, a `CWMD` vandal writing into its children, and `CGDM` growers crowding themselves.
 - **Detector: label shifts.** A row's family is the rows of the same length that differ from it in at most two glyphs. Rising, falling and steady-climbing notes now say when the family total held within 15%: the row swung but the kind didn't. Tested on the last eight s2 scans with a scratch ledger. It marks every crawler swing since 2.1M (including `C9:mMMD`'s crash, which was the foot sweep riding through that label), but not `LDMC`'s crash.
+
+## Discovery round 26 (2026-12-01 evening)
+
+Scan 7:47–8:37pm on all four: s1 t7440000, s2 t2269000, s3 t8208000, s4 t2263000. Nothing new in kind; the quietest round yet.
+- **s1:** a thread giant running row `C` (548 cells, thread 539×5), a kind first seen in s3. `#` and `|` are written into others, as in s2.
+- **s2:** `C9mmMMD` is rising (679 → 1,218). The new note marks it as a label shift: the crawler family held at about 17,000.
+- **Known:** kin bites (`CM[4` in s3; `CL?D` in s4, killing 3 of its own `CLMD` kin), and s4 vandals writing dots into their children and kin (`CWMD`, `WmMD`).
