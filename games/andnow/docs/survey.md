@@ -177,6 +177,23 @@ Below, the densest patch of s2: masts hanging side by side, and a row of `CLDM` 
 
 *An `LDMC` looker at step 4: the row on top, the mast hanging from the `L`, and the `xM` foot at the bottom.*
 
+#### `CmDM`: a looker with `m` for `L`, holding step 3 (s2)
+
+*Found 2026-12-03.* Under 300 bodies until 2.25M, then it climbed steadily: 460 → 974 → 3,313 → 4,709 (2.315M). `CLDM` held at about 133k throughout.
+- **The row.** It's `CLDM` with an `m` where the `L` is. The mast still hangs from that second cell (`B`, `C`, a few plain cells), with the foot at the bottom.
+- **A walking foot, like `LDMC`'s.** The three drawn at 2.3M all carry an `M` on the foot beside an `x`, one of them `MxMx`. That gives move 9–11 and pace 3–4.4, where most `CLDM` have move 1–5 and pace 0.6–2.
+- **A young line living low.** Median generation about 4,350 against `CLDM`'s 27,800. The oldest living one was born at 2.298M, and 1,682 of its 3,100 bodies have a `CmDM` parent. It lives longer (median age 179 ticks against 39).
+- **Where and how it does.** 92% live at step 3, the bottom of the lookers' range, where `CLDM` has only 3,116 of its 133k. In a 200-tick replay at 2.3M:
+  - survival at step 3 was 0.517, against 0.412 for `CLDM` there;
+  - it had 0.36 children a body, against `CLDM`'s 0.16 overall;
+  - higher up it does as badly as `CLDM` (step 6: 0.016 against 0.004).
+- **So it has taken the lowest step**, which the lookers hardly used. It doesn't crowd `CLDM` (z within ±2 either way) and crowds itself only a little (z −1.6). Unlike `LDMC`, it isn't sharing `CLDM`'s step; `LDMC` crashed once `CLDM` filled its tiles.
+- [A `CmDM` at step 3 in the viewer (2.3M)](http://lilg:8765/?climb=1&w=climber,diver,hunter&seed=2&bake=runs/bake/climb7-s2&t=2300000&pick=3684668792)
+
+![](img/survey/looker-cmdm-s2.png)
+
+*A `CmDM` looker at step 3: the row on top, the mast hanging from the `m`, and the `xM` foot over the `Ix` at the bottom.*
+
 #### Hungry lookers shed their row (s2)
 
 *Found 2026-11-16.*
@@ -435,6 +452,7 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-11-30 | s4 | Step 6 boomed five-fold (10k → 52k), all short-lived lookers; starvation is now 48% of deaths, the same sink, only bigger | [Up high, the insulated starve](#up-high-the-insulated-starve-outright-s4) |
 | 2026-11-30 | s2 | A selective sweep: a second `x` on the crawlers' foot (`xMx`, move 18 against 10) is gained again and again, gives about 7% more survival plus children, and went from 15% to 62% of crawlers; the row swings rode along | [The crawler's digit](#the-crawlers-digit-doesnt-matter-s2) |
 | 2026-11-30 | s1 | Sprinters settled step −2 (1 → 15,717 bodies, armor 2 from `xK`); its starving are the new "core crushed" deaths (0.2% → 7.5%) | [Deep sprinters](#deep-sprinters) |
+| 2026-12-03 | s2 | `CmDM`: a young looker line (`m` for `L`, an `xM` foot) climbing 267 → 4,709 by taking step 3, where it survives better (0.52 against 0.41) and has more children than `CLDM` | [`CmDM`](#cmdm-a-looker-with-m-for-l-holding-step-3-s2) |
 
 ## How they interact
 
