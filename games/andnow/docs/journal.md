@@ -3070,3 +3070,11 @@ Scan 7:47–8:37pm on all four: s1 t7440000, s2 t2269000, s3 t8208000, s4 t22630
 Scan 7:47–8:37am on all four: s1 t7482000, s2 t2286000, s3 t8255000, s4 t2275000. Nothing new in kind.
 - **Known:** a thread giant running row `CL|D` in s4 (851 cells, thread 837×6). A `CLDW` vandal in s2 writes dots into its children. Kin bites: `C9BM` on `CDmM` (s1), `CM?m` on `CMDm` (s3), and `CLM?` on `CLMD` and `CmM?` on `CmMD` (s4).
 - **Detector: kin bites go on one line.** Most new bite and kill pairs each round are a mutant biting its own kin. These now go on one line per seed ("kin bites by near-mutants of their prey: …"): the biter's row is at most two glyphs off its prey's, or a part of it, and none of the bites are on other lineages. They're still remembered in the ledger. Tested on this round's four scans with a scratch ledger: all four of this round's bite lines collapse, and the vandal stays.
+
+## Discovery round 28 (2026-12-02 evening)
+
+Scan 7:47–8:51pm on all four: s1 t7521000, s2 t2301000, s3 t8299000, s4 t2286000.
+- **s2: `CmDM` climbing steadily** (267 → 298 → 460 → 974 → 3,313 since 2.236M), on 60 → 194 tiles in the last scan. Its row is the looker's `CLDM` with an `m` where the `L` is, so a looker that may have lost its eye; `mDM` husks (25) appeared with it. `CLDM` held at about 133k, and the lookers grew by about 2.5k, about what `CmDM` gained. No crowding against `CLDM` either way (z within ±2). It's too rare for the top-40 plans and movement rows, so the scan alone can't say what it does. The 2.3M replay comparing it with `CLDM` was stopped by Claude Code because the machine was low on memory (bakes plus a scan used 22 of 31 GB); it's not rerun and is left for the next round. The family note doesn't apply: rows under five glyphs have no family.
+- **s4:** a new top-10 looker plan `CLMD+BCIIMxxxx` (476), double insulation (the shape that's common in s2's `CLDM+BCIIMxx`), and its husk `mMD+BIMnxxx`.
+- **s3:** `C4SDTM` and `C6SDTM`, two digit variants, flipped from amensalism to competition (z −3.4 and −3.2).
+- **Known:** kin bites in s2 and s4, a `]MD` husk writing dots, and `C5mmMMD` crowding itself.
