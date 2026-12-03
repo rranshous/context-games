@@ -3078,3 +3078,10 @@ Scan 7:47–8:51pm on all four: s1 t7521000, s2 t2301000, s3 t8299000, s4 t22860
 - **s4:** a new top-10 looker plan `CLMD+BCIIMxxxx` (476), double insulation (the shape that's common in s2's `CLDM+BCIIMxx`), and its husk `mMD+BIMnxxx`.
 - **s3:** `C4SDTM` and `C6SDTM`, two digit variants, flipped from amensalism to competition (z −3.4 and −3.2).
 - **Known:** kin bites in s2 and s4, a `]MD` husk writing dots, and `C5mmMMD` crowding itself.
+
+## Discovery round 29 (2026-12-03 morning)
+
+Scan 7:47–8:51am on all four: s1 t7554000, s2 t2315000, s3 t8335000, s4 t2295000. Nothing new in kind.
+- **s2: `CmDM` is still climbing**, 3,313 → 4,709 (1.42×, under the rising note's 1.5×; `CLDM` is at 132,874). The 2.3M replay was tried again with 14 GB free and was stopped for memory a second time: with the replay loaded, s2 plus the bakes went past the machine's 31 GB. Not rerun; Robby decides.
+- **s4:** another double-insulated looker plan in the top 10 (`CLMD+BIIMxxxx`, 373), alongside last round's `CLMD+BCIIMxxxx`.
+- **Known:** thread giants (s1 `CR?M` at 693 cells; s4 `CLvD` at 833), vandals writing dots (`WM` into `CDmM`; `CWDM` into the new `CmDM`), kin bites (`CMBm` in s3), growers beside growers in s2 (`CGDM`/`CLDG`), and crawler label shifts (`CmmmMMD` up, `C9mmMMD` down, family held at about 17k).
