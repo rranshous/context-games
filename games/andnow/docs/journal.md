@@ -3171,3 +3171,7 @@ A census agent loaded every seed's latest checkpoint, measured each step's floor
 - **Corrections.** The census also corrected the pages. Air regrowth is 120/(1+n), so step 6 regrows every 17 ticks, not 6. Step 7 had opened by 2,223,000. s1's step −2 was empty at 7.18M and filled to 14.8k by 7.29M.
 - **Lock incident.** A bake restarted from a flock'd script inherited heavy.lock and held it, which stalled every heavy job. bake.sh now closes inherited file handles.
 - **Open.** Why s1 hasn't found I5 in 600k ticks.
+
+### The runs are final (2026-12-04)
+
+Robby asked why the sims were still running, and there was no good reason left: the site describes them as concluded, and every new checkpoint is one more to upload. All four bakes were stopped at about 18:00. Checkpoint writes are atomic, so the newest checkpoint of each was complete. The final checkpoints are s1 t7647000, s2 t2352000, s3 t8438000 and s4 t2319000. They were hardlinked into runs/archive along with fresh index.json files. A final upload pass, runs/site/upload-final.sh, is queued behind the running one. It sends the newest checkpoints, re-sends index.json and retries the 15 network failures.
