@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climb Clips</title>
+<style>
+  :root { --bg: #fbfbf9; --fg: #1d2127; --dim: #5d6670; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1215; --fg: #e6e9ec; --dim: #98a1ab; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 Georgia, 'Iowan Old Style', serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font: 600 28px/1.2 system-ui, sans-serif; margin: 0 0 4px; }
+  .sub { color: var(--dim); font: 14px system-ui, sans-serif; margin-bottom: 28px; }
+  climb-clip { margin: 28px 0; }
+  code { font-size: 0.85em; }
+</style>
+<script type="module" src="climb-clip.js"></script>
+</head>
+<body>
+<main>
+  <h1>The Climb, in moments</h1>
+  <div class="sub">Clips baked from concluded andnow runs. Hover or tap a body to see its code row.</div>
+  <p>Each clip is a window onto the board, one pixel per cell, recorded tick by tick from a checkpoint and replayed here without the simulation. A body's colour is its chemistry: red hunters, blue insulated climbers, orange armoured divers, pale plain grazers. A darker cell is where its instruction pointer stands.</p>
+  <climb-clip src="clips/s1-thread-giant.bin" caption="Seed 1, tick 7,642,000: the pink line is one body, an 800-cell thread that eats both plants and meat, strung across the foot of step +2 (240 ticks)."></climb-clip>
+  <p>Below the sea the steps get heavy: down here bodies need armour, and the orange ones have it.</p>
+  <climb-clip src="clips/s1-deep-edge.bin" caption="Seed 1: the edge between step −1 and step −2, 240 ticks."></climb-clip>
+  <climb-clip src="clips/s1-giant-closeup.bin" caption="Closer in on another thread, 385 cells, with the camera following it. With enough pixels a cell, each shows its instruction." fps="8"></climb-clip>
+  <climb-clip src="clips/s3-colony-step2-3.bin" caption="Seed 3, tick 8,432,000: a crowded colony where step +2 meets step +3, threads lying along the line between them."></climb-clip>
+  <p>The player is a single dependency-free script: <code>&lt;climb-clip src="…" caption="…"&gt;</code>. It starts when scrolled into view and pauses offscreen; with reduced motion set it waits for play.</p>
+</main>
+</body>
+</html>
