@@ -8,7 +8,7 @@ description: The top of seed 4's world filled with creatures that live about 30 
 
 # The high sink
 
-<p class="lede">Step 6 is the richest place seed 4's creatures can reach. Plants there are worth a million times a sea-level plant and regrow every six ticks. Between 2.1 and 2.2 million ticks it filled five-fold, to 52,000 bodies. Almost none of them lived to see the next 200 ticks.</p>
+<p class="lede">Step 6 is the richest place seed 4's creatures can reach. Plants there are worth a million times a sea-level plant and regrow every 17 ticks, seven times as fast as at sea level. Between 2.1 and 2.2 million ticks it filled five-fold, to 52,000 bodies. Almost none of them lived to see the next 200 ticks.</p>
 
 ## The arithmetic of step 6
 
@@ -34,7 +34,7 @@ At lower steps, a hungry body sheds its cells one a tick, fat first and protecti
 
 ## Step 7
 
-At about 2,223,000 ticks the world added a seventh step: a body's instruction pointer had come within 256 rows of the top edge. The first two bodies in it, at 2,228,000, had insulation 6, one short, and starved. Then lookers with insulation 7 arrived. Step 7 held 1,069 bodies at 2,242,000 ticks, 2,572 at 2,267,000, and 7,959 at 2,317,000: the same sink, a step higher, burning twice as fast.
+By 2,223,000 ticks the world had added a seventh step: a body's instruction pointer had come within 256 rows of the top edge. The first two bodies in it, at 2,228,000, had insulation 6, one short, and starved. Then lookers with insulation 7 arrived. Step 7 held 1,069 bodies at 2,242,000 ticks, 2,572 at 2,267,000, and 7,959 at 2,317,000: the same sink, a step higher, burning twice as fast.
 
 <climb-clip src="/clips/home-step7.bin" caption="Step 7 at 2,317,000 ticks, coloured by protection: blue above the line is insulation 7."></climb-clip>
 

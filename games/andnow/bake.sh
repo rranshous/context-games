@@ -9,6 +9,8 @@
 cd "$(dirname "$0")"
 s=${1:?usage: ./bake.sh <seed> [prefix]}; name=${2:-climb7}-s$s
 mkdir -p runs/bake
+# Drop file handles inherited from the caller (a flock'd script would otherwise hand its lock to the bake for good).
+for fd in /proc/$$/fd/*; do fd=${fd##*/}; [ "$fd" -gt 2 ] && eval "exec $fd>&-" 2>/dev/null; done
 echo "--- start $(date)" >> runs/bake-$name.log
 setsid nice -n 19 ionice -c3 node --expose-gc --max-old-space-size=${HEAP:-8192} --max-semi-space-size=64 dist/bake.mjs "climb=1&w=climber,diver,hunter&seed=$s" forever --out runs/bake/$name --resume >> runs/bake-$name.log 2>&1 < /dev/null &
 echo "baking runs/bake/$name (log: runs/bake-$name.log)"

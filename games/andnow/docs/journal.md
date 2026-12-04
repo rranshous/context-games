@@ -3159,3 +3159,15 @@ Robby: it's time to tweak the sim and start new runs, but first publish what we'
 ### Page clips baked (2026-12-04)
 
 All eleven page clips are baked into runs/site/clips (72 KB to 850 KB each), replayed from checkpoints with s1–s3 paused once for 41 minutes. The baker gained window-finding after load (densest by step, code row or pace; a step's edge; follow biggest/fastest/id), a lineage colouring, and `recut` for cropping, thinning and recolouring a baked clip without the sim. Watching the footage changed some captions. The CmDM clip shows a colony, not a walker among still lookers. The giant at pace 0.1 lays no cell in 240 ticks, so its caption now says growth is too slow to see. The Hunters at 100k are coloured by line because by then they graze like Divers. The step-7 clip is coloured by protection, so blue means insulation 7 above the line and 6 below. Showing growth needs a checkpoint time-lapse, which is the same machinery the explore page wants.
+
+### Step census: why up, not down (2026-12-04)
+
+A census agent loaded every seed's latest checkpoint, measured each step's floor, plants and bodies, and replayed 200 ticks counting births, deaths, crossings and why protected bodies lost protection. The findings went into two new pages, /world/ and /studies/up-and-down/.
+- **Food.** Richness stops mattering past step 2, because one plant fills any body. What counts is meals per tick against an upkeep that doubles. Air regrows 120/(1+n) ticks, water 120 at every depth, and deep water is mostly rock. Per 10k floor, water gives about 0.38 plants a tick at every depth, while the air rises to 0.95 at +4. Step −3 offers a fifteenth of the meals of +3 to bodies that burn just as fast.
+- **The crowd cap.** The cap (24 bodies per 64×64 tile, about 12 per row) holds steps ±1 to 3 exactly at their population.
+- **Settling.** Bodies almost never cross a border; lineages breed across it once one gains the missing protection point. Frontiers one point short stay sinks: s2's step 7 at I6, s1's step 5 at I4, every −3 at K2.
+- **Survival.** Step −2's survival, about 50%, is like +3's.
+- **Why protection fails.** On s1, 99% of protection loss was hunger shedding.
+- **Corrections.** The census also corrected the pages. Air regrowth is 120/(1+n), so step 6 regrows every 17 ticks, not 6. Step 7 had opened by 2,223,000. s1's step −2 was empty at 7.18M and filled to 14.8k by 7.29M.
+- **Lock incident.** A bake restarted from a flock'd script inherited heavy.lock and held it, which stalled every heavy job. bake.sh now closes inherited file handles.
+- **Open.** Why s1 hasn't found I5 in 600k ticks.
