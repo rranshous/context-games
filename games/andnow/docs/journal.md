@@ -3094,3 +3094,9 @@ Scan 7:47–8:37pm on all four: s1 t7588000, s2 t2328000, s3 t8374000, s4 t23040
 - **`CmDM` is still climbing**: 4,709 → 6,221 (`CLDM` 132,020).
 - **Known:** kin bites (`?DmM` in s1, `CL^M` in s2), a `CLBM` biter killing 3 `CLD`, and `CmmmMMD` up (a label shift).
 - **Detector:** a row's family now also takes in rows one glyph longer or shorter that are otherwise the same, so a blank digit is counted. Tested on the last seven s2 scans: `CmmMMD` is now marked a label shift (family 14,733 → 15,338).
+
+## Discovery round 31 (2026-12-04 morning)
+
+Scan 7:47–8:51am on all four: s1 t7622000, s2 t2341000, s3 t8411000, s4 t2313000. Nothing new in kind.
+- **s2: `CmDW`**, a vandal mutant of the new `CmDM` line, writes into its own kin. It writes many glyphs (`W`, `I`, `D`, `K`, `B`, `A`, digits and more) where the vandals in the survey mostly write fat. That isn't new either: in this scan s2's vandals as a group wrote about 2,400 non-fat glyphs (1,625 from `CLWM` alone). It's the first time `D` was written. `CmDM` itself keeps climbing: 6,221 → 7,764 (`CLDM` 130,500).
+- **Known:** thread giants (s1 `G7` at 567 cells; s4 `B` at 843, a kind first seen in s3), crawler label shifts (`C1mmMMD` up, `CemmMMD` down, family held at about 17,700), and a kin bite.
