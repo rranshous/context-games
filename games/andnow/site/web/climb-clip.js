@@ -266,7 +266,7 @@ class ClimbClip extends HTMLElement {
     if (k < 0) { this.tip.style.display = 'none'; if (changed) this.draw(); return; }
     const b = this.data.head.bodies[k], esc = (s) => s.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`);
     const shell = [b.armor ? `armor ${b.armor}` : '', b.insulation ? `insulation ${b.insulation}` : ''].filter(Boolean).join(' · ');
-    this.tip.innerHTML = `<b>${esc(b.name)}</b> · ${b.diet}${shell ? ' · ' + shell : ''}`;
+    this.tip.innerHTML = `<b>${esc(b.name)}</b>${b.line ? ` · ${esc(b.line)}` : ''} · ${b.diet}${shell ? ' · ' + shell : ''}`;
     this.tip.style.display = 'block';
     const [x, y] = this.tipAt ?? [0, 0], wd = this.stage.clientWidth, tw = this.tip.offsetWidth;
     this.tip.style.left = `${Math.max(tw / 2 + 4, Math.min(wd - tw / 2 - 4, x))}px`;

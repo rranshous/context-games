@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Clips</title>
+<!-- Every clip in clips/ (needs a server that lists directories, like python3 -m http.server). ?only=a,b narrows it. -->
+<style>
+  :root { --bg: #fbfbf9; --fg: #1d2127; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1215; --fg: #e6e9ec; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px system-ui, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px; }
+  climb-clip { margin: 0 0 28px; }
+</style>
+<script type="module" src="climb-clip.js"></script>
+</head>
+<body>
+<main id="m"><h1>All clips</h1></main>
+<script type="module">
+  const only = new URLSearchParams(location.search).get('only')?.split(',');
+  const html = await (await fetch('clips/')).text();
+  const names = [...html.matchAll(/href="([^"]+\.bin)"/g)].map((m) => decodeURIComponent(m[1])).filter((n) => !only || only.includes(n.replace('.bin', '')));
+  for (const n of names) {
+    const c = document.createElement('climb-clip');
+    c.setAttribute('src', `clips/${n}`); c.setAttribute('caption', n);
+    document.getElementById('m').append(c);
+  }
+</script>
+</body>
+</html>
