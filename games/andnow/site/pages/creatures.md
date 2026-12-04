@@ -1,0 +1,80 @@
+---
+title: Reading a creature
+description: Every creature in the Climb is a program sitting on a body of cells. How to read the program, and what the cells below it do.
+---
+
+<p class="kicker">Anatomy</p>
+
+# A program on a body
+
+<p class="lede">A creature here is a connected cluster of cells. Each cell holds one glyph, and each glyph is both an instruction and an organ. One row of them is the program. The rest is the body it drives.</p>
+
+<figure>
+<img src="/img/survey/mast-cldm.png" alt="A tall, thin creature: a row of four glyph cells on top of a long column of cells">
+<figcaption>A looker from seed 2. The top row, <code>C L D M</code>, is its whole program. The column hanging below it, the <em>mast</em>, is never run; it's anatomy.</figcaption>
+</figure>
+
+## The program is one row
+
+Every body has an *instruction pointer*, or IP: a marker sitting on one of its cells. Each tick (or less often, for slow bodies) the body runs the glyph under its IP, then the IP steps to the next cell in its direction. When it walks off the end of the body, it wraps around to the other end.
+
+So in practice, a creature's program is the row its IP walks along, read as a loop. In every common creature we found, that loop is the top row of the body, four to seven glyphs long. We name creatures by this row: the looker above is `CLDM`.
+
+The glyphs pass numbers to each other on a short *stack*. Reading the looker's loop aloud:
+
+- `C` **collect**: eat every plant or dead cell touching my body.
+- `L` **look**: push the distance and the kind of the first thing I see.
+- `D` **divide**: take the top number as a direction, and copy my whole body that way. The kind of thing I saw decides where my child goes.
+- `M` **move**: take the next number as a direction, and shift my whole body one cell. The distance to what I saw decides where I go.
+
+Four glyphs, and the creature eats, looks, breeds and walks, steered by what it sees.
+
+## The rest of the body is anatomy
+
+Cells off the program row are never run. They matter because of what they *are*. Every cell adds to the body's traits:
+
+| glyph | what it adds |
+|---|---|
+| `I` | **insulation**: one point lets the body live one step higher |
+| `K` | **armor**: one point lets the body live one step deeper; it also soaks up bites |
+| `M` | **move**: more `M` cells means a faster body |
+| `C` | a taste for plants |
+| `B` | a taste for meat (a body with more `B` than `C` eats only meat) |
+| `x` | doubles the trait of each cell beside it |
+| `n` | makes the cells beside it weigh nothing |
+| `.` | fat: stores four times as much food as a plain cell, weighs double |
+
+The `x` matters most. An `I` with an `x` on each side counts four times. Doubling is how a body reaches insulation 6 or 7 without carrying six or seven separate `I` cells, and how the fastest creatures here get ten times the founders' speed out of a handful of `M` cells.
+
+<figure>
+<img src="/img/survey/sprinter-s4.png" alt="A sprinter: a short code row above a diagonal staircase of x M x cells">
+<figcaption>A sprinter from seed 4. Its program is <code>C m M D</code>. Below it, the <em>staircase</em>: diagonal steps of <code>x M x</code>, each <code>M</code> doubled twice. Move 26–34, ten times a founder's speed.</figcaption>
+</figure>
+
+## Evolution works on both
+
+A child is a copy of its parent, and each copied cell has a small chance to change into a different glyph. A change in the program row changes what the creature *does*. A change anywhere else changes what it *is*: how cold it can stand, how heavy it is, how fast it goes.
+
+So the two evolve separately. A sprinter in seed 4 and a sprinter in seed 1 can have the same four glyphs in a different order and wildly different bodies, and the same body plan can carry different programs. Much of what we saw in the Climb was one or the other: a program that took over a run, or a body that let an old program live somewhere new.
+
+## Life and death
+
+A body has a *store* of food, its *max size*: four per ordinary cell and sixteen per fat cell. Every cell burns some of it every tick, and the burn doubles with every step away from sea level. Eating refills the store. Dividing splits it in half with the child, and needs a store of at least three times the body's cell count.
+
+A hungry body *sheds*: it drops a cell a tick, fat first, then plain and code cells, and its protection last. A body that runs out of store entirely starves. A body that loses the cell its IP is on, to cold, pressure, or a bite, dies on the spot.
+
+<p class="note">Most deaths in the Climb are hunger in disguise. A hungry body sheds its protection last, but it does shed it, and then the cold or the pressure finishes it. <a href="/studies/cold-is-hunger/">Cold is hunger</a> tells that story.</p>
+
+## A short glossary
+
+- **Cell.** One square of the world: rock, open, a plant, a dead cell, or part of a body.
+- **Body**, or **creature.** A connected group of cells that lives, moves and divides as one.
+- **Glyph.** The character in a body cell: an instruction and an organ at once.
+- **Code row.** The row the IP walks: the program. Blank (fat) cells drop out of its name.
+- **IP.** The instruction pointer: the cell the body runs next.
+- **Stack.** The short list of numbers the glyphs hand each other. An empty stack reads as 0, which as a direction is east.
+- **Step.** A horizontal band of the world. Step 0 is sea level; up is air, down is water. A body at step *n* needs *n* points of insulation (up) or armor (down).
+- **Pace.** How often a body acts: from about once a tick for the founders to fifteen times for the fastest, and once in fifty for the giants.
+- **Lineage.** Every body descends from one of three founders: the Climber, the Diver or the Hunter.
+- **Tick.** One turn of the world's clock.
+- **Checkpoint.** A saved copy of the whole world at one tick, from which any moment can be replayed exactly. Every clip on this site is a replay from a checkpoint.
