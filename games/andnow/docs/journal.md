@@ -3100,3 +3100,22 @@ Scan 7:47–8:37pm on all four: s1 t7588000, s2 t2328000, s3 t8374000, s4 t23040
 Scan 7:47–8:51am on all four: s1 t7622000, s2 t2341000, s3 t8411000, s4 t2313000. Nothing new in kind.
 - **s2: `CmDW`**, a vandal mutant of the new `CmDM` line, writes into its own kin. It writes many glyphs (`W`, `I`, `D`, `K`, `B`, `A`, digits and more) where the vandals in the survey mostly write fat. That isn't new either: in this scan s2's vandals as a group wrote about 2,400 non-fat glyphs (1,625 from `CLWM` alone). It's the first time `D` was written. `CmDM` itself keeps climbing: 6,221 → 7,764 (`CLDM` 130,500).
 - **Known:** thread giants (s1 `G7` at 567 cells; s4 `B` at 843, a kind first seen in s3), crawler label shifts (`C1mmMMD` up, `CemmMMD` down, family held at about 17,700), and a kin bite.
+
+## Steps: new heights and depths (2026-12-04)
+
+Robby asked whether any sim had reached a new height or depth. The scans didn't record steps at all, so with the sims paused a census counted bodies per step at an older and the latest checkpoint of each seed:
+- **s4 reached step 7**: the board ran to 6 at 2.0M and to 7 at 2.317M, where step 7 holds 7,959 bodies (step 6 is now 63,602). Round 23 said "the top is still 6" at 2.232M, so it opened after that.
+- **s1 reached step −3**: the board grew from −2 to −3, with 6 bodies there (step −2 is now 20,072).
+- **s3:** 3 bodies at −3, which was already on the board. **s2:** unchanged (22 at step 7, and −2 is empty).
+
+Robby wants steps to be part of every round, and wants to know why they expand up more readily than down, and how each step treats them. A code read (an agent, `src/sim/board.ts` and `world.ts`):
+- **Symmetric:** step heights (±3 is 3,008 rows, ±7 is 15,488), the trigger that opens a new step (any body's IP within 256 rows of the edge, checked every 100 ticks), the protection needed, the damage without it, upkeep (`2^|n|` a cell a tick), and richness (`10^|n|`).
+- **Not symmetric:** plants regrow every `40/(1+max(0,n))` ticks, so faster with height and only upward (step 6 every 6 ticks; every water step every 40). Air is seeded at half density, so per area up has (1+n)/2 times the plant flow of the same depth down: 1.5× at ±2 and 3.5× at ±6, while burn doubles each step either way. Water rock gets denser with depth (0.42 → 0.50, caves rather than ledges). The hunters start at −1, dead cells sink (meat flows down), and a `K` cell also absorbs bites.
+- Once a plant fills any body (from about ±2), what limits a body is meals per tick against `2^|n|`, and that's where up wins. Inferred from the code; a census replay is measuring it.
+
+**Detectors.** The ecology scan now has a "By step" table (and `steps` in its JSON). For each step it lists the bodies at the start, survival and births a body over the replay, survivors that moved up or down a step, children born a step up or down, and deaths by cause. Novelty prints a step line for each seed every round and notes:
+- the board opening a new step;
+- a new height or depth held by 10+ bodies;
+- a step filling (1.5×, to 1,000+) or emptying (halving).
+
+Tested on a 50-tick s3 scan with a doctored scratch ledger. At s3 8.427M, survival over 50 ticks falls with height (0.98 at step 0, 0.92 at 2, 0.58 at 4) and less steeply with depth (0.96 at −1, 0.88 at −2), while births rise with height (0.02 at step 0, 0.40 at 4). Children are never born a step away from their parent; steps are bands hundreds to thousands of rows tall.

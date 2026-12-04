@@ -76,6 +76,7 @@ type Report = {
   movement: { key: string; n: number; moved: number; ticks: number; never: number; net: number; surv: number; births: number; longN?: number; longNet?: number; longTicks?: number }[];
   eco: { a: string; b: string; kind: string; onB?: { n: number; d: number; z: number }; onA?: { n: number; d: number; z: number } }[];
   species?: Record<string, number>;
+  steps?: { lo: number; hi: number; rows: { step: number; n: number; surv: number; births: number; up: number; down: number; kidsUp: number; kidsDown: number; deaths: Record<string, number> }[] };
 };
 
 const files = existsSync(dir) ? readdirSync(dir).filter((f) => /^s\d+-t\d+\.json$/.test(f) && !ledger.read.includes(f)) : [];
@@ -137,6 +138,31 @@ for (const f of files) {
   for (const p of r.plans.slice(0, 10)) {
     if (!ledger.seen[`plan|${p.name}`] && shapes.has(shape(p.name))) { ledger.seen[`plan|${p.name}`] = { first: where, seeds: [seed] }; continue; }
     note(seed, 'plan', p.name, where, `body plan **${p.name}** in the top 10 (${p.n})${huskOf(p)}`);
+  }
+
+  // Steps (the climb's height bands): the board's range grows as bodies reach its edge, so a new top or
+  // bottom is a breakout (s4 reached step 7 at about 2.25M; s1 step -3 by 7.6M). Every scan lists
+  // each step's bodies and survival; new extremes and booms or crashes of a step are noted.
+  if (r.steps) {
+    const st = r.steps, by = new Map(st.rows.map((x) => [x.step, x]));
+    at(seed).notes.push(`steps ${st.lo}..${st.hi}: ${st.rows.map((x) => `${x.step}: ${x.n.toLocaleString()} (${x.surv ? (x.surv / x.n).toFixed(2) : '0'})`).join(' · ')} *(bodies, and survival over ${r.ticks} ticks)*`);
+    for (const [end, v] of [['hi', st.hi], ['lo', st.lo]] as const) {
+      const k = `s${seed}|board|${end}`, prev = ledger.records[k];
+      if (prev && (end === 'hi' ? v > prev.v : v < prev.v)) at(seed).notes.push(`**the board opened step ${v}** (it ran to ${prev.v} at ${prev.at})`);
+      if (!prev || (end === 'hi' ? v > prev.v : v < prev.v)) ledger.records[k] = { v, at: where };
+    }
+    const held = st.rows.filter((x) => x.n >= 10).map((x) => x.step);
+    if (held.length) for (const [end, v] of [['top', Math.max(...held)], ['bottom', Math.min(...held)]] as const) {
+      const k = `s${seed}|held|${end}`, prev = ledger.records[k], x = by.get(v)!;
+      if (prev && (end === 'top' ? v > prev.v : v < prev.v)) note(seed, 'frontier', `${end} ${v}`, where, `**a new ${end === 'top' ? 'height' : 'depth'}: step ${v}** holds ${x.n.toLocaleString()} bodies (was step ${prev.v} at ${prev.at}); survival ${(x.surv / x.n).toFixed(2)}, ${(x.births / x.n).toFixed(2)} births a body`);
+      if (!prev || (end === 'top' ? v > prev.v : v < prev.v)) ledger.records[k] = { v, at: where };
+    }
+    for (const x of st.rows) {
+      const k = `s${seed}|step|${x.step}`, prev = ledger.records[k];
+      if (prev && x.n >= 1000 && x.n >= prev.v * 1.5) at(seed).notes.push(`**step ${x.step} filling**: ${Math.round(prev.v).toLocaleString()} at ${prev.at} → ${x.n.toLocaleString()}`);
+      if (prev && prev.v >= 1000 && x.n <= prev.v / 2) at(seed).notes.push(`**step ${x.step} emptying**: ${Math.round(prev.v).toLocaleString()} at ${prev.at} → ${x.n.toLocaleString()}`);
+      ledger.records[k] = { v: x.n, at: where };
+    }
   }
 
   // Bites and kills, by row pair.

@@ -220,6 +220,7 @@ for (const b of start) {
 }
 log('contacts at t0 done');
 
+const kidSteps = new Map<number, [number, number]>(); // parent id → children born a step above, below it
 const pairs = new Map<string, { a: number; b: number; samples: number; together: number }>(); // touching pairs (ids)
 const idPair = (a: number, b: number) => (a < b ? `${a},${b}` : `${b},${a}`);
 let pos = new Map<number, [number, number]>(start.map((b) => [b.id, [b.ox, b.oy]]));
@@ -234,7 +235,12 @@ for (let k = 1; k <= R; k++) {
     const p = pos.get(b.id);
     if (!p) { // newborn
       met.set(b.id, b);
-      if (b.parent !== undefined && life.has(b.parent)) life.get(b.parent)!.births++;
+      if (b.parent !== undefined && life.has(b.parent)) {
+        life.get(b.parent)!.births++;
+        const d = stepOf(b.ipY) - stepOf(body(b.parent).ipY), k = kidSteps.get(b.parent) ?? [0, 0];
+        if (d > 0) k[0]++; else if (d < 0) k[1]++;
+        kidSteps.set(b.parent, k);
+      }
       continue;
     }
     const dx = b.ox - p[0], dy = b.oy - p[1];
@@ -333,6 +339,27 @@ for (const p of stuck) bump(stuckRel, kin(body(p.a), body(p.b)));
 say(`${stuck.length} pairs touched in 90%+ of samples (${[...stuckRel].map(([r, n]) => `${r} ${n}`).join(', ')}).`);
 
 // Movement
+// By step (the height band a body's IP is on at t0): how its bodies fared over the R ticks, where the
+// survivors ended, and whether children were born a step up or down from their parent.
+type StepRow = { step: number; n: number; surv: number; births: number; up: number; down: number; kidsUp: number; kidsDown: number; deaths: Record<string, number> };
+const bySteps = new Map<number, StepRow>();
+for (const b of start) {
+  const L = life.get(b.id)!, s = bySteps.get(L.step) ?? { step: L.step, n: 0, surv: 0, births: 0, up: 0, down: 0, kidsUp: 0, kidsDown: 0, deaths: {} };
+  s.n++; s.births += L.births;
+  const k = kidSteps.get(b.id); if (k) { s.kidsUp += k[0]; s.kidsDown += k[1]; }
+  if (b.alive) { s.surv++; const e = stepOf(b.ipY); if (e > L.step) s.up++; else if (e < L.step) s.down++; }
+  else { const r = deaths.get(b.id)?.reason ?? '?'; s.deaths[r] = (s.deaths[r] ?? 0) + 1; }
+  bySteps.set(L.step, s);
+}
+const stepRows = [...bySteps.values()].sort((a, b) => b.step - a.step);
+say(); say(`## By step (the board runs ${board.stepLo} to ${board.stepHi})`);
+say('| step | bodies | survived | births per body | survivors moved up / down | children born a step up / down | deaths |');
+say('|---|---|---|---|---|---|---|');
+for (const s of stepRows) {
+  const d = Object.entries(s.deaths).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([r, n]) => `${r} ${n}`).join(', ');
+  say(`| ${s.step} | ${s.n} | ${(s.surv / s.n).toFixed(3)} | ${(s.births / s.n).toFixed(2)} | ${s.up} / ${s.down} | ${s.kidsUp} / ${s.kidsDown} | ${d} |`);
+}
+
 say(); say('## Movement by plan (the top plans, alive at t0)');
 // long*: only the bodies that lived 100+ ticks; a short life's net distance overstates its speed.
 interface PlanStats { key: string; n: number; moved: number; ticks: number; never: number; net: number; surv: number; births: number; longN: number; longNet: number; longTicks: number }
@@ -513,6 +540,7 @@ if (out) {
     scavenging: scavRows.slice(0, 2000).map(([k, n]) => ({ pair: k.split('\t'), n })), blocks: blockRows.slice(0, 2000).map(([k, n]) => ({ pair: k.split('\t'), n, rel: relOf(k) })),
     together: top(conv, 200), movement: [...ps.values()], eco,
     species: Object.fromEntries(spRanked.filter(([, n]) => n >= 20)), // bodies by code row, at the start
+    steps: { lo: board.stepLo, hi: board.stepHi, rows: stepRows },
   }));
   log(`wrote ${out} and ${out.replace(/\.json$/, '.md')}`);
 }
