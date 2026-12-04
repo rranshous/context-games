@@ -97,11 +97,14 @@ for (const f of files) {
   // Last scan's counts, taken before this scan's loop overwrites them.
   const before = new Map(Object.entries(ledger.records).filter(([k]) => k.startsWith(`s${seed}|row|`) && !k.endsWith('|climb')).map(([k, r]) => [k.slice(`s${seed}|row|`.length), r.v]));
   const prevOf = (row: string) => before.get(row) ?? 0;
-  const kin = (a: string, b: string) => a.length === b.length && a.length >= 5 && [...a].filter((g, i) => g !== b[i]).length <= 2;
+  // Or one glyph shorter or longer and otherwise the same: a plain cell drops out of a row's name, so
+  // a blank digit (CmmMMD beside C5mmMMD) reads as a shorter row.
+  const kin = (a: string, b: string) => Math.min(a.length, b.length) >= 5 && (a.length === b.length ? [...a].filter((g, i) => g !== b[i]).length <= 2
+    : Math.abs(a.length - b.length) === 1 && (partOf(a, b) || partOf(b, a)));
   const flat = (row: string) => {
     const fam = [...new Set([...rows.keys(), ...before.keys()])].filter((o) => o === row || kin(row, o));
     const now = fam.reduce((t, o) => t + (rows.get(o) ?? 0), 0), was = fam.reduce((t, o) => t + prevOf(o), 0);
-    return fam.length > 2 && was > 0 && Math.abs(now / was - 1) < 0.15 ? ` · *its family (${fam.length} rows differing in at most two glyphs) held at ${Math.round(was).toLocaleString()} → ${now.toLocaleString()}: a label shift*` : '';
+    return fam.length > 2 && was > 0 && Math.abs(now / was - 1) < 0.15 ? ` · *its family (${fam.length} rows within two glyphs) held at ${Math.round(was).toLocaleString()} → ${now.toLocaleString()}: a label shift*` : '';
   };
   for (const [row, n] of rows) {
     const of = whole(row, n);

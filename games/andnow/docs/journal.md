@@ -3086,3 +3086,11 @@ Scan 7:47–8:51am on all four: s1 t7554000, s2 t2315000, s3 t8335000, s4 t22950
 - **s4:** another double-insulated looker plan in the top 10 (`CLMD+BIIMxxxx`, 373), alongside last round's `CLMD+BCIIMxxxx`.
 - **Known:** thread giants (s1 `CR?M` at 693 cells; s4 `CLvD` at 833), vandals writing dots (`WM` into `CDmM`; `CWDM` into the new `CmDM`), kin bites (`CMBm` in s3), growers beside growers in s2 (`CGDM`/`CLDG`), and crawler label shifts (`CmmmMMD` up, `C9mmMMD` down, family held at about 17k).
 - **Later, the `CmDM` replay.** Robby said to pause the sims for analysis. s1–s3 were SIGSTOPped and s4's bake was stopped as discover.sh stops it (19 GB free); the 2.3M replay ran, then s1–s3 resumed and s4 restarted. `CmDM` is a young line (median generation 4,350 against 27,800) with an `xM` walking foot (pace 3–4), and 92% of it is at step 3, the bottom of the lookers' range, where `CLDM` has 2% of its bodies. There it survives 0.517 against `CLDM`'s 0.412 and has 0.36 children a body against 0.16. In the survey under Lookers, with an image and a viewer link at 2.3M.
+
+## Discovery round 30 (2026-12-03 evening)
+
+Scan 7:47–8:37pm on all four: s1 t7588000, s2 t2328000, s3 t8374000, s4 t2304000.
+- **s2: `CmmMMD` rose 61 → 145 → 467 → 1,393**, a crawler row a glyph short, while the crawlers held at about 28,500. With the sims paused (s1–s3 SIGSTOPped, s4's bake stopped and then restarted), a 200-tick replay at 2.328M showed it's a crawler with a plain cell in the digit's slot (`C mmMMD`; plain cells drop out of a row's name). It fares like its neighbours: survival plus children 1.09, against 1.07 for `C5mmMMD` and 1.08 for `CmmmMMD`, at the same generation depth (about 3,500) and step 2. Drift, a line in the survey's crawler's digit section. Where its children go without a digit isn't traced.
+- **`CmDM` is still climbing**: 4,709 → 6,221 (`CLDM` 132,020).
+- **Known:** kin bites (`?DmM` in s1, `CL^M` in s2), a `CLBM` biter killing 3 `CLD`, and `CmmmMMD` up (a label shift).
+- **Detector:** a row's family now also takes in rows one glyph longer or shorter that are otherwise the same, so a blank digit is counted. Tested on the last seven s2 scans: `CmmMMD` is now marked a label shift (family 14,733 → 15,338).

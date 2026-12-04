@@ -260,6 +260,11 @@ T-crawlers at step 3, where they're densest, with lookers' masts among them.
     - In the west the sweep ran through the `mm` colonies, so `mm` rows went from 2,686 to 7,177 bodies and `:` rows from 6,268 to 1,633.
     - In the east the carriers that won happened to carry other digits.
     - The `:`/`m` slot itself almost never mutates (1–2 changes in about 10,000 parent–child pairs), and rows drift fast, so the rows were labels that rode along.
+- **A blank digit is neutral too** (2026-12-03). `CmmMMD` rose 61 → 145 → 467 → 1,393 between 2.286M and 2.328M while the crawlers held at about 28,500. It isn't a crawler missing a cell: the bodies drawn have a plain cell where the digit goes (`C mmMMD`), and plain cells drop out of the row's name. In a 200-tick replay at 2.328M it fared like its neighbours:
+  - survival plus children: 1.09 for `CmmMMD`, 1.07 for `C5mmMMD`, and 1.08 for `CmmmMMD`;
+  - the same young lineage depth (median generation about 3,500 for all three), and all three live at step 2 with doubled feet.
+
+  So it's drift again. Without the digit, DIVIDE takes whatever is left on the stack for the child's direction; we haven't traced where its children go.
   - **Ruled out:** a change of steps (the step map is the same tile for tile), a predator (deaths are flat), and one lineage taking over.
 
   ![](img/survey/crawler-foot-s2.png)
