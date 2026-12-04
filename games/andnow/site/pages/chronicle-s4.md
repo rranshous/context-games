@@ -8,7 +8,7 @@ description: A water lineage grew insulation, took the air, and opened the seven
 
 # The divers who went to the sky
 
-<p class="lede">Seed 4's world ended up almost entirely in the air: nine in ten of its quarter-million creatures live above sea level. Every one of them descends from the Divers, the founders built for the water.</p>
+<p class="lede">Seed 4's world ended up almost entirely in the air: nine in ten of its quarter-million creatures live above sea level. Nearly every one of them descends from the Divers, the founders built for the water.</p>
 
 ![Seed 4's population over time, by kind](/img/survey/timeline-s4.png)
 
@@ -24,13 +24,13 @@ About 3,500 bodies on steps −1 and +1, scanner-grazers nearly all: Climbers on
 
 ## The breakout · around 445,000
 
-Step +2 had 13 bodies at 440,000 ticks. Twenty-eight thousand ticks later it had 4,902. The colonists were Divers that had grown insulation: one `I` with an `x` on each side, worth up to 4 when both touch it, and several `M` cells for speed. A water lineage, dressed for the cold, foraging fast through an empty step full of food. The run went from 8,556 bodies at 468,000 ticks to 54,784 at 700,000.
+Step +2 had 13 bodies at 440,000 ticks. Twenty-eight thousand ticks later it had 4,902. The colonists were Divers that had grown insulation, one `I` with an `x` on each side, worth up to 4 when both touch it, and several `M` cells for speed. They were already sprinters (`CmMmMD`): blind, fast, steered by how full they are. A water lineage, dressed for the cold, running through an empty step full of food. The run went from 8,556 bodies at 468,000 ticks to 54,784 at 700,000.
 
-On the way, the colonists' diet changed. At 520,000 ticks none of them ate meat; by 603,000, 40% had added a `B`, and a second `C` to keep plants first. Nobody here hunts: the meat they eat is the dead.
+On the way, the colonists' diet changed. At 520,000 ticks none of them ate meat; by 603,000, 40% had gained a `B`, and a second `C`, so they still ate plants (plants need more `C` than `B`). Nobody here hunts: the meat they eat is the dead.
 
 ## Sprinters · 700,000 to 1.5 million
 
-The foragers became sprinters: blind, ten times the founders' speed, steered by how full they are. They took step 3, step 4, and between 1.3 and 1.5 million, step 5. The run grew from 124,000 to 171,000 bodies. At 1,464,000 ticks it produced the biggest body we saw in any run: a thread giant of 1,607 cells.
+The sprinters' bodies grew their staircases of `x M x`, ten times the founders' speed, and their rows settled to `CmMD`. They took step 3, step 4, and between 1.3 and 1.5 million, step 5. The run grew from 124,000 to 171,000 bodies. At 1,464,000 ticks it produced the biggest body we saw in any run: a thread giant of 1,607 cells.
 
 <climb-clip src="/clips/sprinters-s4.bin" caption="Sprinters at step 4."></climb-clip>
 

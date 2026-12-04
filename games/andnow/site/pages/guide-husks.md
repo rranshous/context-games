@@ -18,7 +18,7 @@ description: Bodies that have lost the glyph they eat with. What hunger leaves b
 
 When a body's store falls below its cell count, it sheds a cell a tick. Fat goes first, then plain cells and code cells, farthest from the IP first, and protection (with the `x` cells beside it) last. The body always stays in one piece.
 
-So what's left of a starving sprinter is its insulated corner: the `I`, the `x`s around it, an `M` or two, sometimes the `D`. Not one husk divided in our replays, and all of them died within 200 ticks: once its protection goes, the cold or the pressure takes the cell under its IP.
+So what's left of a starving sprinter is its insulated corner: the `I`, the `x`s around it, an `M` or two, sometimes the `D`. Not one husk divided in our replays, and all of them died within 200 ticks: usually its protection goes and the cold or the pressure takes the cell under its IP; at the very top, a husk can run dry and starve with its insulation still on.
 
 A husk's shape is set by where its parent kept its `I`. In seed 1 the sprinter comes in two layouts that differ only in that, and each leaves its own husk; when one layout gained on the other, the husk rows swapped places with them.
 

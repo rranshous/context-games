@@ -18,9 +18,9 @@ A longer program than the others: scan for one kind of thing, turn toward it, mo
 
 ## What happened
 
-Seed 4's Hunters peaked at 1,002 at 500,000 ticks. By then they had become plant eaters: their program had lost its `B`, and they carried a `K` and lived at step −1, grazing like the Divers around them. Then they were gone.
+Seed 4's Hunters peaked at 1,002 at 500,000 ticks. Long before that, by 100,000 ticks, they had become plant eaters: their program had lost its `B`, and they carried a `K` and lived at step −1, grazing like the Divers around them. Then they were gone.
 
-Why they died out, we didn't establish. They were their own lineage, so every Climber and Diver was fair game, and they were gone long before any run's breakout. What we can say is why no hunter took their place: a bite with nothing on the stack never targets the biter's own lineage, and once a run's breakout came, one lineage took the whole world. After that, nearly every creature was family to every other, and a `B` was only good for eating the dead.
+Why they died out, we didn't establish. They were their own lineage, so every Climber and Diver was fair game. In three runs they were gone before the breakout; in seed 4 they outlasted it, though by then they had lost their `B` and were grazing. What we can say is why no hunter took their place: a bite with nothing on the stack never targets the biter's own lineage, and once a run's breakout came, one lineage took the whole world. After that, nearly every creature was family to every other, and a `B` was only good for eating the dead.
 
 <p class="note">Bites killed 0.004 to 0.02% of the dead in every run. The Climb, under these rules, is a world without predators. <a href="/studies/no-hunters/">Why nobody eats anybody</a>.</p>
 

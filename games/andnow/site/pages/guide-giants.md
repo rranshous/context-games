@@ -8,7 +8,7 @@ description: Growth mutants that become poles, threads and combs of fat, hundred
 
 # Giants
 
-<p class="lede">A typical creature is twenty cells. A giant can be fifteen hundred. Giants are growth mutants: somewhere on their IP's path sits a <code>G</code>, which adds a cell of fat to the end of a line every time it runs. They never stop.</p>
+<p class="lede">A typical creature is twenty cells. A giant can be fifteen hundred. Giants are growth mutants: somewhere on their IP's path sits a <code>G</code>, which adds a cell of fat to the end of a line every time it runs, whenever its store has room. They grow for as long as they keep eating.</p>
 
 ![](/img/survey/giants.png)
 
@@ -33,7 +33,7 @@ In seed 1, one sprinter's `C` became `[`, a left turn. Its IP now loops down a c
 
 ## How they live
 
-Giants are sterile in practice: a divide needs a store of three times the body's cells, and a giant never gets there. Mass makes them glacial: seed 2's 1,447-cell giant acted about once every 50 ticks. They end the way that one did, cut through at a narrow point by a single bite. At any moment they're about 1% of a run, but they hold every size record:
+Giants are sterile in practice: a divide needs a store of three times the body's cells, and a giant never gets there. Mass makes them glacial: seed 2's 1,447-cell giant acted about once every 50 ticks. A sprawling body has narrow points: that one lost 1,141 cells to a single bite, regrew to 360, and was dead within 110,000 ticks. At any moment they're about 1% of a run, but they hold every size record:
 
 | run | biggest body | at |
 |---|---|---|

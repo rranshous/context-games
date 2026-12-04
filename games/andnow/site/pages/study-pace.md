@@ -30,4 +30,4 @@ A parent keeps all its cells when it divides, but gives its child half its store
 
 ## Why seed 2 dies four times faster
 
-Seed 2 has four times the deaths per body of the other runs. It also lives highest: 54% of it at steps 5 and 6. Weight each body by 2<sup>step</sup>, its burn, and deaths per unit of burn are the same in all four runs, 0.10 to 0.12. Same rules, same cost of living; seed 2 just lives where living is expensive.
+At 1.9 million ticks, before seed 4's top steps filled, seed 2 had four times the deaths per body of the other runs. It also lived highest: 54% of it at steps 5 and 6. Weight each body by 2<sup>step</sup>, its burn, and deaths per unit of burn are the same in all four runs, 0.10 to 0.12. Same rules, same cost of living; seed 2 just lives where living is expensive.

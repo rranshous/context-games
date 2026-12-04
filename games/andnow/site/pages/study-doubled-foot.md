@@ -12,7 +12,7 @@ description: One extra x cell on a crawler's foot spread from 15% to 62% of seed
 
 ## What we saw
 
-The crawlers of seed 2 come in many rows (`C9:mMMD`, `CfmmMMD`, `C5mmMMD` and more) that are, as far as we could ever measure, the same program: their differences are neutral, and their numbers drift. But this swing was too fast for drift, and it ran through every family at once.
+The crawlers of seed 2 come in many rows (`C9:mMMD`, `CfmmMMD`, `C5mmMMD` and more). Some are the same program under another name, some differ slightly, but as far as we could ever measure they fare the same: their differences are neutral, and their numbers drift. But this swing was too fast for drift, and it ran through every family at once.
 
 ## What changed
 
@@ -36,7 +36,7 @@ About 7% better, every time. Meanwhile the share of crawlers carrying it went 15
 
 A child gains the second `x` by mutation between 0.4 and 1% of the time, and loses it about 4% of the time. At 2.1 million nearly all carriers were in one row (`C9`), and the `CfmmMMD` family had none among 795 bodies; 50,000 ticks later it had 1,100. Each family picked the foot up for itself.
 
-So why did the rows swing? Because the sweep happened to run hardest through the west of the world, where the `mm` rows lived. The row names were labels riding along.
+So why did the rows swing? Because of where the sweep ran. In the west of the world it ran through colonies of `mm` rows; in the east, the carriers that won happened to carry other digits. The row names were labels riding along.
 
 <climb-clip src="/clips/crawlers-s2.bin" caption="Crawlers at step 2, around 2.2 million ticks."></climb-clip>
 

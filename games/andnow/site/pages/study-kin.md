@@ -12,7 +12,7 @@ description: In seed 2, lookers touching a starving relative breed better. A pai
 
 ## What we saw
 
-The husk was always family, often a sibling, and almost always dead within 50 ticks: 649 of 651 died. When it froze, about a third of its cells were left lying as dead cells, and the looker beside it collected them. At steps 3 to 6 a single dead cell fills a looker to its cap: enough to divide.
+The husk was always family, often a sibling, and nearly always died soon: 649 of 651 died in the replay, most within 50 ticks. When it froze, about a third of its cells were left lying as dead cells, and the looker beside it collected them. At steps 3 to 6 a single dead cell fills a looker to its cap: enough to divide.
 
 The lookers that ate any of their husk did 0.74 better. Those that ate none did 0.34 worse. Matched on step, size, fat, readiness to divide, age and local food, the eaters were still 0.84 better.
 

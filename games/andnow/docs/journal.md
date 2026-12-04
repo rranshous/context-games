@@ -3143,3 +3143,15 @@ Robby: it's time to tweak the sim and start new runs, but first publish what we'
   - **Sprinters' children go east.** Shed cells vanish (they can't be eaten; corpses can). A plant's worth grows tenfold a step, not twofold. As we read the sprinter program, the move takes the max size and the divide pops an empty stack (east); `CmDM` is likewise only half steered.
   - **Smaller fixes:** pace is about two instructions a tick for a founder, not one action. The diet rule: plants need more `C` than `B`. Lookers reach step 7. Two seed-2 images were mislabelled (the whale is from 919k; the bite picture isn't the giant). Per-step totals now match their census tick. Seed 7 broke out downward and stalled. The calibrated kin effect is +0.32. "Core", "tile" and "z" are now explained. Old age is mentioned, and mutation can also insert fat or delete a cell.
   - Still to settle: the step-7 dates (2.223M opening, 2.228M first settlers) come from the census agent's run and aren't yet confirmed.
+- **A second fact-check pass** (Robby asked; a fresh agent). It confirmed the first round's fixes and found more:
+  - Seed 4's Hunters outlasted its breakout; they lost their `B` by 100k, not 500k.
+  - The death-cause table is now dated (mid-November, seed 4 to 1.835M), with a note that starvation grew to about half of seed 4's deaths by 2.2M.
+  - Seed 2 "lives highest" holds only at about 1.9M; seed 4 now has step 7.
+  - Looker pace is 0.6–2, mostly under 1. The "1.2 children" figure is dropped.
+  - `m` pushes the current store, which falls every tick, not the capacity; the pages now say "store".
+  - Lookers with an empty stack only look east, up to 14 cells.
+  - The crawler rows are partly synonyms and partly slightly different programs, all faring the same.
+  - `W` writes where its stack points, within 2 cells.
+  - Nibblers changed their `D` too, and didn't starve in the replay.
+  - Giants grow while their store has room; "they end cut by a bite" was overgeneralised.
+  - Smaller: s4's 445k colonists were already sprinters; "nearly every" Diver; "deep water empty"; husks can starve at the top with insulation on; `?` picks one of four ways; 200 ticks is six or seven lives at step 6; the home table's end counts match the chronicles.

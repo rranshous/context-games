@@ -10,6 +10,8 @@ description: Bites cause at most one death in five thousand in the Climb. The Hu
 
 <p class="lede">Every run began with 41 Hunters, built to seek and bite. They were gone within a million ticks everywhere. Since then, bites have killed between 0.004% and 0.02% of the dead. Many creatures still carry a <code>B</code>, a taste for meat. They use it on the dead.</p>
 
+Causes of death over each run's whole history, counted in mid-November 2026 (seed 4 to 1.835 million ticks):
+
 | run | cold | pressure | old age | bitten to death |
 |---|---|---|---|---|
 | seed 1 | 92% | 1% | 6% | 0.01% |
@@ -17,11 +19,13 @@ description: Bites cause at most one death in five thousand in the Climb. The Hu
 | seed 3 | 82% | 9% | 8% | 0.01% |
 | seed 4 | 90% | 6% | 4% | 0.004% |
 
+The rest are mostly starvation, which later grew: by 2.2 million ticks, after seed 4's step 6 filled, about half of seed 4's deaths were starvation ([the high sink](/studies/the-high-sink/)). Bites stayed negligible throughout.
+
 ## The rule
 
 A `B` run with nothing on the stack bites automatically: it picks the nearest foreign cell holding a glyph the biter lacks. It never picks a cell of the biter's own lineage.
 
-The founding Hunters were their own lineage, so the Climbers and Divers were always fair game to them, and they died out anyway: before 100,000 ticks in seed 2, by 300,000 in seeds 1 and 3, by a million in seed 4, long before any run's breakout. Why, we didn't establish. By 500,000 ticks seed 4's last Hunters had lost their `B` and were grazing plants.
+The founding Hunters were their own lineage, so the Climbers and Divers were always fair game to them, and they died out anyway: before 100,000 ticks in seed 2, by 300,000 in seeds 1 and 3, long before those runs' breakouts. Seed 4's lasted until a million, past its breakout, but had lost their `B` by 100,000 ticks and were grazing plants. Why the Hunters failed, we didn't establish.
 
 The rule explains why hunting never came back. When each run's breakout came, one lineage took the world: Climbers in seeds 1, 2 and 3, Divers in seed 4, 99.4 to 99.9% of all bodies. After that, nearly everything a biter could reach was family, and family is off the menu.
 

@@ -36,9 +36,9 @@ Each run starts from the same 123 founders: 41 *Climbers* with a point of insula
 <thead><tr><th>run</th><th class="num">ticks watched</th><th class="num">alive at the end</th><th>the long quiet</th><th>the breakout</th><th>who holds it now</th></tr></thead>
 <tbody>
 <tr><td>seed 1</td><td class="num">7.6M</td><td class="num">121,613</td><td>0–4.5M, a few thousand bodies</td><td>4.5–5M</td><td>Sprinters, from steps −3 to 5</td></tr>
-<tr><td><a href="/chronicles/seed-2/">seed 2</a></td><td class="num">2.35M</td><td class="num">225,357</td><td>0–700k</td><td>700–900k</td><td>Lookers on masts, up to step 7</td></tr>
+<tr><td><a href="/chronicles/seed-2/">seed 2</a></td><td class="num">2.35M</td><td class="num">225,583</td><td>0–700k</td><td>700–900k</td><td>Lookers on masts, up to step 7</td></tr>
 <tr><td>seed 3</td><td class="num">8.4M</td><td class="num">112,969</td><td>0–5M</td><td>5.5–6M</td><td>Sprinters, and a deep colony at −2</td></tr>
-<tr><td><a href="/chronicles/seed-4/">seed 4</a></td><td class="num">2.32M</td><td class="num">253,350</td><td>0–400k</td><td>400–700k</td><td>Sprinters and lookers, from steps −3 to 7</td></tr>
+<tr><td><a href="/chronicles/seed-4/">seed 4</a></td><td class="num">2.32M</td><td class="num">252,558</td><td>0–400k</td><td>400–700k</td><td>Sprinters and lookers, from steps −3 to 7</td></tr>
 </tbody>
 </table>
 

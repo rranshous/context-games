@@ -12,7 +12,7 @@ description: Rare creatures one glyph away from a common row, whose one change t
 
 ## Vandals
 
-A copy error can turn a code-row glyph into `W`, *write*. The mutant loses its divide or its move, and its loop now writes into the nearest body instead, again and again: up to 112 times in 200 ticks. Usually it writes fat over its victim's code. Some write `@`, the poison glyph, which kills whatever runs it. Some write whatever number is on their stack, spraying digits, turns and stray instructions. The victim is usually the vandal's own parent or child, who happened to be beside it when it was born.
+A copy error can turn a code-row glyph into `W`, *write*. The mutant loses its divide or its move, and its loop now writes instead, again and again: up to 112 times in 200 ticks. `W` writes wherever the numbers on its stack point, within two cells, which is usually into a neighbour. Usually it writes fat over its victim's code. Some write `@`, the poison glyph, which kills whatever runs it. Some write whatever number is on their stack, spraying digits, turns and stray instructions. The victim is usually the vandal's own parent or child, who happened to be beside it when it was born.
 
 In seed 2, *steerers* (`CTDW`) write turn arrows into their own children, rewriting the direction the child's program runs: the closest thing we saw to one body controlling another, though nothing showed it helps the writer.
 
@@ -20,7 +20,7 @@ In seed 2, *steerers* (`CTDW`) write turn arrows into their own children, rewrit
 
 A bite with nothing on the stack chooses its own target, and never one of the biter's own lineage. A bite with numbers on the stack aims at that spot instead, and bites whatever is there.
 
-In seed 4, an `M` that became `R` (*read*) leaves a reading on the stack, and the row's `B` fires with it. These *nibblers* bite whatever sits above them, usually a sprinter of their own kind travelling stacked in lockstep. One tried 309 bites in 200 ticks, hit its kin 12 times, killed none, and starved.
+In seed 4, sprinters whose `M` became `R` (*read*), and whose `D` changed too (`CmR?`, `CmRB`), leave a reading on the stack, and the row's `B` fires with it. These *nibblers* bite whatever sits above them, usually a sprinter of their own kind travelling stacked in lockstep. One tried 309 bites in 200 ticks, hit its kin 12 times, killed none, and gained nothing: its store fell from 99 to 22.
 
 ![](/img/survey/mrbiter-s4.png)
 <p class="caption">A nibbler from seed 4: a sprinter whose <code>M</code> became <code>R</code>.</p>
@@ -31,7 +31,7 @@ Twice, in seeds 4 and 3, a sprinter's `D` became `]`, a right turn. Both had a `
 
 ![](/img/survey/hunter-s3.png)
 
-None of these mutants can divide: the glyph they lost was the `D`, or their loop never reaches it. Each lasts one life. Together, bites killed at most one creature in five thousand in any run.
+None of these biters can divide: the glyph they lost was the `D`. Each lasts one life. Together, bites killed at most one creature in five thousand in any run.
 
 ## Giants
 

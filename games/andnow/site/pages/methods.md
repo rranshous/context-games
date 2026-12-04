@@ -29,7 +29,7 @@ A checkpoint of the whole world was saved every 1,000 ticks. Older ones were thi
 ## Caveats
 
 - **"Survival plus children" overstates success.** Most children counted as births die within the 200-tick window (65 to 88% of them). It's the measure we used throughout, and it favours fast breeders.
-- **Replays are short.** 200 ticks is a whole life at step 6, and a fifth of one for a grazer.
+- **Replays are short.** 200 ticks is six or seven lives at step 6, and a fifth of a life for a grazer.
 - **Names are labels.** A creature's row name can change while its program doesn't (a blank cell, a synonym), and the same name can hide different bodies. Several of our early "events" were labels drifting.
 - **Two runs featured, four in all.** The strongest claim here is convergence: the sprinter evolved three times, lookers twice. Claims about what "always" happens rest on four worlds.
 

@@ -14,7 +14,7 @@ description: Seed 2's long-lived walkers of step 2, whose program runs backwards
 
 ## Program: `C 9 : m M M D`, read backwards
 
-A crawler's IP walks west, so its row is run right to left: divide; move; move; push my max size; duplicate it; push 9; collect. Both moves take the max size as a direction, so like a sprinter it is steered by how full it is. Only the divide takes the digit, and the digit only aims the child: 9, 5 and 1 all place it south.
+A crawler's IP walks west, so its row is run right to left: divide; move; move; push my store (how much food I hold); duplicate it; push 9; collect. Both moves take the store as a direction, so like a sprinter it is steered by how full it is. Only the divide takes the digit, and the digit only aims the child: 9, 5 and 1 all place it south.
 
 So `C9:mMMD`, `C5:mMMD` and `C1:mMMD` are one program. Each digit holds its own colonies, and their numbers drift up and down by chance. In the same slot, `:` (duplicate) and `m` (push again) leave the stack the same, so `C9mmMMD` is the same program too. Even a blank cell where the digit goes changes nothing that we could measure.
 
