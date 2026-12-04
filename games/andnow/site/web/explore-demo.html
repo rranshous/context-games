@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore Atlas Demo</title>
+<style>
+  :root { --bg: #fbfbf9; --fg: #1d2127; --dim: #5d6670; --frame: #d9dde2; --accent: #2f6fdf; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1215; --fg: #e6e9ec; --dim: #98a1ab; --frame: #2c3238; --accent: #7aa7ff; } }
+  :root[data-theme="dark"] { --bg: #0f1215; --fg: #e6e9ec; --dim: #98a1ab; --frame: #2c3238; --accent: #7aa7ff; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .dim { color: var(--dim); font-size: 13px; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+  .bar input[type=range] { flex: 1; min-width: 200px; accent-color: var(--accent); }
+  .t { font: 13px ui-monospace, Menlo, monospace; min-width: 22ch; }
+  canvas#pop { width: 100%; height: 90px; display: block; border: 1px solid var(--frame); border-radius: 6px; cursor: pointer; }
+  .cols { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .tower { position: relative; display: flex; gap: 6px; }
+  .labels { display: flex; flex-direction: column; font: 11px ui-monospace, monospace; color: var(--dim); text-align: right; }
+  .labels div { display: flex; align-items: center; justify-content: flex-end; cursor: pointer; }
+  .labels div.on { color: var(--accent); font-weight: 700; }
+  #map { width: 500px; max-width: calc(100vw - 80px); image-rendering: pixelated; display: block; cursor: pointer; }
+  #true { width: 50px; image-rendering: pixelated; display: block; align-self: flex-start; border: 1px solid var(--frame); }
+  .side { flex: 1; min-width: 300px; }
+  #crop { width: 100%; max-width: 480px; image-rendering: pixelated; display: block; border-radius: 4px; }
+  table { border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  td { padding: 2px 8px 2px 0; vertical-align: top; }
+  td:first-child { color: var(--dim); }
+  code { font: 12px ui-monospace, Menlo, monospace; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--dim); margin-top: 8px; }
+  .legend span { display: inline-flex; gap: 4px; align-items: center; }
+  .sw { width: 12px; height: 12px; display: inline-block; border-radius: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Explore the Climb</h1>
+  <div class="dim">Rough demo of the atlas data (runs/site/atlas). Every step is drawn as an equal band; the thin strip is the board in true proportion. Click a band for a close-up.</div>
+  <div class="bar">
+    <select id="seed"></select>
+    <button id="play">▶</button>
+    <input type="range" id="slider" min="0" max="0" value="0">
+    <span class="t" id="tick"></span>
+  </div>
+  <canvas id="pop"></canvas>
+  <div class="dim" id="why"></div>
+  <div class="cols" style="margin-top:12px">
+    <div class="tower">
+      <div class="labels" id="labels"></div>
+      <img id="map" alt="the world, every step a band">
+      <img id="true" alt="the world in true proportion">
+    </div>
+    <div class="side">
+      <img id="crop" alt="close-up of a step">
+      <div class="dim" id="cropcap"></div>
+      <table id="stats"></table>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const SEEDS = ['s4', 's2', 's1', 's3', 's7', 's13'];
+let man = null, frames = [], cur = 0, sel = 1, frameCache = new Map(), playing = null;
+const fmt = (n) => n.toLocaleString('en-US');
+
+for (const s of SEEDS) { const o = document.createElement('option'); o.value = s; o.textContent = `seed ${s.slice(1)}`; $('seed').append(o); }
+$('seed').onchange = () => load($('seed').value);
+$('slider').oninput = () => show(+$('slider').value);
+$('play').onclick = () => {
+  if (playing) { clearInterval(playing); playing = null; $('play').textContent = '▶'; return; }
+  $('play').textContent = '❚❚';
+  playing = setInterval(() => { if (cur >= frames.length - 1) { $('play').click(); return; } show(cur + 1); }, 450);
+};
+$('map').onclick = (e) => { const r = e.target.getBoundingClientRect(), y = (e.clientY - r.top) * (man.band * (man.steps.from - man.steps.to + 1)) / r.height; sel = man.steps.from - Math.floor(y / man.band); show(cur); };
+
+async function load(seed) {
+  man = await (await fetch(`atlas/${seed}/manifest.json`)).json();
+  frames = man.frames; frameCache.clear();
+  $('slider').max = frames.length - 1;
+  const n = man.steps.from - man.steps.to + 1;
+  $('labels').innerHTML = '';
+  for (let s = man.steps.from; s >= man.steps.to; s--) {
+    const d = document.createElement('div'); d.textContent = s > 0 ? `+${s}` : s; d.dataset.n = s;
+    d.onclick = () => { sel = s; show(cur); };
+    $('labels').append(d);
+  }
+  $('map').onload = () => { for (const d of $('labels').children) d.style.height = `${$('map').height / n}px`; };
+  const L = man.legend;
+  const sw = (c, t) => `<span><i class="sw" style="background:rgb(${c})"></i>${t}</span>`;
+  $('legend').innerHTML = L.insulated.map((c, i) => sw(c, `I${i + 1}`)).join('') + L.armored.slice(0, 4).map((c, i) => sw(c, `K${i + 1}`)).join('') + sw(L.meat, 'meat only') + sw(L.plain, 'plain') + sw(L.plants[0], 'plants') + sw(L.dead, 'dead') + sw(L.unopened, 'not open');
+  // Preload the maps so scrubbing is smooth.
+  for (const f of frames) { const i = new Image(); i.src = `atlas/${seed}/${f.json.replace('.json', '-map.webp')}`; }
+  show(frames.length - 1);
+}
+
+async function frame(k) {
+  if (!frameCache.has(k)) frameCache.set(k, fetch(`atlas/${man.seed}/${frames[k].json}`).then((r) => r.json()));
+  return frameCache.get(k);
+}
+
+async function show(k) {
+  cur = k; $('slider').value = k;
+  const f = await frame(k); if (cur !== k) return;
+  const base = `atlas/${man.seed}/`;
+  $('tick').textContent = `t ${fmt(f.t)} · ${fmt(f.alive)} alive`;
+  $('why').textContent = `steps ${f.board.stepLo}..+${f.board.stepHi} · frame ${k + 1}/${frames.length} (${f.why})`;
+  $('map').src = base + f.map.file; $('true').src = base + f.true.file;
+  $('true').style.height = `${f.true.h / 2}px`;
+  for (const d of $('labels').children) d.classList.toggle('on', +d.dataset.n === sel);
+  const s = f.steps.find((x) => x.n === sel);
+  if (s?.crop) { $('crop').src = base + s.crop.file; $('crop').style.visibility = 'visible'; $('cropcap').textContent = `step ${sel > 0 ? '+' : ''}${sel}: window ${s.crop.w}×${s.crop.h} cells at x ${s.crop.x}, ${s.crop.bodies} bodies`; }
+  else { $('crop').style.visibility = 'hidden'; $('cropcap').textContent = s?.open ? `step ${sel}: empty` : `step ${sel} isn't open yet`; }
+  const m = s?.median;
+  $('stats').innerHTML = !s ? '' : [
+    ['bodies', fmt(s.bodies) + (s.protected !== null ? ` · ${Math.round(s.protected * 100)}% protected enough` : '')],
+    ['code rows', s.codeRows.map((r) => `<code>${r.row.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code> ${Math.round(r.share * 100)}%`).join(', ') || '–'],
+    ['median', m ? `insulation ${m.insulation}, armor ${m.armor}, pace ${m.pace}, age ${fmt(m.age)}, ${m.cells} cells` : '–'],
+    ['diet', Object.entries(s.diet).filter(([, v]) => v).map(([k2, v]) => `${k2} ${v}`).join(', ') || '–'],
+    ['plants', s.plantSpots ? `${fmt(s.plants)} standing of ${fmt(s.plantSpots)} spots (${Math.round(s.plantsStanding * 100)}%)` : '–'],
+    ['rows', s.open ? fmt(s.rows) : 'not open'],
+  ].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+  drawPop();
+}
+
+function drawPop() {
+  const c = $('pop'), dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  c.width = W * dpr; c.height = H * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const { t, alive } = man.series, T = t[t.length - 1], A = Math.max(...alive);
+  const fg = getComputedStyle(document.body).color;
+  g.strokeStyle = fg; g.globalAlpha = 0.8; g.lineWidth = 1; g.beginPath();
+  t.forEach((x, i) => { const px = (x / T) * W, py = H - 4 - (alive[i] / A) * (H - 8); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+  g.stroke();
+  g.globalAlpha = 0.35; for (const f of frames) g.fillRect((f.t / T) * W, H - 4, 1, 4);
+  g.globalAlpha = 1; g.fillStyle = '#2f6fdf'; g.fillRect((frames[cur].t / T) * W - 1, 0, 2, H);
+  for (const o of man.stepOpens) { g.fillStyle = '#d33'; g.fillRect((o.t / T) * W, 0, 1, 6); }
+}
+$('pop').onclick = (e) => {
+  const r = e.target.getBoundingClientRect(), T = man.series.t[man.series.t.length - 1], tt = ((e.clientX - r.left) / r.width) * T;
+  let b = 0; frames.forEach((f, i) => { if (Math.abs(f.t - tt) < Math.abs(frames[b].t - tt)) b = i; }); show(b);
+};
+addEventListener('resize', () => man && drawPop());
+load('s4');
+</script>
+</body>
+</html>

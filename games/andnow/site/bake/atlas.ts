@@ -19,6 +19,7 @@
 // A frame's JSON is written last, so a rerun skips frames that are done (resumable).
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, writeFileSync, createReadStream } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { createGunzip, deflateSync } from 'node:zlib';
 import { CODE, glyphOf } from '../../src/sim/glyphs';
 import { readSave } from '../../src/readsave';
@@ -172,12 +173,16 @@ if (args.includes('--plan-only')) { console.log(thePlan.ticks.map((t: number) =>
 type RGB = number[];
 const mix = (a: RGB, b: RGB, f: number): RGB => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 interface Traits { armor: number; insulation: number; mass: number; fat: number; move: number; bite: number; plants: boolean; meat: boolean; pace: number }
-/** The Climb viewer's chemistry colours (climb-view.ts bodyColor), and the kind each stands for. */
+/**
+ * Bodies coloured by protection: the Climb viewer's chemistry colours (climb-view.ts bodyColor:
+ * insulation blue, armor orange, meat-only red, plain white) without its magenta for eating
+ * both, which in the late runs paints nearly everyone and hides what each step asks for. The
+ * ramps go on past the viewer's 4 to the steps' 7.
+ */
 function kindOf(t: Traits): [string, RGB] {
   if (t.meat && !t.plants) return ['meat', mix([200, 40, 60], [255, 120, 160], Math.min(1, (t.bite - 1) / 3))];
-  if (t.meat) return ['both', [230, 90, 200]];
-  if (t.insulation > t.armor) return ['insulated', mix([140, 220, 255], [40, 110, 255], Math.min(1, (t.insulation - 1) / 3))];
-  if (t.armor > t.insulation) return ['armored', mix([255, 210, 110], [255, 110, 40], Math.min(1, (t.armor - 1) / 3))];
+  if (t.insulation > t.armor) return ['insulated', t.insulation <= 4 ? mix([140, 220, 255], [40, 110, 255], (t.insulation - 1) / 3) : mix([40, 110, 255], [130, 50, 225], Math.min(1, (t.insulation - 4) / 3))];
+  if (t.armor > t.insulation) return ['armored', t.armor <= 4 ? mix([255, 210, 110], [255, 110, 40], (t.armor - 1) / 3) : mix([255, 110, 40], [190, 40, 20], Math.min(1, (t.armor - 4) / 3))];
   return ['plain', [235, 235, 225]];
 }
 /** Empty floor: air bluer then violet the higher, water darker the deeper (climb-clip.js sky, with the seed's whole range). */
@@ -420,6 +425,17 @@ async function bake(t: number) {
     true: { file: `${name}-true.png`, w: tru.w, h: tru.h, cellsPerPx: TRUEC },
     steps, why: thePlan.why[t] ?? 'extra',
   };
+  // PNG → WebP (PIL): the maps lossy at 70 (smooth shading), the crops at 85 (single cells stay crisp).
+  const pngs = [frame.map, frame.true, ...steps.map((s) => s.crop).filter(Boolean)] as { file: string }[];
+  execFileSync('python3', ['-I', '-c', `
+import sys, os
+from PIL import Image
+for f in sys.argv[1:]:
+    q = 85 if '-s' in os.path.basename(f) else 70
+    Image.open(f).save(f[:-4] + '.webp', 'WEBP', quality=q, method=6)
+    os.remove(f)
+`, ...pngs.map((p) => join(out, p.file))]);
+  for (const p of pngs) p.file = p.file.replace(/\.png$/, '.webp');
   writeFileSync(join(out, `${name}.json`), JSON.stringify(frame));
   log(`${name}: alive ${bodies.size} steps ${lo}..${hi} board ${W}×${H} · read ${(tRead / 1000).toFixed(1)}s parse ${(tParse / 1000).toFixed(1)}s pass ${(tPass / 1000).toFixed(1)}s total ${((Date.now() - tl) / 1000).toFixed(1)}s`);
 }
@@ -432,7 +448,8 @@ function writeManifest() {
   });
   const m = index.marks;
   writeFileSync(join(out, 'manifest.json'), JSON.stringify({
-    seed: seedName, band: BAND, mapW: MAPW, steps: { from: seedHi, to: seedLo },
+    seed: seedName, band: BAND,
+    legend: { colour: 'protection', insulated: [1, 2, 3, 4, 5, 6, 7].map((n) => kindOf({ insulation: n, armor: 0 } as Traits)[1].map(Math.round)), armored: [1, 2, 3, 4, 5, 6, 7].map((n) => kindOf({ insulation: 0, armor: n } as Traits)[1].map(Math.round)), meat: [200, 40, 60], plain: [235, 235, 225], plants: [[130, 215, 80], [40, 160, 70]], dead: [175, 160, 150], rock: [[105, 95, 108], [49, 41, 38]], unopened: [46, 46, 51] }, mapW: MAPW, steps: { from: seedHi, to: seedLo },
     stepOpens: peeks.filter((p, i) => i && (p.lo !== peeks[i - 1].lo || p.hi !== peeks[i - 1].hi)).map((p) => ({ t: p.t, stepLo: p.lo, stepHi: p.hi })),
     frames,
     series: { t: m.map((x) => x.t), alive: m.map((x) => x.alive), biggest: m.map((x) => x.biggest?.cells ?? null) },

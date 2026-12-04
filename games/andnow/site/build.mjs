@@ -63,6 +63,10 @@ cpSync(join(here, 'web', 'climb-clip.js'), join(out, 'assets', 'climb-clip.js'))
 // Clips are baked into runs/site/clips (untracked); the site carries the ones its pages use.
 const clips = join(here, '..', 'runs', 'site', 'clips');
 if (existsSync(clips)) cpSync(clips, join(out, 'clips'), { recursive: true });
+// The Explore page's atlas (site/bake/atlas.ts bakes it into runs/site/atlas, untracked): the
+// frames and manifests, not the baker's own peek and plan files.
+const atlas = join(here, '..', 'runs', 'site', 'atlas');
+if (existsSync(atlas)) cpSync(atlas, join(out, 'atlas'), { recursive: true, filter: (p) => !/(peek|plan)\.json$/.test(p) });
 // Survey images the pages reuse.
 cpSync(join(here, '..', 'docs', 'img'), join(out, 'img'), { recursive: true });
 console.log(`built ${pages.length} pages into ${out}`);
