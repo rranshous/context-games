@@ -29,4 +29,4 @@ A husk's shape is set by where its parent kept its `I`. In seed 1 the sprinter c
 
 Husks are how we learned that [cold is hunger](/studies/cold-is-hunger/). And in seed 2, living lookers do better beside a starving relative: when it dies, they eat its corpse. [The living eat their dying kin](/studies/dying-kin/).
 
-<climb-clip src="/clips/husks-s4.bin" caption="Seed 4 at step 6: lookers starving and shedding, minutes of their lives compressed into seconds."></climb-clip>
+<climb-clip src="/clips/husks-s4.bin" caption="Seed 4 at step 6: lookers starving and shedding. Most bodies here live about 18 ticks, so whole lives pass in the clip."></climb-clip>

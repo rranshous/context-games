@@ -33,7 +33,7 @@ It rose from 267 to 4,709 bodies in 80,000 ticks, then to 7,764. And 92% of it l
 
 Higher up it does as badly as anyone. It doesn't crowd the ordinary lookers, nor they it.
 
-<climb-clip src="/clips/cmdm-s2.bin" caption="CmDM at step 3, 2.3 million ticks: walkers among the still."></climb-clip>
+<climb-clip src="/clips/cmdm-s2.bin" caption="A CmDM colony at step 3 in seed 2, 2.3 million ticks: the busiest cross 50 cells in 240 ticks."></climb-clip>
 
 ## What the difference was
 

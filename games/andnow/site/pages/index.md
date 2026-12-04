@@ -11,7 +11,7 @@ class: home
 
 <p class="lede">A flat world two thousand cells wide, open forever upward and downward. Every creature in it is a short program sitting on a body of cells. Nothing here was designed to climb. Life climbed anyway.</p>
 
-<climb-clip src="/clips/home-step7.bin" caption="Seed 4, step 7 at 2,317,000 ticks: the newest and coldest band of the world, filled in under 100,000 ticks. Each pixel is one cell; each blue cluster is one creature with seven points of insulation."></climb-clip>
+<climb-clip src="/clips/home-step7.bin" caption="Seed 4, step 7 at 2,317,000 ticks: the newest and coldest band of the world, filled in under 100,000 ticks. Each pixel is one cell; coloured by protection, the blue clusters above the line have seven points of insulation, those below it six."></climb-clip>
 
 These are the notes we kept while watching it. We started four copies of the same world, each from the same three founding creatures, and let them run for millions of ticks. We went back again and again, counted, replayed and tested, and wrote down what we found and what we couldn't explain.
 

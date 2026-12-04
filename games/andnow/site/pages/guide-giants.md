@@ -42,4 +42,4 @@ Giants are sterile in practice: a divide needs a store of three times the body's
 | seed 1 | 1,509 cells | 6.162M |
 | seed 2 | 1,447 cells | 1.124M |
 
-<climb-clip src="/clips/giant-s4.bin" caption="The growing end of a thread giant in seed 4: one new cell of fat each time its IP passes the G."></climb-clip>
+<climb-clip src="/clips/giant-s4.bin" caption="The working end of a 931-cell thread giant in seed 4, at pace 0.1: its IP (the dark cell) works beside the G that lays its thread, one fat cell at a time, too slowly to see in a clip."></climb-clip>

@@ -3155,3 +3155,7 @@ Robby: it's time to tweak the sim and start new runs, but first publish what we'
   - Nibblers changed their `D` too, and didn't starve in the replay.
   - Giants grow while their store has room; "they end cut by a bite" was overgeneralised.
   - Smaller: s4's 445k colonists were already sprinters; "nearly every" Diver; "deep water empty"; husks can starve at the top with insulation on; `?` picks one of four ways; 200 ticks is six or seven lives at step 6; the home table's end counts match the chronicles.
+
+### Page clips baked (2026-12-04)
+
+All eleven page clips are baked into runs/site/clips (72 KB to 850 KB each), replayed from checkpoints with s1–s3 paused once for 41 minutes. The baker gained window-finding after load (densest by step, code row or pace; a step's edge; follow biggest/fastest/id), a lineage colouring, and `recut` for cropping, thinning and recolouring a baked clip without the sim. Watching the footage changed some captions. The CmDM clip shows a colony, not a walker among still lookers. The giant at pace 0.1 lays no cell in 240 ticks, so its caption now says growth is too slow to see. The Hunters at 100k are coloured by line because by then they graze like Divers. The step-7 clip is coloured by protection, so blue means insulation 7 above the line and 6 below. Showing growth needs a checkpoint time-lapse, which is the same machinery the explore page wants.

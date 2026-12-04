@@ -51,7 +51,7 @@ Step 6 is cold and rich, and its plants regrow every six ticks. It filled five-f
 
 The world added a seventh step at about 2,223,000 ticks, when a body first came near its edge. The first two settlers, at 2,228,000, were a point of insulation short, and starved. Then lookers with insulation 7 arrived: 1,069 at 2,242,000; 2,572 at 2,267,000; 7,959 at 2,317,000.
 
-<climb-clip src="/clips/home-step7.bin" caption="Step 7 at 2,317,000 ticks."></climb-clip>
+<climb-clip src="/clips/home-step7.bin" caption="Step 7 at 2,317,000 ticks, coloured by protection: blue above the line is insulation 7."></climb-clip>
 
 ## Where it ended · 2.32 million
 

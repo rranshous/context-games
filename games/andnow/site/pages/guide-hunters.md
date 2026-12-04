@@ -24,4 +24,4 @@ Why they died out, we didn't establish. They were their own lineage, so every Cl
 
 <p class="note">Bites killed 0.004 to 0.02% of the dead in every run. The Climb, under these rules, is a world without predators. <a href="/studies/no-hunters/">Why nobody eats anybody</a>.</p>
 
-<climb-clip src="/clips/hunters-s4.bin" caption="Seed 4's Hunters early on, at step −1 among the Divers."></climb-clip>
+<climb-clip src="/clips/hunters-s4.bin" caption="Seed 4's Hunters at 100,000 ticks, step −1: red Hunter colonies beside orange Divers. Coloured here by line, not chemistry: by now the Hunters graze plants like the Divers."></climb-clip>

@@ -50,4 +50,4 @@ Most lookers barely move. Twice in seed 2 a line with a walking foot (an `M` dou
 
 **`CmDM`**, a young line with `m` where the looker has `L` (so it doesn't look), walks at pace 3 to 4.4 and lives almost entirely at step 3, the bottom of the lookers' range, where few others do. It climbed from 267 to 7,764 bodies in 100,000 ticks. [How one took a step and the other didn't](/studies/two-feet/).
 
-<climb-clip src="/clips/cmdm-s2.bin" caption="A CmDM walking at step 3 in seed 2, past lookers that hardly move."></climb-clip>
+<climb-clip src="/clips/cmdm-s2.bin" caption="A CmDM colony at step 3 in seed 2, 2.3 million ticks: the busiest cross 50 cells in 240 ticks."></climb-clip>

@@ -22,7 +22,7 @@ Collect; divide; push my **store** (how much food I hold right now, which falls 
 
 Diagonal steps of `x M x`, with an `I` near the top, often an `n`, sometimes a `B`. Each `M` sits between two `x`s and counts several times over: move 26 to 34, pace 11 to 14, ten times the founders' speed. The same doubling lifts one or two `I` cells to insulation 4.
 
-<climb-clip src="/clips/sprinters-s4.bin" caption="Sprinters at step 4 in seed 4. Each one darts, eats, splits and darts on; in 300 ticks a typical sprinter covers 400–500 cells."></climb-clip>
+<climb-clip src="/clips/sprinters-s4.bin" caption="Sprinters at step 4 in seed 4. Each one darts, eats, splits and darts on; over 300 ticks a typical sprinter covers 400–500 cells; this clip is 160."></climb-clip>
 
 ## How it lives: fast, breed, freeze
 
@@ -44,4 +44,4 @@ Down there life is slower: pace 7 to 8, median age 160 to 220, and in seed 1 onl
 
 <figcaption class="caption">Seed 1's deep sprinter: an <code>x K</code> pair, armor 2.</figcaption>
 
-<climb-clip src="/clips/deep-s1.bin" caption="Seed 1's settlers at step −2, 7.3 million ticks in."></climb-clip>
+<climb-clip src="/clips/deep-s1.bin" caption="Seed 1's settlers at step −2, 7.3 million ticks in: CDmM with two points of armor, pink because they eat both plants and the dead."></climb-clip>

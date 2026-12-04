@@ -36,6 +36,6 @@ At lower steps, a hungry body sheds its cells one a tick, fat first and protecti
 
 At about 2,223,000 ticks the world added a seventh step: a body's instruction pointer had come within 256 rows of the top edge. The first two bodies in it, at 2,228,000, had insulation 6, one short, and starved. Then lookers with insulation 7 arrived. Step 7 held 1,069 bodies at 2,242,000 ticks, 2,572 at 2,267,000, and 7,959 at 2,317,000: the same sink, a step higher, burning twice as fast.
 
-<climb-clip src="/clips/home-step7.bin" caption="Step 7 at 2,317,000 ticks."></climb-clip>
+<climb-clip src="/clips/home-step7.bin" caption="Step 7 at 2,317,000 ticks, coloured by protection: blue above the line is insulation 7."></climb-clip>
 
 <p class="note open">Open: seed 2's world had a step 7 from 2 million ticks, earlier than seed 4's, and held only 13 bodies there then and 22 at 2.348 million. Why one run filled it and the other didn't, we don't know.</p>
