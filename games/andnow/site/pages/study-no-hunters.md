@@ -21,12 +21,14 @@ description: Bites cause at most one death in five thousand in the Climb. The Hu
 
 A `B` run with nothing on the stack bites automatically: it picks the nearest foreign cell holding a glyph the biter lacks. It never picks a cell of the biter's own lineage.
 
-That rule is what ended hunting. Each run began with three lineages, Climbers, Divers and Hunters, and the Climbers and Divers kept to their own sides of sea level. When each run's breakout came, one lineage took the world: Climbers in seeds 1, 2 and 3, Divers in seed 4, 99.4 to 99.9% of all bodies. After that, nearly everything a biter could reach was family, and family is off the menu.
+The founding Hunters were their own lineage, so the Climbers and Divers were always fair game to them, and they died out anyway: before 100,000 ticks in seed 2, by 300,000 in seeds 1 and 3, by a million in seed 4, long before any run's breakout. Why, we didn't establish. By 500,000 ticks seed 4's last Hunters had lost their `B` and were grazing plants.
+
+The rule explains why hunting never came back. When each run's breakout came, one lineage took the world: Climbers in seeds 1, 2 and 3, Divers in seed 4, 99.4 to 99.9% of all bodies. After that, nearly everything a biter could reach was family, and family is off the menu.
 
 ## What meat became
 
-Meat-eating survived as scavenging. Between 42 and 49% of the dead cells eaten in a replay came from a body of another kind, the rest from kin and from dead cells already lying around. Dead cells sink, one row every six ticks, and rot where they can't. In seed 2, lookers grow fat on their dying relatives' corpses ([the living eat their dying kin](/studies/dying-kin/)).
+Meat-eating survived as scavenging. Of the dead cells eaten in a replay, 42 to 49% came from a body of a different plan than the eater (usually still family), 9 to 17% from its own plan, and the rest were lying there already. Dead cells sink, one row every six ticks, and rot where they can't. In seed 2, lookers fill up on their dying relatives' corpses ([the living eat their dying kin](/studies/dying-kin/)).
 
-The only hunting since is done by mutants: a `D` turned to a turn, which leaves a bite running with numbers on its stack, aimed at whatever is there. They bite their own kin, have no children, and last one life. [Vandals, biters and other mutants](/guide/mutants/).
+The only hunting since was done by mutants. Twice, a sprinter whose `D` became a turn ran its `B` with an empty stack, and bit the few strangers left: the other lineage's relict grazers. Nibblers, whose bite carries a number from the stack, bite their own kin. None of them have children, so each lasts one life. [Vandals, biters and other mutants](/guide/mutants/).
 
 <p class="note open">What would bring predators back? A bite that could target distant kin, richer meat, or a second lineage established high up. These are changes to the rules, for the next runs.</p>

@@ -22,7 +22,7 @@ Median age in seed 2, by step:
 |---|---|---|---|---|---|
 | median age (ticks) | 359 | 208 | 98 | 56 | 30 |
 
-The burn doubles each step. So does the food a plant gives, but a body can only hold so much.
+The burn doubles each step. A plant's worth grows tenfold, but a body can only hold so much, so the richer food doesn't make up for the faster burn.
 
 ## Dividing starves the parent
 

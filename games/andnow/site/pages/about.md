@@ -16,4 +16,4 @@ The writing, images, clips and data on this site are © Robby Ranshous and share
 
 ## Data
 
-Every checkpoint of all four runs is archived: about 900 snapshots of whole worlds, from tick 0 to the last.
+Every checkpoint of all four runs is archived: nearly a thousand snapshots of whole worlds, from tick 0 to the last.

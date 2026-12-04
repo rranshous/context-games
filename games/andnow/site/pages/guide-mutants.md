@@ -1,7 +1,7 @@
 ---
 path: /guide/mutants/
 title: Vandals, biters and other mutants
-description: Rare creatures one glyph away from a common row, whose one change turns them on their own kin.
+description: Rare creatures one glyph away from a common row, whose one change turns them on their neighbours, usually their own kin.
 ---
 
 <p class="kicker">Field guide</p>
@@ -12,16 +12,27 @@ description: Rare creatures one glyph away from a common row, whose one change t
 
 ## Vandals
 
-A copy error can turn a code-row glyph into `W`, *write*. The mutant loses its divide or its move, and its loop now writes into the nearest body instead, again and again: more than a hundred times in 200 ticks. Usually it writes fat over its victim's code. Some write `@`, the poison glyph, which kills whatever runs it. Some write whatever number is on their stack, spraying digits, turns and stray instructions. The victim is usually the vandal's own parent or child, who happened to be beside it when it was born.
+A copy error can turn a code-row glyph into `W`, *write*. The mutant loses its divide or its move, and its loop now writes into the nearest body instead, again and again: up to 112 times in 200 ticks. Usually it writes fat over its victim's code. Some write `@`, the poison glyph, which kills whatever runs it. Some write whatever number is on their stack, spraying digits, turns and stray instructions. The victim is usually the vandal's own parent or child, who happened to be beside it when it was born.
 
-## Biters
+In seed 2, *steerers* (`CTDW`) write turn arrows into their own children, rewriting the direction the child's program runs: the closest thing we saw to one body controlling another, though nothing showed it helps the writer.
 
-An automatic bite (`B` with nothing on the stack) never targets the biter's own lineage, and each run became practically one lineage. So most `B` cells sit in bodies as a taste for meat, eating the dead. But a mutant whose `D` became `]`, a turn, runs its bite with numbers on the stack. Then the bite aims at a spot instead of choosing a stranger, and whatever is there gets bitten, kin included.
+## Nibblers
+
+A bite with nothing on the stack chooses its own target, and never one of the biter's own lineage. A bite with numbers on the stack aims at that spot instead, and bites whatever is there.
+
+In seed 4, an `M` that became `R` (*read*) leaves a reading on the stack, and the row's `B` fires with it. These *nibblers* bite whatever sits above them, usually a sprinter of their own kind travelling stacked in lockstep. One tried 309 bites in 200 ticks, hit its kin 12 times, killed none, and starved.
 
 ![](/img/survey/mrbiter-s4.png)
+<p class="caption">A nibbler from seed 4: a sprinter whose <code>M</code> became <code>R</code>.</p>
 
-Not one of them has children (the `D` is gone), so each lasts a single life. Together, bites killed under 0.02% of the dead in every run.
+## Hunters, made by one glyph
 
-## Steerers, nibblers and giants
+Twice, in seeds 4 and 3, a sprinter's `D` became `]`, a right turn. Both had a `B` just below that slot, so the turn sends the IP straight onto it, with an empty stack. An empty-stack bite skips kin, so these bites found the nearest stranger: the small relict population of the other lineage. Seed 4's bit the relict Climbers 12 times in 200 ticks and killed 3; seed 3's bit relict Divers 13 times at step −2 and killed 4. It's the only hunting between lineages our scans ever found.
 
-The same kind of single change makes the [giants](/guide/giants/) (a turn that sends the IP past a `G`), and steerers like seed 2's `Ce:mMMD` crawlers, which aim their child by whether their last step worked: south after a step that went through, east after a blocked one. It's as common as the plain crawler, and as fit: steering its children this way buys nothing we could measure.
+![](/img/survey/hunter-s3.png)
+
+None of these mutants can divide: the glyph they lost was the `D`, or their loop never reaches it. Each lasts one life. Together, bites killed at most one creature in five thousand in any run.
+
+## Giants
+
+The same kind of single change makes the [giants](/guide/giants/): a turn that sends the IP past a `G`, which grows the body by a cell of fat on every loop.

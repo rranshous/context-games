@@ -8,7 +8,7 @@ description: The three founders of every run, and the scanner-grazers that held 
 
 # The founders and the grazers
 
-<p class="lede">Every run began with the same 123 creatures: 41 Climbers, 41 Divers and 41 Hunters, scattered across sea level. Their descendants, the scanner-grazers, held each world for its first long era: 400,000 ticks in one run, five million in another.</p>
+<p class="lede">Every run began with the same 123 creatures: 41 Climbers and 41 Divers scattered across sea level, and 41 Hunters just below it. Their descendants, the scanner-grazers, held each world for its first long era: 400,000 ticks in one run, five million in another.</p>
 
 | a Climber's descendant | a Diver's descendant |
 |---|---|
@@ -24,7 +24,7 @@ One cell under the row. An `I` makes it a Climber, at home on step +1. A `K` mak
 
 ## How it lives
 
-Slowly, and for a long time. Pace about 1, one action a tick. Median age 800 to 1,200 ticks, and some past 4,000. Through each run's quiet era the grazers were 60 to 80% of all bodies, and the two lineages kept to their own sides of sea level: Climbers above, Divers below. In seed 3 the two were level for four million ticks, 1,823 bodies each at 4M.
+Slowly, and for a long time: pace about 1, a couple of simple instructions a tick. Median age 800 to 1,200 ticks, and some past 4,000. Through each run's quiet era the grazers were 60 to 80% of all bodies, and the two lineages kept to their own sides of sea level: Climbers above, Divers below. In seed 3 the two were level for four million ticks, 1,823 bodies each at 4M.
 
 <climb-clip src="/clips/founders-s4-t0.bin" caption="Seed 4 at its first tick: the founders on the thin band at sea level. Blue: Climbers. Orange: Divers. Red: Hunters, starting one step down."></climb-clip>
 

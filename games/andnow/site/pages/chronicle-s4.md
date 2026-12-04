@@ -24,7 +24,7 @@ About 3,500 bodies on steps −1 and +1, scanner-grazers nearly all: Climbers on
 
 ## The breakout · around 445,000
 
-Step +2 had 13 bodies at 440,000 ticks. Twenty-eight thousand ticks later it had 4,902. The colonists were Divers that had grown insulation: one `I` with an `x` on each side, worth 4, and several `M` cells for speed. A water lineage, dressed for the cold, foraging fast through an empty step full of food. The run went from 8,556 bodies at 468,000 ticks to 54,784 at 700,000.
+Step +2 had 13 bodies at 440,000 ticks. Twenty-eight thousand ticks later it had 4,902. The colonists were Divers that had grown insulation: one `I` with an `x` on each side, worth up to 4 when both touch it, and several `M` cells for speed. A water lineage, dressed for the cold, foraging fast through an empty step full of food. The run went from 8,556 bodies at 468,000 ticks to 54,784 at 700,000.
 
 On the way, the colonists' diet changed. At 520,000 ticks none of them ate meat; by 603,000, 40% had added a `B`, and a second `C` to keep plants first. Nobody here hunts: the meat they eat is the dead.
 
@@ -55,7 +55,7 @@ The world added a seventh step at about 2,223,000 ticks, when a body first came 
 
 ## Where it ended · 2.32 million
 
-253,350 bodies. Per step:
+At 2,317,000 ticks, 252,558 bodies, by step:
 
 | step | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 | −1 | −2 | −3 |
 |---|---|---|---|---|---|---|---|---|---|---|---|

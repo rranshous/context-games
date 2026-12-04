@@ -14,9 +14,9 @@ description: Growth mutants that become poles, threads and combs of fat, hundred
 
 ## How a giant is made
 
-Every giant's IP runs a `G` (grow), either in its code row or below it, reached by a turn (`v` or `|`) that sends the IP down a column. Each pass of the loop adds one fat cell in the direction on the stack. Giants are 97 to 99% fat.
+Every giant's IP runs a `G` (grow), either in its code row or below it, reached by a turn (`v`, `|`, `[`) that sends the IP down a column. Each pass of the loop adds one fat cell in the direction on the stack. Giants are 97 to 99% fat.
 
-The direction decides the shape. **Poles** grow straight up or down: seed 3's record was 1,299 cells in a column 1,288 tall and 5 wide. **Threads** grow sideways: seed 4's grew to 1,184 cells in a 1,170 × 5 box. **Combs**, seed 2's speciality, are masts with two `G`s, growing two threads side by side, one cell on each per loop.
+The direction decides the shape. **Poles** grow straight up or down: seed 3's tallest was 1,299 cells in a column 1,288 tall and 5 wide. **Threads** grow sideways: seed 4's grew to 1,184 cells in a 1,170 × 5 box. **Combs**, seed 2's speciality, are masts with two `G`s, growing two threads side by side, one cell on each per loop.
 
 | a thread, the code end (seed 4) | a pole, the code end (seed 3) |
 |---|---|
@@ -27,7 +27,7 @@ The direction decides the shape. **Poles** grow straight up or down: seed 3's re
 
 ## The simplest giant
 
-In seed 1, one sprinter's `C` became `[`, a left turn. Its IP now loops down a column of three cells, `[`, `G`, `C`, and never reaches its divide or move again. The `G` takes an empty stack as 0, which is east, so the body grows one thread east forever, eating as it goes. At 7 million ticks it was 485 cells long and 62,658 ticks old.
+In seed 1, one sprinter's `C` became `[`, a left turn. Its IP now loops down a column of three cells, `[`, `G`, `C`, and never reaches its divide or move again. The `G` takes an empty stack as 0, which is east, so the body grows one thread east forever, eating as it goes. At 7 million ticks it was 485 cells, a thread 479 long, and 62,658 ticks old.
 
 ![](/img/survey/giant-turn-s1-core.png)
 

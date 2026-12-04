@@ -10,7 +10,7 @@ description: The third founder of every run, a slow, fat biter. Gone from every 
 
 ![](/img/survey/hunter.png)
 
-<p class="lede">Every run began with 41 Hunters: slow, fat biters, starting one step below sea level. None survived. They were gone from seed 2 by 100,000 ticks, from seeds 1 and 3 by 300,000, and from seed 4, where they held out longest, by a million.</p>
+<p class="lede">Every run began with 41 Hunters: slow, fat biters, starting at the top of step −1, just below sea level. None survived. They were gone from seed 2 by 100,000 ticks, from seeds 1 and 3 by 300,000, and from seed 4, where they held out longest, by a million.</p>
 
 ## Program: `C 2 S $ T M B 3 S $ T M D`
 
@@ -20,7 +20,7 @@ A longer program than the others: scan for one kind of thing, turn toward it, mo
 
 Seed 4's Hunters peaked at 1,002 at 500,000 ticks. By then they had become plant eaters: their program had lost its `B`, and they carried a `K` and lived at step −1, grazing like the Divers around them. Then they were gone.
 
-They never had much to hunt. A bite with nothing on the stack never targets the biter's own lineage. Climbers and Divers kept to their own sides of sea level, and when a run's breakout came, one lineage took the whole world. After that, every creature was family to every other, and a `B` was only good for eating the dead.
+Why they died out, we didn't establish. They were their own lineage, so every Climber and Diver was fair game, and they were gone long before any run's breakout. What we can say is why no hunter took their place: a bite with nothing on the stack never targets the biter's own lineage, and once a run's breakout came, one lineage took the whole world. After that, nearly every creature was family to every other, and a `B` was only good for eating the dead.
 
 <p class="note">Bites killed 0.004 to 0.02% of the dead in every run. The Climb, under these rules, is a world without predators. <a href="/studies/no-hunters/">Why nobody eats anybody</a>.</p>
 

@@ -25,13 +25,14 @@ About 2,400 bodies, scanner-grazers on the middle steps.
 Step +2 had 1 body at 660,000 ticks, 308 at 700,000 and 11,656 at 740,000. Step +3 opened and went from 10 bodies to 12,098 by 812,000. The first colonists at +2 were 39% meat eaters, and soon most of the colony ate both plants and meat: the meat of the dead, never the living. Among them were fat *whales*: bodies of a hundred cells and more, 90% fat, nearly motionless, living tens of thousands of ticks on a stored meal. Every body above sea level was a Climber.
 
 ![](/img/s2-whale.png)
-<p class="caption">A whale at 812,000 ticks: long arms of fat grown by its own <code>G</code>.</p>
+<p class="caption">A 239-cell whale at 919,000 ticks: long arms of fat grown by its own <code>G</code>.</p>
 
 ## The giant · 1.03 to 1.124 million
 
 For almost 100,000 ticks the biggest body in seed 2 was one giant, Climber 27349073. It grew seven cells every 2,000 ticks to 1,447, spread across 998 columns and 20 rows, and acted about once every fifty ticks. At tick 1,124,521, a single bite caught it at a narrow point: 1,141 cells were cut off at once. It regrew to 360 and was dead by 1.235 million.
 
 ![](/img/bite.png)
+<p class="caption">Not the giant itself, but the same fate, smaller: a 304-cell body losing its lower 139 cells to one bite.</p>
 
 ## The looker world · 900,000 to 1.9 million
 
@@ -46,11 +47,11 @@ Below them, at step 2, the crawlers: the same masts, a program that runs backwar
 - **The digit that didn't matter.** The crawlers' rows kept swinging: `C9` up, `Ce` down, `mm` rising everywhere. Replays showed every one of these was drift: the same program under different names. [The crawlers](/guide/crawlers/).
 - **The doubled foot.** Then something that did matter: a second `x` on the crawler's foot, nearly doubling its speed, went from 15% to 62% of crawlers in 100,000 ticks. [A selective sweep](/studies/doubled-foot/).
 - **Two walking lookers.** `LDMC` rose and crashed. `CmDM` took step 3 and kept climbing. [Two feet](/studies/two-feet/).
-- **Step 7, unfilled.** Seed 2's world had a seventh step by 2 million ticks, earlier than seed 4's. It never held more than 22 bodies.
+- **Step 7, unfilled.** Seed 2's world had a seventh step by 2 million ticks, earlier than seed 4's. It held 13 bodies then and 22 at 2.348 million: it never filled.
 
 ## Where it ended · 2.35 million
 
-225,357 bodies. Per step at 2.348 million:
+At 2,348,000 ticks, 225,583 bodies, by step:
 
 | step | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 | −1 |
 |---|---|---|---|---|---|---|---|---|---|

@@ -38,4 +38,4 @@ At about 2,223,000 ticks the world added a seventh step: a body's instruction po
 
 <climb-clip src="/clips/home-step7.bin" caption="Step 7 at 2,317,000 ticks."></climb-clip>
 
-<p class="note open">Open: seed 2's world had a step 7 from 2 million ticks, earlier than seed 4's, and never held more than 22 bodies there. Why one run filled it and the other didn't, we don't know.</p>
+<p class="note open">Open: seed 2's world had a step 7 from 2 million ticks, earlier than seed 4's, and held only 13 bodies there then and 22 at 2.348 million. Why one run filled it and the other didn't, we don't know.</p>

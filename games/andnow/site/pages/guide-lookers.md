@@ -30,7 +30,7 @@ Seed 4's lookers grew no mast. They kept the sprinter's staircase.
 
 ## How they live: high, slow, brief
 
-Insulation 4 to 6 takes the lookers to steps 5 and 6, the highest anyone lives. They are slow, about pace 2, and in 300 ticks travel about 25 cells. They breed fast, 1.2 children a body in 200 ticks, and die young, median age 60 to 200 ticks. In seed 4, lookers led the way onto step 6 and then [step 7](/studies/the-high-sink/).
+Insulation 5 to 7 takes the lookers to steps 5 and 6 and, in seed 4, step 7: the highest anyone lives. They are slow, about pace 2, and in 300 ticks travel about 25 cells. They breed fast, 1.2 children a body in 200 ticks, and die young, median age 60 to 200 ticks. In seed 4, lookers led the way onto step 6 and then [step 7](/studies/the-high-sink/).
 
 When a looker goes hungry it can only drop the ends of its row: its fat is inside the mast, where losing a cell would cut the body in two, and its foot is protection, kept to the last. So a starving `CLDM` becomes `CLD` (it can't walk), then `LD` (it can't eat), then a bare `L` that only looks. About one in twenty of seed 2's bodies is a looker shedding this way.
 
@@ -44,10 +44,10 @@ Most lookers barely move. Twice in seed 2 a line with a walking foot (an `M` dou
 
 ![](/img/survey/looker-ldmc-s2.png)
 
-**`LDMC`**, an old line with the `C` moved to the end of its row, walked at pace 1.7 to 2.1 against the usual 0.67. It rose from 150 to 1,878 bodies at step 4, then crashed to 4 as ordinary lookers filled its tiles.
+**`LDMC`**, an old line with the `C` moved to the end of its row, walked at pace 1.7 to 2.1 against the usual 0.67. It rose from 150 to 1,878 bodies at step 4, then crashed to 4 as ordinary lookers filled the ground it held.
 
 ![](/img/survey/looker-cmdm-s2.png)
 
-**`CmDM`**, a young line with `m` where the looker has `L`, walks at pace 3 to 4.4 and lives almost entirely at step 3, the bottom of the lookers' range, where few others do. It climbed from 267 to 7,764 bodies in 100,000 ticks. [How one took a step and the other didn't](/studies/two-feet/).
+**`CmDM`**, a young line with `m` where the looker has `L` (so it doesn't look), walks at pace 3 to 4.4 and lives almost entirely at step 3, the bottom of the lookers' range, where few others do. It climbed from 267 to 7,764 bodies in 100,000 ticks. [How one took a step and the other didn't](/studies/two-feet/).
 
 <climb-clip src="/clips/cmdm-s2.bin" caption="A CmDM walking at step 3 in seed 2, past lookers that hardly move."></climb-clip>

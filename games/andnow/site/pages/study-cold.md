@@ -8,7 +8,7 @@ description: Nine in ten creatures in the Climb die of cold. Feeding half of the
 
 # Cold is hunger
 
-<p class="lede">Count the dead in any run and the cold wins: 82 to 99.5% of deaths are a creature's core cell freezing. But the creatures aren't living above their insulation. They're losing it.</p>
+<p class="lede">Count the dead in any run and the cold wins: 82 to 99.5% of deaths are a creature's core, the cell its program is running on, freezing. But the creatures aren't living above their insulation. They're losing it.</p>
 
 ## How a body freezes
 

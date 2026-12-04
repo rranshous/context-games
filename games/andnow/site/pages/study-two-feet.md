@@ -16,13 +16,13 @@ description: Two lines of seed 2's lookers grew walking feet. One shared a crowd
 
 `LDMC` is the looker's row with the `C` moved to the end: the same loop, started at a different point. Its bodies carried an `M` beside an `x` at the foot of the mast, for pace 1.7 to 2.1 where an ordinary looker manages 0.67. It was an old line, about 9,400 generations deep against 23,300 for the lookers around it.
 
-It rose at step 4 from 150 to 1,878 bodies. In a replay at 2.076 million it survived a little better than the ordinary lookers on its step (0.236 against 0.212). But it crowded itself: its colonies were dense, and it did worse beside its own kind, scan after scan. By 2.1 million its edge had reversed. Then it crashed: 1,599, 18, 4. The ordinary lookers filled its tiles.
+It rose at step 4 from 150 to 1,878 bodies. In a replay at 2.076 million it survived a little better than the ordinary lookers on its step (0.236 against 0.212). But it crowded itself: its colonies were dense, and it did worse beside its own kind, scan after scan. By 2.1 million its edge had reversed. Then it crashed: 1,599, 18, 4. The ordinary lookers filled the patches of ground it had held.
 
 ## `CmDM`: a step of its own
 
 ![](/img/survey/looker-cmdm-s2.png)
 
-`CmDM` has `m` where the looker has `L`: it doesn't look; like a sprinter, it steers by how full it is. It is young, about 4,350 generations deep, and walks at pace 3 to 4.4.
+`CmDM` has `m` where the looker has `L`: it doesn't look. Its `m` pushes how full it is, which one of its two actions takes as a direction; the other finds the stack empty, which reads as east. It is young, about 4,350 generations deep, and walks at pace 3 to 4.4.
 
 It rose from 267 to 4,709 bodies in 80,000 ticks, then to 7,764. And 92% of it lives at step 3, the bottom of the lookers' range, where ordinary lookers keep only 2% of their 133,000 bodies. In a replay at 2.3 million:
 

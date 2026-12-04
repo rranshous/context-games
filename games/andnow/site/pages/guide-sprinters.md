@@ -16,7 +16,7 @@ description: Blind, fast, short-lived creatures steered by how full they are. Th
 
 ## Program: `C D m M`, in some order
 
-Collect; divide; push my **max size** (how much food I can hold); move. There is no scan and no turn toward food. The direction it moves and divides in is its max size, taken mod 4, so every meal turns it.
+Collect; divide; push my **max size** (how much food I can hold); move. There is no scan and no turn toward food. The move takes the max size, mod 4, as its direction, so every meal turns it, and bodies of the same plan that drain at the same rate turn together. The divide, by our reading of the program, finds the stack empty, which reads as east.
 
 ## Anatomy: the staircase
 

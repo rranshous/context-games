@@ -17,8 +17,8 @@ description: The histories of two runs of the Climb, told in eras from the found
 
 ## The other two
 
-**Seed 1** was quiet for 4.5 million ticks: a few thousand grazers on the middle steps. Then sprinters (`CDmM`) broke out between 4.5 and 5 million. Its ladder grazers kept step +2 the whole time. Late, at 7.2 million, it sent sprinters down to step −2 and then to −3. It holds the simplest giant we found: a sprinter with one turned glyph, growing a thread east forever.
+**Seed 1** was quiet for 4.5 million ticks: a few thousand grazers on the middle steps. Then sprinters (`CDmM`) broke out between 4.5 and 5 million. Its ladder grazers held step +2 alongside the sprinters. Late, at 7.2 million, sprinters settled step −2, and a few bodies have since reached −3. It holds the simplest giant we found: a sprinter with one turned glyph, growing a thread east forever.
 
-**Seed 3** kept its Climbers and Divers exactly level, 1,823 bodies each at 4 million ticks, then broke out at 5.5 to 6 million: first a cross-shaped sprinter, then the staircase. It holds a deep colony of armored sprinters at −2, separate from its sky.
+**Seed 3** kept its Climbers and Divers level for millions of ticks (1,823 bodies each at 4 million), then broke out at 5.5 to 6 million: first a cross-shaped sprinter, then the staircase. It holds a deep colony of armored sprinters at −2, separate from its sky.
 
 Both are in the archive, whole.
