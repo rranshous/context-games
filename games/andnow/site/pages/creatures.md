@@ -7,18 +7,18 @@ description: Every creature in the Climb is a program sitting on a body of cells
 
 # A program on a body
 
-<p class="lede">A creature here is a connected cluster of cells. Each cell holds one glyph, and each glyph is both an instruction and an organ. One row of them is the program. The rest is the body it drives.</p>
+<p class="lede">A creature here is a connected cluster of cells. Each cell holds one glyph, and each glyph is both an instruction and an organ. The cells its instruction pointer walks through are its program. The rest is the body that program drives.</p>
 
 <figure>
 <img src="/img/survey/mast-cldm.png" alt="A tall, thin creature: a row of four glyph cells on top of a long column of cells">
-<figcaption>A looker from seed 2. The top row, <code>C L D M</code>, is its whole program. The column hanging below it, the <em>mast</em>, is never run; it's anatomy.</figcaption>
+<figcaption>A looker from seed 2. Its IP loops along the top row, <code>C L D M</code>: that is its whole program. The column hanging below it, the <em>mast</em>, is never run; it is anatomy.</figcaption>
 </figure>
 
-## The program is one row
+## The program is wherever the IP goes
 
-Every body has an *instruction pointer*, or IP: a marker sitting on one of its cells. Each tick (or less often, for slow bodies) the body runs the glyph under its IP, then the IP steps to the next cell in its direction. When it walks off the end of the body, it wraps around to the other end.
+Every body has an *instruction pointer*, or IP: a marker sitting on one of its cells, with a direction. Each tick (or less often, for slow bodies) the body runs the glyph under its IP, then the IP steps to the next of its own cells in that direction, skipping gaps. When it runs off the edge of the body, it wraps around to the far side. Some glyphs turn it: `^` and `v` send it north or south, `[` and `]` turn it left or right, `?` sends it anywhere. So the program is whatever path the IP traces through the body, and any cell can be on that path.
 
-So in practice, a creature's program is the row its IP walks along, read as a loop. In every common creature we found, that loop is the top row of the body, four to seven glyphs long. We name creatures by this row: the looker above is `CLDM`.
+In practice, the common creatures we found all settled on the simplest path: the IP runs east or west along one row and wraps, a loop of four to seven glyphs, and never touches the cells below. We call that row the *code row* and name creatures by it: the looker above is `CLDM`. The exceptions are some of the most interesting creatures here. A turn in the row can send the IP down a column of the body, which is how the [giants](/guide/giants/) reach the `G` that grows them, and how a comb's IP passes both of its `G`s on every loop.
 
 The glyphs pass numbers to each other on a short *stack*. Reading the looker's loop aloud:
 
@@ -31,7 +31,7 @@ Four glyphs, and the creature eats, looks, breeds and walks, steered by what it 
 
 ## The rest of the body is anatomy
 
-Cells off the program row are never run. They matter because of what they *are*. Every cell adds to the body's traits:
+Cells off the IP's path are never run. They matter because of what they *are*. Every cell adds to the body's traits:
 
 | glyph | what it adds |
 |---|---|
@@ -53,7 +53,7 @@ The `x` matters most. An `I` with an `x` on each side counts four times. Doublin
 
 ## Evolution works on both
 
-A child is a copy of its parent, and each copied cell has a small chance to change into a different glyph. A change in the program row changes what the creature *does*. A change anywhere else changes what it *is*: how cold it can stand, how heavy it is, how fast it goes.
+A child is a copy of its parent, and each copied cell has a small chance to change into a different glyph. A change on the IP's path changes what the creature *does*. A change anywhere else changes what it *is*: how cold it can stand, how heavy it is, how fast it goes.
 
 So the two evolve separately. A sprinter in seed 4 and a sprinter in seed 1 can have the same four glyphs in a different order and wildly different bodies, and the same body plan can carry different programs. Much of what we saw in the Climb was one or the other: a program that took over a run, or a body that let an old program live somewhere new.
 
@@ -70,7 +70,7 @@ A hungry body *sheds*: it drops a cell a tick, fat first, then plain and code ce
 - **Cell.** One square of the world: rock, open, a plant, a dead cell, or part of a body.
 - **Body**, or **creature.** A connected group of cells that lives, moves and divides as one.
 - **Glyph.** The character in a body cell: an instruction and an organ at once.
-- **Code row.** The row the IP walks: the program. Blank (fat) cells drop out of its name.
+- **Code row.** The row a common creature's IP loops along, which is its whole program. We name creatures by it; blank (fat) cells drop out of the name.
 - **IP.** The instruction pointer: the cell the body runs next.
 - **Stack.** The short list of numbers the glyphs hand each other. An empty stack reads as 0, which as a direction is east.
 - **Step.** A horizontal band of the world. Step 0 is sea level; up is air, down is water. A body at step *n* needs *n* points of insulation (up) or armor (down).
