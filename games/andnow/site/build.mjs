@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'dist');
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 
 // The site's sections, in the order the header shows them.
-const nav = [['/world/', 'The world'], ['/creatures/', 'Reading a creature'], ['/guide/', 'Field guide'], ['/chronicles/', 'Chronicles'], ['/studies/', 'Field studies'], ['/explore/', 'Explore'], ['/methods/', 'Methods']];
+const nav = [['/world/', 'The world'], ['/creatures/', 'Reading a creature'], ['/guide/', 'Field guide'], ['/chronicles/', 'Chronicles'], ['/studies/', 'Field studies'], ['/explore/', 'Explore'], ['/methods/', 'Methods'], ['/about/', 'About']];
 const template = readFileSync(join(here, 'template.html'), 'utf8');
 
 const pages = readdirSync(join(here, 'pages')).filter((f) => f.endsWith('.md'));
