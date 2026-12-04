@@ -182,7 +182,7 @@ interface Traits { armor: number; insulation: number; mass: number; fat: number;
 function kindOf(t: Traits): [string, RGB] {
   if (t.meat && !t.plants) return ['meat', mix([200, 40, 60], [255, 120, 160], Math.min(1, (t.bite - 1) / 3))];
   if (t.insulation > t.armor) return ['insulated', t.insulation <= 4 ? mix([140, 220, 255], [40, 110, 255], (t.insulation - 1) / 3) : mix([40, 110, 255], [130, 50, 225], Math.min(1, (t.insulation - 4) / 3))];
-  if (t.armor > t.insulation) return ['armored', t.armor <= 4 ? mix([255, 210, 110], [255, 110, 40], (t.armor - 1) / 3) : mix([255, 110, 40], [190, 40, 20], Math.min(1, (t.armor - 4) / 3))];
+  if (t.armor > t.insulation) return ['armored', t.armor <= 4 ? mix([255, 210, 110], [255, 110, 40], (t.armor - 1) / 3) : mix([255, 110, 40], [175, 75, 15], Math.min(1, (t.armor - 4) / 3))];
   return ['plain', [235, 235, 225]];
 }
 /** Empty floor: air bluer then violet the higher, water darker the deeper (climb-clip.js sky, with the seed's whole range). */
@@ -191,6 +191,16 @@ function sky(n: number, fr: number, aboveSea: boolean): RGB {
     : n < 0 ? mix([30, 110, 160], [4, 8, 30], Math.min(1, (-n - 1 + fr) / Math.max(2, -seedLo)))
       : aboveSea ? [170, 215, 245] : [50, 140, 190];
 }
+/**
+ * The maps' floor: neutral and quiet, so bodies are the only saturated colour on them (a blue
+ * sky under blue insulated bodies made an empty step read as a full one). Air a pale grey-blue
+ * darkening with height, water a dark slate, rock a dark grey-brown.
+ */
+function mapFloor(n: number, fr: number, aboveSea: boolean): RGB {
+  return n > 0 || (n === 0 && aboveSea) ? mix([206, 211, 217], [124, 130, 142], Math.min(1, Math.max(0, n - 1 + fr) / Math.max(2, seedHi)))
+    : n < 0 ? mix([78, 98, 104], [40, 52, 58], Math.min(1, (-n - 1 + fr) / Math.max(2, -seedLo))) : [84, 104, 110];
+}
+const MAP_ROCK: RGB = [50, 43, 38], MAP_PLANT_AIR: RGB = [120, 152, 98], MAP_PLANT_WATER: RGB = [72, 112, 82], MAP_DEAD: RGB = [150, 140, 132];
 const rockRGB = (n: number, r: number): RGB => (n > 0 ? mix([120, 110, 120], [90, 80, 95], r) : n < 0 ? mix([60, 50, 45], [38, 32, 30], r) : [90, 80, 70]);
 const hash = (x: number, y: number) => ((Math.imul(x * 73856093 ^ y * 19349663, 2654435761) >>> 0) % 100) / 100;
 
@@ -237,11 +247,12 @@ class Acc {
   /** One pixel's colour over the floor colour `base` (rock, plants and the dead shading it, bodies on top). */
   colour(p: number, base: RGB, n: number): RGB {
     const T = this.total[p]; if (!T) return base;
-    let c = mix(base, rockRGB(n, 0.5), this.rock[p] / T);
+    let c = mix(base, MAP_ROCK, this.rock[p] / T);
     const pl = this.plant[p] / T, dd = this.dead[p] / T, bd = this.body[p] / T;
-    if (pl) c = mix(c, n > 0 ? [130, 215, 80] : [40, 160, 70], Math.min(0.85, 0.25 + Math.sqrt(pl) * 1.6));
-    if (dd) c = mix(c, [175, 160, 150], Math.min(0.7, 0.15 + Math.sqrt(dd) * 1.5));
-    if (bd) { const k = this.body[p], body: RGB = [this.rgb[3 * p] / k, this.rgb[3 * p + 1] / k, this.rgb[3 * p + 2] / k]; c = mix(c, body, Math.min(1, 0.45 + Math.sqrt(bd) * 2.5)); }
+    if (pl) c = mix(c, n > 0 ? MAP_PLANT_AIR : MAP_PLANT_WATER, Math.min(0.7, 0.15 + Math.sqrt(pl) * 1.3));
+    if (dd) c = mix(c, MAP_DEAD, Math.min(0.5, 0.1 + Math.sqrt(dd) * 1.2));
+    // Bodies: their mean colour, as strong as they're dense (a sparse step looks sparse).
+    if (bd) { const k = this.body[p], body: RGB = [this.rgb[3 * p] / k, this.rgb[3 * p + 1] / k, this.rgb[3 * p + 2] / k]; c = mix(c, body, Math.min(0.95, Math.sqrt(bd) * 3.2)); }
     return c;
   }
 }
@@ -338,7 +349,7 @@ async function bake(t: number) {
         if (!open) c = ((i + j) % 8 < 2 ? [58, 58, 64] : [34, 34, 38]); // (not open yet: hatched)
         else {
           const top = stepTop[n - lo], sh = stepH[n - lo], y = top + Math.floor(((j + 0.5) * sh) / BAND);
-          c = map.colour(p, sky(n, n > 0 ? 1 - (j + 0.5) / BAND : (j + 0.5) / BAND, y < sea), n);
+          c = map.colour(p, mapFloor(n, n > 0 ? 1 - (j + 0.5) / BAND : (j + 0.5) / BAND, y < sea), n);
           if (j === 0) c = mix(c, [255, 255, 255], 0.3);
         }
         img.set([c[0] | 0, c[1] | 0, c[2] | 0], 3 * p);
@@ -351,7 +362,7 @@ async function bake(t: number) {
     const img = new Uint8Array(tru.w * tru.h * 3);
     for (let j = 0; j < tru.h; j++) {
       const y = Math.min(H - 1, j * TRUEC + (TRUEC >> 1)), n = step[y * W], top = stepTop[n - lo], sh = stepH[n - lo];
-      const base = sky(n, n > 0 ? 1 - (y - top) / sh : (y - top) / sh, y < sea);
+      const base = mapFloor(n, n > 0 ? 1 - (y - top) / sh : (y - top) / sh, y < sea);
       for (let i = 0; i < tru.w; i++) { const p = j * tru.w + i, c = tru.colour(p, base, n); img.set([c[0] | 0, c[1] | 0, c[2] | 0], 3 * p); }
     }
     writeFileSync(join(out, `${name}-true.png`), png(tru.w, tru.h, img));
@@ -449,7 +460,7 @@ function writeManifest() {
   const m = index.marks;
   writeFileSync(join(out, 'manifest.json'), JSON.stringify({
     seed: seedName, band: BAND,
-    legend: { colour: 'protection', insulated: [1, 2, 3, 4, 5, 6, 7].map((n) => kindOf({ insulation: n, armor: 0 } as Traits)[1].map(Math.round)), armored: [1, 2, 3, 4, 5, 6, 7].map((n) => kindOf({ insulation: 0, armor: n } as Traits)[1].map(Math.round)), meat: [200, 40, 60], plain: [235, 235, 225], plants: [[130, 215, 80], [40, 160, 70]], dead: [175, 160, 150], rock: [[105, 95, 108], [49, 41, 38]], unopened: [46, 46, 51] }, mapW: MAPW, steps: { from: seedHi, to: seedLo },
+    legend: { colour: 'protection', insulated: [1, 2, 3, 4, 5, 6, 7].map((n) => kindOf({ insulation: n, armor: 0 } as Traits)[1].map(Math.round)), armored: [1, 2, 3, 4, 5, 6, 7].map((n) => kindOf({ insulation: 0, armor: n } as Traits)[1].map(Math.round)), meat: [200, 40, 60], plain: [235, 235, 225], map: { air: [mapFloor(1, 0, true), mapFloor(seedHi, 1, true)].map((c) => c.map(Math.round)), water: [mapFloor(-1, 0, false), mapFloor(seedLo, 1, false)].map((c) => c.map(Math.round)), rock: MAP_ROCK, plants: [MAP_PLANT_AIR, MAP_PLANT_WATER], dead: MAP_DEAD, unopened: [46, 46, 51] }, crop: { plants: [[150, 220, 90], [40, 150, 70], [255, 210, 60]], dead: [170, 160, 150], corpse: [200, 120, 120] } }, mapW: MAPW, steps: { from: seedHi, to: seedLo },
     stepOpens: peeks.filter((p, i) => i && (p.lo !== peeks[i - 1].lo || p.hi !== peeks[i - 1].hi)).map((p) => ({ t: p.t, stepLo: p.lo, stepHi: p.hi })),
     frames,
     series: { t: m.map((x) => x.t), alive: m.map((x) => x.alive), biggest: m.map((x) => x.biggest?.cells ?? null) },

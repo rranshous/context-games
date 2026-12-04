@@ -90,7 +90,7 @@ async function load(seed) {
   $('map').onload = () => { for (const d of $('labels').children) d.style.height = `${$('map').height / n}px`; };
   const L = man.legend;
   const sw = (c, t) => `<span><i class="sw" style="background:rgb(${c})"></i>${t}</span>`;
-  $('legend').innerHTML = L.insulated.map((c, i) => sw(c, `I${i + 1}`)).join('') + L.armored.slice(0, 4).map((c, i) => sw(c, `K${i + 1}`)).join('') + sw(L.meat, 'meat only') + sw(L.plain, 'plain') + sw(L.plants[0], 'plants') + sw(L.dead, 'dead') + sw(L.unopened, 'not open');
+  $('legend').innerHTML = L.insulated.map((c, i) => sw(c, `I${i + 1}`)).join('') + L.armored.slice(0, 4).map((c, i) => sw(c, `K${i + 1}`)).join('') + sw(L.meat, 'meat only') + sw(L.plain, 'plain') + sw(L.map.air[0], 'air') + sw(L.map.water[0], 'water') + sw(L.map.rock, 'rock') + sw(L.map.plants[0], 'plants') + sw(L.map.dead, 'dead') + sw(L.map.unopened, 'not open');
   // Preload the maps so scrubbing is smooth.
   for (const f of frames) { const i = new Image(); i.src = `atlas/${seed}/${f.json.replace('.json', '-map.webp')}`; }
   show(frames.length - 1);
