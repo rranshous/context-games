@@ -3119,3 +3119,14 @@ Robby wants steps to be part of every round, and wants to know why they expand u
 - a step filling (1.5×, to 1,000+) or emptying (halving).
 
 Tested on a 50-tick s3 scan with a doctored scratch ledger. At s3 8.427M, survival over 50 ticks falls with height (0.98 at step 0, 0.92 at 2, 0.58 at 4) and less steeply with depth (0.96 at −1, 0.88 at −2), while births rise with height (0.02 at step 0, 0.40 at 4). Children are never born a step away from their parent; steps are bands hundreds to thousands of rows tall.
+
+## Next: theclimb.site, then new runs (2026-12-04)
+
+Robby: it's time to tweak the sim and start new runs, but first publish what we've learned. He registered **theclimb.site**. The plan, which he approved:
+- **A field-notes site,** written as a scientist's expedition report on a newly found world: the world's physics (the Climb, why up is easier than down), a field guide to the species, chronicles of the runs, field studies (the doubled-foot sweep, `CmDM` taking step 3, the step-6 boom, why the hunters died out), and methods with honest caveats. The pages feature **s2 and s4**.
+- **Pre-rendered moments, not the live sim.** A checkpoint takes 3–8 GB to load in node, far too much for a visitor's browser. Moments are baked offline into small clips, and the pages embed them as little video boxes. An **explore** view lets people watch each world develop over time. It's for exploring concluded runs, not running the sim.
+- **Every run's data goes to Cloudflare** (R2), all four seeds; the site is static on Pages.
+- **Licence:** Robby keeps all rights but wants people to be able to republish with a link back. Recommended: CC BY-NC-ND 4.0 for the writing, images and data (share it unchanged, non-commercially, with credit and a link); the code stays all rights reserved. (`package.json` still says MIT; to fix.)
+- **Then:** check the upload, clean out this machine (the disk is 97% full: 1.7 of 1.8 TB used, and the runs are 36 GB, 32 GB of it checkpoints), change the sim, and start new runs.
+
+**The discovery rounds stopped** (cron 522a061b deleted) after round 31. The bakes keep running until the archive is taken. The step census agent is still finishing; its results become a chapter.
