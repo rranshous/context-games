@@ -3130,3 +3130,4 @@ Robby: it's time to tweak the sim and start new runs, but first publish what we'
 - **Then:** check the upload, clean out this machine (the disk is 97% full: 1.7 of 1.8 TB used, and the runs are 36 GB, 32 GB of it checkpoints), change the sim, and start new runs.
 
 **The discovery rounds stopped** (cron 522a061b deleted) after round 31. The bakes keep running until the archive is taken. The step census agent is still finishing; its results become a chapter.
+- **Licence decided** (Robby, 2026-12-04): CC BY-NC-ND 4.0 for the site's writing, images and data. The code is all rights reserved: `package.json` now says `UNLICENSED`. Wrangler is re-authorised; theclimb.site is a zone on Robby's Cloudflare account (Cloudflare nameservers), and R2 bucket `theclimb-data` was created for the run archive.
