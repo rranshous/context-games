@@ -99,3 +99,50 @@ footer.site { border-top: 3px double var(--rule); background: var(--paper); padd
 footer.site p { color: var(--ink-3); max-width: 46rem; margin: 0.3rem 0; }
 footer.site a { color: var(--ink-2); }
 @media (max-width: 40rem) { body { font-size: 1.0625rem; } main { padding-top: 1.5rem; } .slip > span { padding: 0.25rem 0.5rem; } }
+
+/* Explore: the observatory */
+main > .explore { max-width: 64rem; }
+.ex-seeds { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0; border: 1px solid var(--rule); background: var(--paper-2); }
+.ex-seeds button { all: unset; cursor: pointer; padding: 0.55rem 0.8rem; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 0.1rem; }
+.ex-seeds button:last-child { border-right: 0; }
+.ex-seeds button b { font-weight: 600; }
+.ex-seeds button span { font-size: 0.85rem; color: var(--ink-2); font-style: italic; }
+.ex-seeds button[aria-selected="true"] { background: var(--paper); box-shadow: inset 0 -3px 0 var(--stamp); }
+.ex-seeds button:focus-visible, .ex-play:focus-visible, .ex-labels button:focus-visible, .ex-moments button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ex-time { display: flex; gap: 0.6rem; align-items: stretch; margin-top: 1rem; }
+.ex-play { all: unset; cursor: pointer; width: 2.6rem; display: grid; place-items: center; border: 1px solid var(--rule); background: var(--paper-2); font-size: 1rem; }
+.ex-chart { position: relative; flex: 1; }
+.ex-chart canvas { display: block; width: 100%; height: 7.5rem; border: 1px solid var(--rule); background: var(--paper); cursor: ew-resize; touch-action: none; }
+.ex-tip { position: absolute; top: -0.4rem; transform: translate(-50%, -100%); background: var(--ink); color: var(--paper); font: 0.72rem/1.35 'IBM Plex Mono', monospace; padding: 0.25rem 0.5rem; pointer-events: none; white-space: nowrap; z-index: 2; }
+.ex-readout { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; font-size: 0.8rem; color: var(--ink-2); margin: 0.6rem 0 1.2rem; min-height: 1.3rem; }
+.ex-readout b { color: var(--ink); font-weight: 500; }
+.ex-readout .why { color: var(--stamp); }
+.ex-body { display: grid; grid-template-columns: minmax(0, 33rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.ex-tower { margin: 0; }
+.ex-towerwrap { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) 1.6rem; gap: 0.4rem; align-items: stretch; }
+.ex-labels { display: flex; flex-direction: column; }
+.ex-labels button { all: unset; cursor: pointer; font: 0.72rem 'IBM Plex Mono', monospace; color: var(--ink-3); text-align: right; display: flex; align-items: center; justify-content: flex-end; padding-right: 0.2rem; border-right: 2px solid transparent; }
+.ex-labels button.on { color: var(--stamp); border-right-color: var(--stamp); font-weight: 500; }
+.ex-labels button:disabled { opacity: 0.35; cursor: default; }
+.ex-map { width: 100%; height: auto; display: block; image-rendering: pixelated; cursor: pointer; background: var(--plate); }
+.ex-true { width: 100%; height: 100%; object-fit: fill; image-rendering: pixelated; display: block; background: var(--plate); }
+.ex-tower figcaption { font-size: 0.85rem; }
+.ex-side h2 { margin-top: 0; counter-increment: none; }
+.ex-side h2::before { content: none; }
+.ex-crop { margin: 0 0 0.8rem; }
+.ex-crop img { width: 100%; height: auto; image-rendering: pixelated; display: block; background: var(--plate); }
+.ex-crop figcaption { font-size: 0.85rem; }
+.ex-stats { display: table; font-size: 0.9rem; margin: 0; border-top: 0; }
+.ex-stats th { white-space: nowrap; padding-right: 1rem; }
+.ex-stats td:first-child { white-space: normal; }
+.ex-stats code { white-space: nowrap; }
+.ex-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.8rem; color: var(--ink-2); margin-top: 1rem; font-family: 'IBM Plex Mono', monospace; }
+.ex-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ex-legend i { width: 0.8rem; height: 0.8rem; display: inline-block; border: 1px solid var(--rule); }
+.ex-legend i.hatch { background: repeating-linear-gradient(135deg, #2e2e33 0 3px, #1c1c20 3px 6px); }
+.ex-moments { list-style: none; padding: 0; }
+.ex-moments li { padding: 0.35rem 0; border-bottom: 1px solid var(--rule); }
+.ex-moments li[data-kind="open"] { color: var(--ink-2); font-size: 0.95rem; }
+.ex-moments button { all: unset; cursor: pointer; color: var(--accent); font-size: 0.8rem; min-width: 9rem; display: inline-block; }
+.ex-moments button:hover { text-decoration: underline; }
+@media (max-width: 52rem) { .ex-body { grid-template-columns: 1fr; } }

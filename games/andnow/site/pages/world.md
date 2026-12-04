@@ -43,7 +43,7 @@ Two rules differ between up and down:
 
 ## How the world grows
 
-The world starts with steps −1 to +1. Every 100 ticks it checks whether any body's instruction pointer is within 256 rows of the top or bottom edge. If one is, a new step opens beyond it. So the world only grows where something lives at its edge.
+The world starts with steps −2 to +2. Every 100 ticks it checks whether any body's instruction pointer is within 256 rows of the top or bottom edge. If one is, a new step opens beyond it. So the world only grows where something lives at its edge.
 
 A new step is empty and untouched: every plant spot is standing. The settled steps behind it are crowded to their cap, and their plants are eaten down to 15–43% standing. That is the pull outward. A body at a new frontier lands in empty patches where it can divide, among standing food.
 
