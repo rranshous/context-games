@@ -3175,3 +3175,12 @@ A census agent loaded every seed's latest checkpoint, measured each step's floor
 ### The runs are final (2026-12-04)
 
 Robby asked why the sims were still running, and there was no good reason left: the site describes them as concluded, and every new checkpoint is one more to upload. All four bakes were stopped at about 18:00. Checkpoint writes are atomic, so the newest checkpoint of each was complete. The final checkpoints are s1 t7647000, s2 t2352000, s3 t8438000 and s4 t2319000. They were hardlinked into runs/archive along with fresh index.json files. A final upload pass, runs/site/upload-final.sh, is queued behind the running one. It sends the newest checkpoints, re-sends index.json and retries the 15 network failures.
+
+### Theme: reports from another world (2026-12-04)
+
+Robby asked for the site to be "a little more on the nose w/ reports from another world." The pages stay the same words; the frame around them changed:
+- **Masthead.** It reads "The Climb · Reports from another world", with a survey-archive line: 4 worlds, 20.7 million ticks observed, runs concluded.
+- **Report slip.** Every page is a numbered report: 05.3 is the third field study. The old kicker line becomes its slip, which is stamped *Filed*, or *Open questions* when the page leaves one open.
+- **Plates and recordings.** Figures, including lone images, are numbered plates. Clips are numbered recordings; the player takes a `label` and the site's colour tokens.
+- **Paper.** Sections carry § numbers. Observer's notes and open questions are labelled in the margin. Ledgers have double rules. The background is survey-grid paper by day and an observatory by night.
+- **Home.** The home page is now "Reports from the Climb".

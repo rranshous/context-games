@@ -1,19 +1,19 @@
 ---
 path: /
-title: Field notes from the Climb
+title: Reports from the Climb
 description: Notes on an artificial world where every creature is a short program on a body of cells, and life keeps climbing into thinner air.
 class: home
 ---
 
-<p class="kicker">Field notes · four worlds · seven weeks of watching</p>
+<p class="kicker">Survey archive · four worlds · seven weeks of observation</p>
 
-# Field notes from the Climb
+# Reports from the Climb
 
 <p class="lede">A flat world two thousand cells wide, open forever upward and downward. Every creature in it is a short program sitting on a body of cells. Nothing here was designed to climb. Life climbed anyway.</p>
 
 <climb-clip src="/clips/home-step7.bin" caption="Seed 4, step 7 at 2,317,000 ticks: the newest and coldest band of the world, filled in under 100,000 ticks. Each pixel is one cell; coloured by protection, the blue clusters above the line have seven points of insulation, those below it six."></climb-clip>
 
-These are the notes we kept while watching it. We started four copies of the same world, each from the same three founding creatures, and let them run for millions of ticks. We went back again and again, counted, replayed and tested, and wrote down what we found and what we couldn't explain.
+These are the reports we filed while watching it. We started four copies of the same world, each from the same three founding creatures, and let them run for millions of ticks. We went back again and again, counted, replayed and tested, and wrote down what we found and what we couldn't explain.
 
 The world is called **the Climb**. It is built of horizontal bands called *steps*. Food grows richer the farther you go from sea level, up into the air or down into the water. Each step out also needs one more point of protection, and costs twice as much to live in. So the richest places are always the hardest ones. Every run has found its way out anyway.
 

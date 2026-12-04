@@ -14,6 +14,35 @@ rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true 
 const nav = [['/world/', 'The world'], ['/creatures/', 'Reading a creature'], ['/guide/', 'Field guide'], ['/chronicles/', 'Chronicles'], ['/studies/', 'Field studies'], ['/explore/', 'Explore'], ['/methods/', 'Methods'], ['/about/', 'About']];
 const template = readFileSync(join(here, 'template.html'), 'utf8');
 
+// Every page is a numbered report: sections take whole numbers, their pages a decimal after.
+const order = ['index', 'world', 'creatures', 'guide', 'chronicles', 'studies', 'explore', 'methods', 'about'];
+const sub = { guide: ['founders', 'sprinters', 'lookers', 'crawlers', 'giants', 'husks', 'mutants', 'hunters'], chronicle: ['s4', 's2'],
+  study: ['cold', 'high-sink', 'up-and-down', 'doubled-foot', 'two-feet', 'kin', 'pace', 'no-hunters'] };
+const parent = { guide: 'guide', chronicle: 'chronicles', study: 'studies' };
+function reportNo(name) {
+  const i = order.indexOf(name);
+  if (i >= 0) return String(i).padStart(2, '0');
+  const [, kind, rest] = name.match(/^(guide|chronicle|study)-(.*)$/) ?? [];
+  if (!kind) return '';
+  const j = sub[kind].indexOf(rest);
+  return `${String(order.indexOf(parent[kind])).padStart(2, '0')}.${j >= 0 ? j + 1 : sub[kind].length + 1}`;
+}
+// The kicker line ("Field study · seed 4 · 1.8 to 2.32 million ticks") becomes the report's slip,
+// stamped open when the page leaves a question open, filed otherwise.
+function slip(html, no) {
+  return html.replace(/<p class="kicker">([\s\S]*?)<\/p>/, (_, k) => {
+    const open = /class="note open"/.test(html);
+    const fields = k.split(' · ').map((x) => `<span>${x}</span>`).join('');
+    return `<div class="slip"><span class="no">Report ${no}</span>${fields}<span class="stamp${open ? ' open' : ''}">${open ? 'Open questions' : 'Filed'}</span></div>`;
+  });
+}
+// Lone images become plates, and every plate and recording is numbered in page order.
+function plates(html) {
+  let plate = 0, rec = 0;
+  html = html.replace(/<p>(<img [^>]*>)<\/p>/g, '<figure>$1</figure>');
+  return html.replace(/<figure>|<climb-clip /g, (m) => m === '<figure>' ? `<figure class="plate" data-plate="Plate ${++plate}">` : `<climb-clip label="Recording ${++rec}" `);
+}
+
 const pages = readdirSync(join(here, 'pages')).filter((f) => f.endsWith('.md'));
 for (const f of pages) {
   const src = readFileSync(join(here, 'pages', f), 'utf8');
@@ -24,7 +53,7 @@ for (const f of pages) {
     .replaceAll('{{title}}', meta.title ? `${meta.title} · The Climb` : 'The Climb')
     .replaceAll('{{description}}', meta.description ?? '')
     .replace('{{nav}}', nav.map(([h, t]) => `<a href="${h}"${path.startsWith(h) ? ' aria-current="page"' : ''}>${t}</a>`).join(''))
-    .replace('{{body}}', marked.parse(body))
+    .replace('{{body}}', plates(slip(marked.parse(body), reportNo(f.replace(/\.md$/, '')))))
     .replace('{{bodyclass}}', meta.class ?? '');
   const dir = join(out, path); mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), html);

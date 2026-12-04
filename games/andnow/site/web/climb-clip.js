@@ -36,9 +36,11 @@ async function load(src) {
 }
 
 const css = `
-:host { display: block; --fg: #1d2127; --dim: #5d6670; --frame: #d9dde2; --bar: #f4f5f7; --accent: #2f6fdf; }
-@media (prefers-color-scheme: dark) { :host { --fg: #e6e9ec; --dim: #98a1ab; --frame: #2c3238; --bar: #171b20; --accent: #7aa7ff; } }
-figure { margin: 0; border: 1px solid var(--frame); border-radius: 8px; overflow: hidden; background: var(--bar); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; }
+:host { display: block; --fg: var(--clip-fg, #1d2127); --dim: var(--clip-dim, #5d6670); --frame: var(--clip-frame, #d9dde2); --bar: var(--clip-bar, #f4f5f7); --accent: var(--clip-accent, #2f6fdf); }
+@media (prefers-color-scheme: dark) { :host { --fg: var(--clip-fg, #e6e9ec); --dim: var(--clip-dim, #98a1ab); --frame: var(--clip-frame, #2c3238); --bar: var(--clip-bar, #171b20); --accent: var(--clip-accent, #7aa7ff); } }
+figure { margin: 0; border: 1px solid var(--frame); border-radius: var(--clip-radius, 8px); overflow: hidden; background: var(--bar); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; }
+.label { font: 500 11px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--clip-label, var(--accent)); margin-right: .6em; }
+.label:empty { display: none; }
 .stage { position: relative; background: #000; aspect-ratio: var(--ar, 4 / 3); touch-action: manipulation; }
 canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; cursor: crosshair; }
 .tip { position: absolute; pointer-events: none; background: rgba(10,12,16,.85); color: #fff; padding: 3px 7px; border-radius: 4px; font: 12px ui-monospace, Menlo, monospace; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); display: none; }
@@ -51,8 +53,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 button[aria-pressed="false"] { opacity: .4; }
 input[type=range] { flex: 1; min-width: 60px; accent-color: var(--accent); }
 .t { font: 12px ui-monospace, Menlo, monospace; color: var(--dim); min-width: 9ch; text-align: right; font-variant-numeric: tabular-nums; }
-figcaption { padding: 0 10px 8px; color: var(--dim); }
-figcaption:empty { display: none; }
+figcaption { padding: 0 10px 8px; color: var(--dim); font: var(--clip-caption-font, inherit); }
+figcaption:has(.text:empty):has(.label:empty) { display: none; }
 svg { width: 16px; height: 16px; fill: currentColor; }
 `;
 const ICON = {
@@ -62,7 +64,7 @@ const ICON = {
 };
 
 class ClimbClip extends HTMLElement {
-  static observedAttributes = ['src', 'caption'];
+  static observedAttributes = ['src', 'caption', 'label'];
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
@@ -71,10 +73,10 @@ class ClimbClip extends HTMLElement {
       <div class="bar"><button class="pp" aria-label="Play">${ICON.play}</button>
         <input type="range" min="0" max="0" value="0" aria-label="Frame">
         <span class="t"></span><button class="lp" aria-label="Loop" aria-pressed="true" title="loop">${ICON.loop}</button></div>
-      <figcaption></figcaption></figure>`;
+      <figcaption><span class="label"></span><span class="text"></span></figcaption></figure>`;
     const $ = (s) => root.querySelector(s);
     this.canvas = $('canvas'); this.stage = $('.stage'); this.tip = $('.tip'); this.msg = $('.msg');
-    this.pp = $('.pp'); this.range = $('input'); this.tEl = $('.t'); this.lp = $('.lp'); this.cap = $('figcaption');
+    this.pp = $('.pp'); this.range = $('input'); this.tEl = $('.t'); this.lp = $('.lp'); this.cap = $('figcaption .text'); this.lab = $('figcaption .label');
     this.f = 0; this.playing = false; this.userPaused = false; this.loop = true; this.visible = false; this.hover = -1; this.pinned = false;
     this.pp.onclick = () => { if (this.playing) { this.userPaused = true; this.pause(); } else { this.userPaused = false; this.play(); } };
     this.lp.onclick = () => { this.loop = !this.loop; this.lp.setAttribute('aria-pressed', String(this.loop)); };
@@ -101,6 +103,7 @@ class ClimbClip extends HTMLElement {
   disconnectedCallback() { this.ro.disconnect(); this.io.disconnect(); this.pause(); }
   attributeChangedCallback(k, _o, v) {
     if (k === 'caption') this.cap.textContent = v ?? '';
+    if (k === 'label') this.lab.textContent = v ?? '';
     if (k === 'src' && this.data) { this.data = null; this.fetch(); }
   }
   get fps() { return Number(this.getAttribute('fps')) || 10; }
