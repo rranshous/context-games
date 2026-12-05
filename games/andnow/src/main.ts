@@ -691,7 +691,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 /** Every bake on the server (serve.py's /bakes.json), to hop between runs. */
-interface BakeRow { path: string; name: string; rules?: number; t: number; alive: number; biggest: number; best: { t: number; cells: number }; state: string }
+interface BakeRow { path: string; name: string; rules?: number; t: number; alive: number; biggest: number; best: { t: number; cells: number }; state: string; rate?: number }
 const bakesEl = $('bakes');
 async function renderBakes() {
   let rows: BakeRow[];
@@ -700,10 +700,10 @@ async function renderBakes() {
   rows = rows.filter((r) => r.rules === RULES); // (runs on older rules stay on disk, out of the list)
   if (!rows.length) return;
   bakesEl.style.display = 'block';
-  bakesEl.innerHTML = '<div class="stats" style="margin-bottom:2px">runs <span style="color:#6e7681">(tick · alive · biggest now · biggest ever)</span></div>' + rows.map((r) =>
-    `<a class="${r.path === BAKE ? 'here' : ''}" href="?bake=${encodeURI(r.path)}" title="biggest ever at tick ${r.best.t}">` +
+  bakesEl.innerHTML = '<div class="stats" style="margin-bottom:2px">runs <span style="color:#6e7681">(tick · alive · biggest now · biggest ever · ticks a second)</span></div>' + rows.map((r) =>
+    `<a class="${r.path === BAKE ? 'here' : ''}" href="?bake=${encodeURI(r.path)}" title="biggest ever at tick ${r.best.t}${r.rate ? ` · ${r.rate} ticks/s (${(1000 / r.rate).toFixed(1)} ms a tick, checkpoints included)` : ''}">` +
     `<span class="nm">${esc(r.name)}</span><span>${kfmt(r.t)}</span><span>${r.alive}</span><span>${r.biggest}</span>` +
-    `<span class="big">${r.best.cells}</span><span class="${r.state === 'live' ? 'live' : ''}">${r.state === 'live' ? '● live' : r.state}</span></a>`).join('');
+    `<span class="big">${r.best.cells}</span><span class="${r.state === 'live' ? 'live' : ''}">${r.state === 'live' ? `● ${r.rate ? `${Math.round(r.rate)}/s` : 'live'}` : r.state}</span></a>`).join('');
 }
 void renderBakes();
 setInterval(renderBakes, 30000);

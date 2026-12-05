@@ -27,6 +27,8 @@ def bakes():
             # live: still writing (the next checkpoint isn't overdue); else done or stopped
             'state': 'done' if b.get('done') else 'live' if age < max(600, 3 * gap) else 'stopped',
             'updated': int(age),
+            # ticks a second over the last checkpoint gap (0 when there's only one checkpoint)
+            'rate': round((last['t'] - marks[-2]['t']) / gap, 1) if len(marks) > 1 and gap > 0 else 0,
         })
     return out
 

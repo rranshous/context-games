@@ -5220,7 +5220,7 @@ async function renderBakes() {
   rows = rows.filter((r) => r.rules === RULES);
   if (!rows.length) return;
   bakesEl.style.display = "block";
-  bakesEl.innerHTML = '<div class="stats" style="margin-bottom:2px">runs <span style="color:#6e7681">(tick \xB7 alive \xB7 biggest now \xB7 biggest ever)</span></div>' + rows.map((r) => `<a class="${r.path === BAKE ? "here" : ""}" href="?bake=${encodeURI(r.path)}" title="biggest ever at tick ${r.best.t}"><span class="nm">${esc(r.name)}</span><span>${kfmt(r.t)}</span><span>${r.alive}</span><span>${r.biggest}</span><span class="big">${r.best.cells}</span><span class="${r.state === "live" ? "live" : ""}">${r.state === "live" ? "\u25CF live" : r.state}</span></a>`).join("");
+  bakesEl.innerHTML = '<div class="stats" style="margin-bottom:2px">runs <span style="color:#6e7681">(tick \xB7 alive \xB7 biggest now \xB7 biggest ever \xB7 ticks a second)</span></div>' + rows.map((r) => `<a class="${r.path === BAKE ? "here" : ""}" href="?bake=${encodeURI(r.path)}" title="biggest ever at tick ${r.best.t}${r.rate ? ` \xB7 ${r.rate} ticks/s (${(1e3 / r.rate).toFixed(1)} ms a tick, checkpoints included)` : ""}"><span class="nm">${esc(r.name)}</span><span>${kfmt(r.t)}</span><span>${r.alive}</span><span>${r.biggest}</span><span class="big">${r.best.cells}</span><span class="${r.state === "live" ? "live" : ""}">${r.state === "live" ? `\u25CF ${r.rate ? `${Math.round(r.rate)}/s` : "live"}` : r.state}</span></a>`).join("");
 }
 void renderBakes();
 setInterval(renderBakes, 3e4);
