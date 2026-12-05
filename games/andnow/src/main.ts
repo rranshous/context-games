@@ -3,7 +3,7 @@ import { asciiBody, asciiMap, LETTERS, statusLine } from './sim/ascii';
 import { DIR_NAMES, GLYPH_DOCS, glyphOf } from './sim/glyphs';
 import { summarize } from './sim/match';
 import { parseWarrior, WarriorSpec } from './sim/warrior-file';
-import { applyDish, armorOf, bandOf, climateOf } from './sim/dish';
+import { applyDish, armorOf, bandOf } from './sim/dish';
 import { CONFIG, DEBRIS, RULES, World } from './sim/world';
 import { loadWorld } from './sim/save';
 import { BUNDLED } from './warriors';
@@ -88,23 +88,22 @@ function newMatch(sources?: string[], seed?: number) {
   world = new World(seed ?? (Number(seedEl.value) || 1), specs);
   seedEl.value = String(world.seed);
   if (RING) {
-    // A fixed viewport onto the tall world, plus the minimap strip beside it.
-    const mini = $<HTMLCanvasElement>('minimap');
-    // Phones (narrow screens) stack: the view across the full width with a slim strip beside
-    // it, the controls and stats below (see the media query in index.html).
+    // A viewport onto the ring, with the whole ring unrolled as a strip above it.
+    const strip = $<HTMLCanvasElement>('minimap');
+    // Phones (narrow screens) stack: the view across the full width, the controls and stats
+    // below (see the media query in index.html).
     const narrow = window.innerWidth < 900;
-    const miniW = narrow ? 56 : 110;
-    canvas.width = narrow ? window.innerWidth - 24 - miniW - 8 : Math.max(400, window.innerWidth - 380 - 140);
-    canvas.height = narrow ? Math.round(window.innerHeight * 0.62) : Math.max(300, window.innerHeight - 40);
-    mini.width = miniW;
-    mini.height = canvas.height;
-    mini.style.display = 'block';
-    mini.style.right = `-${miniW + 8}px`;
-    $('stage').style.marginRight = `${miniW + 10}px`;
+    const stripH = narrow ? 84 : 110;
+    canvas.width = narrow ? document.documentElement.clientWidth - 26 : Math.max(400, window.innerWidth - 380 - 20);
+    canvas.height = narrow ? Math.round(window.innerHeight * 0.55) : Math.max(300, window.innerHeight - 40 - stripH - 8 - (bake ? 60 : 0));
+    strip.width = canvas.width;
+    strip.height = stripH;
+    strip.style.cssText = 'display:block;margin-bottom:6px;cursor:pointer';
+    if (strip.nextElementSibling !== canvas) canvas.before(strip);
     sizeTimeline();
     if (!ringView) {
       const cam = (params.get('cam') ?? '').split(',').map(Number);
-      ringView = new RingView(canvas, mini, () => world, () => render(), cam.length === 3 && cam.every(Number.isFinite) ? { x: cam[0], y: cam[1], zoom: cam[2] } : undefined);
+      ringView = new RingView(canvas, strip, () => world, () => render(), cam.length === 3 && cam.every(Number.isFinite) ? { x: cam[0], y: cam[1], zoom: cam[2] } : undefined);
       ringView.glyphs = showGlyphsEl.checked;
       ringView.ips = showIpEl.checked;
       // Zoom buttons: around the view's middle, a step like the +/- keys.
@@ -471,8 +470,6 @@ function renderIslandPanel() {
     <div class="stats" style="margin-top:6px">deaths: ${[...deaths.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${esc(k)} ${n}`).join(' · ')}</div>`;
 }
 
-function genomeOfCell(id: number) { return genomeOf(id); }
-
 function esc(s: string) { return s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); }
 
 // Hover: what's in this cell.
@@ -487,18 +484,12 @@ canvas.onmousemove = (ev) => {
     text = `${o >= 0 ? world.warrior(o).name : 'debris'}  '${g}'  ${GLYPH_DOCS[g] ?? (g >= '0' && g <= '9' ? `push ${g}` : '')}`;
   } else if (world.resource[i]) text = ISLAND ? (world.resource[i] === 1 ? 'kelp (seals eat it)' : 'plankton (speed)') : world.resource[i] === 1 ? 'size pickup' : 'speed pickup';
   if (o >= 0 && ISLAND) text = `${world.warrior(o).realm ? 'shark' : 'seal'} ${text}`;
-  if (RING) {
-    const nI = world.needI(i), nK = world.needK(i);
-    if (world.resource[i]) text = `plant ×${(world.richness(i) * world.ripe.get(i)).toFixed(0)} food (ripeness ${world.ripe.get(i).toFixed(1)})`;
-    const t = o >= 0 ? world.warrior(o).traits : undefined;
-    if (t) text += `\narmor ${t.armor} · insulation ${t.insulation} · bite ${t.bite} · pace ${t.pace.toFixed(2)} · eats ${t.plants && t.meat ? 'both' : t.meat ? 'meat' : t.plants ? 'plants' : 'nothing'}\nmax size ${Math.floor(world.warrior(o).maxSize)} · ${genomeOfCell(o)}`;
-    text = `${text ? text + '\n' : ''}${climateOf(world, i % world.w)}, altitude ${world.board.ring!.alt[(i / world.w) | 0]} · needs ${nI} insulation, ${nK} armor${world.board.terrain[i] ? ' · rock' : ''}`;
-  }
+  if (RING && ringView) text = ringView.describe(x, y);
   if (!text) { tip.style.display = 'none'; return; }
   tip.textContent = text;
   tip.style.display = 'block';
   tip.style.left = `${RING ? ev.clientX - r.left + 14 : x * CELL + CELL + 4}px`;
-  tip.style.top = `${RING ? ev.clientY - r.top + 14 : y * CELL + CELL + 4}px`;
+  tip.style.top = `${RING ? ev.clientY - r.top + canvas.offsetTop + 14 : y * CELL + CELL + 4}px`;
 };
 canvas.onmouseleave = () => { tip.style.display = 'none'; };
 
@@ -659,7 +650,7 @@ function renderTimeline() {
   timeline.addEventListener('pointercancel', () => { scrub = null; renderTimeline(); });
 }
 
-/** Climb: find the biggest body, now or anywhere in the bake. */
+/** The Ring: find the biggest body, now or anywhere in the bake. */
 function renderFinder() {
   finderEl.style.display = 'block';
   let big: { id: number; cells: number } | null = null;
@@ -734,7 +725,10 @@ const explorer = {
     'explorer.state()                        tick, result, warriors (incl. stack, IP)',
     'explorer.ascii({glyphs})                board as text; explorer.body(id) a warrior\'s grid',
     'explorer.events(n)                      last n events',
-    'explorer.screenshot()                   canvas as a PNG data URL',
+    'explorer.screenshot()                   canvas as a PNG data URL (the Ring: the strip on top)',
+    'Ring: explorer.ring()                   tick, season offset, alive by climate x altitude, plants, view',
+    'Ring: explorer.look(x, y?, zoom?)       centre the view on board column x (wraps), row y; zoom px/cell',
+    'Ring: explorer.follow(id) / pick(id)    follow (and pick) a body; explorer.hover(x, y) the tooltip text',
   ].join('\n'),
   warriors: () => Object.keys(SOURCES),
   source: (name: string) => SOURCES[name],
@@ -772,11 +766,24 @@ const explorer = {
   ascii: (opts: { glyphs?: boolean } = {}) => asciiMap(world, opts),
   body: (id: number) => asciiBody(world, id),
   events: (n = 30) => world.events.slice(-n).map((e) => `t${e.t} ${e.text}`),
-  screenshot: () => canvas.toDataURL('image/png'),
+  screenshot(): string {
+    if (!(RING && ringView)) return canvas.toDataURL('image/png');
+    const strip = $<HTMLCanvasElement>('minimap'), out = document.createElement('canvas');
+    out.width = canvas.width; out.height = strip.height + 6 + canvas.height;
+    const g = out.getContext('2d')!;
+    g.fillStyle = '#0b0d12'; g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(strip, 0, 0); g.drawImage(canvas, 0, strip.height + 6);
+    return out.toDataURL('image/png');
+  },
+  ring: () => ringView?.stats() ?? null,
+  look(x: number, y?: number, zoom?: number) { ringView?.look(x, y, zoom); return this.view; },
+  follow(id: number) { ringView?.focus(id); return this.view; },
+  pick(id: number | null) { if (ringView) { ringView.selected = id; render(); } return this.view; },
+  hover: (x: number, y: number) => ringView?.describe(x, y) ?? null,
   config: CONFIG,
   ready: Promise.resolve() as Promise<void>,
   get world() { return world; },
-  /** Climb: the camera (cell coords of the view's top-left, zoom) and who it follows. */
+  /** The Ring: the camera (cell coords of the view's top-left, x on the board; zoom px per cell) and who it follows. */
   get view() { return ringView ? { ...ringView.cam, follow: ringView.follow, selected: ringView.selected } : null; },
 };
 (window as unknown as { explorer: typeof explorer }).explorer = explorer;

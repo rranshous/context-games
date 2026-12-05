@@ -3688,28 +3688,40 @@ var BUNDLED = { amoeba: amoeba_default, bomber: bomber_default, climber: climber
 
 // src/ring-view.ts
 var mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-var MIN_ZOOM = 0.05;
+var mod = (a, n) => {
+  a %= n;
+  return a < 0 ? a + n : a;
+};
+var css = (c) => `rgb(${c.map((v) => v | 0).join(",")})`;
 var MAX_ZOOM = 24;
 var GLYPH_ZOOM = 10;
 function bodyColor(world2, id) {
   const t = world2.warrior(id).traits;
-  if (!t) return [230, 230, 230];
-  if (t.meat && !t.plants) return mix([200, 40, 60], [255, 120, 160], Math.min(1, (t.bite - 1) / 3));
-  if (t.meat) return [230, 90, 200];
-  if (t.insulation > t.armor) return mix([140, 220, 255], [40, 110, 255], Math.min(1, (t.insulation - 1) / 3));
-  if (t.armor > t.insulation) return mix([255, 210, 110], [255, 110, 40], Math.min(1, (t.armor - 1) / 3));
-  return [235, 235, 225];
+  if (!t) return [235, 235, 235];
+  if (t.meat && !t.plants) return mix([225, 30, 40], [255, 90, 110], Math.min(1, (t.bite - 1) / 3));
+  if (t.meat) return [230, 60, 210];
+  if (t.insulation > t.armor) return mix([60, 150, 255], [150, 60, 255], Math.min(1, (t.insulation - 1) / 4));
+  if (t.armor > t.insulation) return mix([255, 150, 30], [165, 85, 20], Math.min(1, (t.armor - 1) / 4));
+  if (t.armor) return [40, 225, 225];
+  return [242, 242, 232];
 }
-var CLIMATE_SKY = [[150, 205, 150], [215, 230, 245], [225, 205, 160], [200, 120, 80]];
+var CLIMATE_TINT = [[70, 100, 68], [150, 168, 192], [150, 128, 90], [124, 66, 48]];
+var ALT = [190, 204, 222];
+var ROCK = [50, 47, 45];
+function skyInto(d, p4, tint, k, p) {
+  d[p4] = tint[k] + (ALT[0] - tint[k]) * p;
+  d[p4 + 1] = tint[k + 1] + (ALT[1] - tint[k + 1]) * p;
+  d[p4 + 2] = tint[k + 2] + (ALT[2] - tint[k + 2]) * p;
+}
 var RingView = class {
-  constructor(canvas3, mini, world2, redraw, cam) {
+  constructor(canvas3, strip, world2, redraw, cam) {
     this.canvas = canvas3;
-    this.mini = mini;
+    this.strip = strip;
     this.world = world2;
     this.redraw = redraw;
     const w = world2();
     this.cam = cam ?? { x: 0, y: 0, zoom: 3 };
-    if (!cam) this.centerOn(w.board.starts[0].x + w.board.starts[0].w / 2, w.board.starts[0].y);
+    if (!cam) this.centerOn(w.board.starts[0].x + w.board.starts[0].w / 2, w.board.starts[0].y + w.board.starts[0].h / 2);
     else this.clamp();
     canvas3.style.touchAction = "none";
     const pts = /* @__PURE__ */ new Map();
@@ -3739,7 +3751,7 @@ var RingView = class {
       if (pinch && pts.size === 2) {
         const r = canvas3.getBoundingClientRect(), [a, b] = [...pts.values()];
         const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
-        this.cam.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinch.zoom * spread() / Math.max(1, pinch.d)));
+        this.cam.zoom = Math.max(this.minZoom, Math.min(MAX_ZOOM, pinch.zoom * spread() / Math.max(1, pinch.d)));
         this.cam.x = pinch.wx - mx / this.cam.zoom;
         this.cam.y = pinch.wy - my / this.cam.zoom;
       } else if (this.drag) {
@@ -3789,15 +3801,35 @@ var RingView = class {
         this.zoomBy(0.8);
         return;
       } else return;
+      this.follow = null;
       e.preventDefault();
       this.clamp();
       this.redraw();
     });
-    mini.addEventListener("click", (e) => {
-      const r = mini.getBoundingClientRect();
-      const y = this.miniToRow(e.clientY - r.top), x = (e.clientX - r.left) / mini.width * this.world().w;
+    strip.style.touchAction = "none";
+    let scrubbing = false;
+    const jump = (e) => {
+      const r = strip.getBoundingClientRect(), L = this.stripLayout();
+      const px = (e.clientX - r.left) * (strip.width / r.width), py = (e.clientY - r.top) * (strip.height / r.height);
+      const x = px / strip.width * this.world().w;
+      const y = py >= L.top && py < L.top + L.h ? (py - L.top) / L.h * this.world().h : this.cam.y + this.viewH / 2;
+      this.follow = null;
       this.centerOn(x, y);
       this.redraw();
+    };
+    strip.addEventListener("pointerdown", (e) => {
+      strip.setPointerCapture(e.pointerId);
+      scrubbing = true;
+      jump(e);
+    });
+    strip.addEventListener("pointermove", (e) => {
+      if (scrubbing) jump(e);
+    });
+    strip.addEventListener("pointerup", () => {
+      scrubbing = false;
+    });
+    strip.addEventListener("pointercancel", () => {
+      scrubbing = false;
     });
   }
   cam;
@@ -3812,10 +3844,15 @@ var RingView = class {
   glyphs = true;
   /** Darken each body's IP cell (the page's "show IPs" box). */
   ips = true;
-  /** Zoom by a factor around a point on the board (default its middle), so what's there stays put. */
+  tables = null;
+  /** Farthest out: the whole ring once across the view. */
+  get minZoom() {
+    return Math.min(MAX_ZOOM, this.canvas.width / this.world().w);
+  }
+  /** Zoom by a factor around a point on the view (default its middle), so what's there stays put. */
   zoomBy(f, mx = this.canvas.width / 2, my = this.canvas.height / 2) {
     const wx = this.cam.x + mx / this.cam.zoom, wy = this.cam.y + my / this.cam.zoom;
-    this.cam.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, this.cam.zoom * f));
+    this.cam.zoom = Math.max(this.minZoom, Math.min(MAX_ZOOM, this.cam.zoom * f));
     this.cam.x = wx - mx / this.cam.zoom;
     this.cam.y = wy - my / this.cam.zoom;
     this.clamp();
@@ -3828,18 +3865,40 @@ var RingView = class {
   get viewH() {
     return this.canvas.height / this.cam.zoom;
   }
+  /** Put the camera at board column x (any: it wraps), row y, and optionally a zoom. */
+  look(x, y, zoom) {
+    if (zoom) this.cam.zoom = Math.max(this.minZoom, Math.min(MAX_ZOOM, zoom));
+    this.follow = null;
+    this.centerOn(x, y ?? this.cam.y + this.viewH / 2);
+    this.redraw();
+  }
   /** Follow a body: zoom so it fits comfortably, centre on it, outline it. */
   focus(id) {
-    const world2 = this.world(), cells = world2.cellsOf(id);
-    if (!cells.length) return;
-    const xs = cells.map((c) => c % world2.w), ys = cells.map((c) => c / world2.w | 0);
-    const bw = Math.max(...xs) - Math.min(...xs) + 1, bh = Math.max(...ys) - Math.min(...ys) + 1;
-    this.cam.zoom = Math.max(1, Math.min(8, Math.min(this.canvas.width / (bw + 30), this.canvas.height / (bh + 30))));
+    const box = this.boxOf(id);
+    if (!box) return;
+    this.cam.zoom = Math.max(1, Math.min(8, Math.min(this.canvas.width / (box.w + 30), this.canvas.height / (box.h + 30))));
     this.follow = id;
     this.selected = id;
     this.snap = true;
     this.goal = null;
     this.redraw();
+  }
+  /** A body's extent, measured the short way round from one of its cells (x0 may be off the board: it's unwrapped). */
+  boxOf(id) {
+    const world2 = this.world(), cells = world2.cellsOf(id);
+    if (!cells.length) return null;
+    const xr = cells[0] % world2.w;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, sx = 0, sy = 0;
+    for (const c of cells) {
+      const x = xr + world2.dxw(c % world2.w, xr), y = c / world2.w | 0;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+      sx += x;
+      sy += y;
+    }
+    return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1, mx: sx / cells.length + 0.5, my: sy / cells.length + 0.5 };
   }
   /** Keep a followed body in view; let go once it's dead. */
   track() {
@@ -3849,17 +3908,12 @@ var RingView = class {
       this.follow = null;
       return;
     }
-    const world2 = this.world(), cells = world2.cellsOf(this.follow);
-    if (!cells.length) return;
-    let sx = 0, sy = 0;
-    for (const c of cells) {
-      sx += c % world2.w;
-      sy += c / world2.w | 0;
-    }
-    const mx = sx / cells.length + 0.5, my = sy / cells.length + 0.5;
+    const W = this.world().w, box = this.boxOf(this.follow);
+    if (!box) return;
+    const short = (d) => mod(d + W / 2, W) - W / 2;
     const slack = Math.max(3, Math.min(this.viewW, this.viewH) * 0.12);
-    if (this.snap || !this.goal || Math.abs(mx - this.goal.x) > slack || Math.abs(my - this.goal.y) > slack) this.goal = { x: mx, y: my };
-    const z = this.cam.zoom, x = this.goal.x - this.viewW / 2, y = this.goal.y - this.viewH / 2;
+    if (this.snap || !this.goal || Math.abs(short(box.mx - this.goal.x)) > slack || Math.abs(box.my - this.goal.y) > slack) this.goal = { x: mod(box.mx, W), y: box.my };
+    const z = this.cam.zoom, dx = short(this.goal.x - this.viewW / 2 - this.cam.x), dy = this.goal.y - this.viewH / 2 - this.cam.y;
     const now = performance.now(), k = this.snap ? 1 : 1 - Math.exp(-(now - this.lastTrack) / 250);
     this.snap = false;
     this.lastTrack = now;
@@ -3868,8 +3922,8 @@ var RingView = class {
       return Math.abs(m * z) >= 1 ? m : Math.sign(d) * Math.min(Math.abs(d), 1 / z);
     };
     const cx = this.cam.x, cy = this.cam.y;
-    this.cam.x = Math.round((cx + step(x - cx)) * z) / z;
-    this.cam.y = Math.round((cy + step(y - cy)) * z) / z;
+    this.cam.x = Math.round((cx + step(dx)) * z) / z;
+    this.cam.y = Math.round((cy + step(dy)) * z) / z;
     this.clamp();
     this.gliding = this.cam.x !== cx || this.cam.y !== cy;
   }
@@ -3884,7 +3938,7 @@ var RingView = class {
     const world2 = this.world();
     let id = null;
     for (let d = 0; d <= 1 && id === null; d++) for (let dy = -d; dy <= d && id === null; dy++) for (let dx = -d; dx <= d; dx++) {
-      if (x + dx < 0 || y + dy < 0 || x + dx >= world2.w || y + dy >= world2.h) continue;
+      if (y + dy < 0 || y + dy >= world2.h) continue;
       const o = world2.ownerOf(world2.idx(x + dx, y + dy));
       if (o >= 0 && world2.warrior(o)?.alive) {
         id = o;
@@ -3893,6 +3947,11 @@ var RingView = class {
     }
     this.selected = id === this.selected ? null : id;
     this.redraw();
+  }
+  /** Screen x (in cells from the view's left edge) of board column x: whichever copy of it is nearest the view. */
+  sx(x) {
+    const W = this.world().w, pad = (W - this.viewW) / 2;
+    return mod(x - this.cam.x + pad, W) - pad;
   }
   /**
    * The picked body: dim everything else and trace its true edge (the sides of its cells
@@ -3903,12 +3962,12 @@ var RingView = class {
     if (this.selected === null) return;
     const world2 = this.world(), id = this.selected, cells = world2.cellsOf(id), z = this.cam.zoom, W = world2.w;
     if (!cells.length) return;
-    const ctx2 = this.canvas.getContext("2d"), X = (x) => Math.round((x - this.cam.x) * z), Y = (y) => Math.round((y - this.cam.y) * z);
+    const ctx2 = this.canvas.getContext("2d"), Y = (y) => Math.round((y - this.cam.y) * z);
     const shade = new Path2D(), edge = new Path2D();
     shade.rect(0, 0, this.canvas.width, this.canvas.height);
-    const mine = (x, y) => x >= 0 && y >= 0 && x < W && y < world2.h && world2.ownerOf(y * W + x) === id;
+    const mine = (x, y) => y >= 0 && y < world2.h && world2.ownerOf(world2.idx(x, y)) === id;
     for (const c of cells) {
-      const x = c % W, y = c / W | 0, x0 = X(x), y0 = Y(y), x1 = X(x + 1), y1 = Y(y + 1);
+      const x = c % W, y = c / W | 0, s = this.sx(x), x0 = Math.round(s * z), x1 = Math.round((s + 1) * z), y0 = Y(y), y1 = Y(y + 1);
       shade.rect(x0, y0, x1 - x0, y1 - y0);
       if (!mine(x, y - 1)) {
         edge.moveTo(x0, y0);
@@ -3939,17 +3998,15 @@ var RingView = class {
   renderMark() {
     this.renderSelected();
     if (this.follow === null) return;
-    const world2 = this.world(), cells = world2.cellsOf(this.follow);
-    if (!cells.length) return;
-    const xs = cells.map((c) => c % world2.w), ys = cells.map((c) => c / world2.w | 0), z = this.cam.zoom;
-    const x0 = (Math.min(...xs) - this.cam.x) * z, y0 = (Math.min(...ys) - this.cam.y) * z;
-    const x1 = (Math.max(...xs) + 1 - this.cam.x) * z, y1 = (Math.max(...ys) + 1 - this.cam.y) * z;
+    const box = this.boxOf(this.follow);
+    if (!box) return;
+    const z = this.cam.zoom, x0 = this.sx(box.x0) * z, y0 = (box.y0 - this.cam.y) * z;
     const ctx2 = this.canvas.getContext("2d"), pad = 4;
     ctx2.save();
     ctx2.setLineDash([5, 4]);
     ctx2.strokeStyle = "#fff";
     ctx2.lineWidth = 1.5;
-    ctx2.strokeRect(x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad);
+    ctx2.strokeRect(x0 - pad, y0 - pad, box.w * z + 2 * pad, box.h * z + 2 * pad);
     ctx2.restore();
   }
   centerOn(x, y) {
@@ -3957,61 +4014,89 @@ var RingView = class {
     this.cam.y = y - this.viewH / 2;
     this.clamp();
   }
+  /** x wraps (kept on 0 … w); y stays on the world (a view taller than it is centred). */
   clamp() {
     const w = this.world();
-    this.cam.x = this.viewW >= w.w ? (w.w - this.viewW) / 2 : Math.max(0, Math.min(w.w - this.viewW, this.cam.x));
+    if (this.cam.zoom < this.minZoom) this.cam.zoom = this.minZoom;
+    this.cam.x = mod(this.cam.x, w.w);
     this.cam.y = this.viewH >= w.h ? (w.h - this.viewH) / 2 : Math.max(0, Math.min(w.h - this.viewH, this.cam.y));
   }
-  /** Board cell under a canvas pixel. */
+  /** Board cell under a canvas pixel (x on the board). */
   cellAt(px, py) {
-    return [Math.floor(this.cam.x + px / this.cam.zoom), Math.floor(this.cam.y + py / this.cam.zoom)];
+    return [mod(Math.floor(this.cam.x + px / this.cam.zoom), this.world().w), Math.floor(this.cam.y + py / this.cam.zoom)];
   }
-  // ---------- the minimap: the whole strip ----------
-  rowToMini(row) {
-    return row / this.world().h * this.mini.height;
+  // ---------- colours ----------
+  tab() {
+    const world2 = this.world();
+    if (this.tables?.board === world2.board) return this.tables;
+    const R = world2.board.ring, W = world2.w, H = world2.h, L = Math.max(1, CONFIG.levels - 1);
+    const tint = new Float32Array(W * 3);
+    for (let k = 0; k < W; k++) {
+      const c = R.cold[k] / Math.max(1, CONFIG.cold), h = R.heat[k] / Math.max(1, CONFIG.heat), f = R.barren[k];
+      const wt = [Math.max(0, 1 - c - h - f), c, f, h], s = wt.reduce((a, b) => a + b, 0) || 1;
+      for (let j = 0; j < 3; j++) tint[k * 3 + j] = wt.reduce((a, v, q) => a + v * CLIMATE_TINT[q][j], 0) / s;
+    }
+    const pale = new Float32Array(H);
+    for (let y = 0; y < H; y++) pale[y] = 0.55 * (R.alt[y] / L) + 0.1 * (1 - y / H);
+    const spot = /* @__PURE__ */ new Map();
+    world2.board.spawns.forEach((s, k) => spot.set(s.y * W + s.x, k));
+    this.tables = { board: world2.board, tint, pale, spot };
+    return this.tables;
   }
-  miniToRow(y) {
-    return y / this.mini.height * this.world().h;
+  /** The scenery colour at board column x (under today's climate), row y. */
+  sky(x, y) {
+    const t = this.tab(), k = this.world().climateCol(x) * 3, p = t.pale[y];
+    return [t.tint[k] + (ALT[0] - t.tint[k]) * p, t.tint[k + 1] + (ALT[1] - t.tint[k + 1]) * p, t.tint[k + 2] + (ALT[2] - t.tint[k + 2]) * p];
+  }
+  rock(x, y, sky) {
+    const n = (Math.imul(x * 73856093 ^ y * 19349663, 2654435761) >>> 0) % 100 / 100;
+    return mix(mix(ROCK, [36, 34, 33], n), sky, 0.18);
+  }
+  /** A plant: green when fresh, ripening to gold, fading into the scenery as its spot wears out. */
+  plant(c, sky) {
+    const world2 = this.world(), r = Math.min(1, (world2.ripe.get(c) - 1) / Math.max(1, CONFIG.foodRipeMax - 1));
+    const col = r < 0.5 ? mix([85, 165, 80], [145, 215, 110], r * 2) : mix([145, 215, 110], [220, 200, 115], (r - 0.5) * 2);
+    const k = this.tab().spot.get(c);
+    return k === void 0 ? col : mix(sky, col, 0.3 + 0.7 * world2.fertility(k));
   }
   // ---------- drawing ----------
-  /** Background colour of an empty floor cell: its climate's tint (blended across the graded edges), darker the higher. */
-  sky(x, row) {
-    const world2 = this.world(), R = world2.board.ring, k = world2.climateCol(x);
-    const f = R.barren[k], c = R.cold[k] / Math.max(1, CONFIG.cold), h = R.heat[k] / Math.max(1, CONFIG.heat);
-    let col = CLIMATE_SKY[0];
-    if (c) col = mix(col, CLIMATE_SKY[1], c);
-    else if (h) col = mix(col, CLIMATE_SKY[3], h);
-    else if (f) col = mix(col, CLIMATE_SKY[2], f);
-    return mix(col, [20, 20, 45], Math.min(1, (world2.h - row) / world2.h) * 0.7);
-  }
   /**
    * Zoomed out below 1 px per cell: one sample per screen pixel for the scenery (rock, sky,
-   * water, plants), then every body drawn on top as a dot at its IP, so none vanish.
+   * plants), then every body drawn on top as a dot at its IP, so none vanish.
    */
   renderFar() {
-    const world2 = this.world(), b = world2.board, z = this.cam.zoom;
+    const world2 = this.world(), b = world2.board, z = this.cam.zoom, Wd = world2.w;
     const W = this.canvas.width, H = this.canvas.height;
     const ctx2 = this.canvas.getContext("2d");
     const img = ctx2.createImageData(W, H), d = img.data;
+    const xs = new Int32Array(W);
+    const t = this.tab(), ks = new Int32Array(W);
+    for (let px = 0; px < W; px++) {
+      xs[px] = mod(Math.floor(this.cam.x + px / z), Wd);
+      ks[px] = world2.climateCol(xs[px]) * 3;
+    }
     for (let py = 0; py < H; py++) {
       const y = Math.floor(this.cam.y + py / z);
+      if (y < 0 || y >= world2.h) {
+        for (let px = 0; px < W; px++) d[(py * W + px) * 4 + 3] = 255;
+        continue;
+      }
+      const pl = t.pale[y];
       for (let px = 0; px < W; px++) {
-        const x = Math.floor(this.cam.x + px / z), p = (py * W + px) * 4;
-        if (x < 0 || y < 0 || x >= world2.w || y >= world2.h) {
-          d[p + 3] = 255;
-          continue;
-        }
-        const c = y * world2.w + x;
-        const col = b.terrain[c] !== 0 ? [90, 80, 70] : world2.resource[c] ? [40, 150, 70] : this.sky(x, y);
-        d[p] = col[0];
-        d[p + 1] = col[1];
-        d[p + 2] = col[2];
+        const p = (py * W + px) * 4, x = xs[px], c = y * Wd + x;
+        skyInto(d, p, t.tint, ks[px], pl);
         d[p + 3] = 255;
+        if (b.terrain[c] !== 0 || world2.resource[c]) {
+          const sky = [d[p], d[p + 1], d[p + 2]], col = b.terrain[c] !== 0 ? this.rock(x, y, sky) : this.plant(c, sky);
+          d[p] = col[0];
+          d[p + 1] = col[1];
+          d[p + 2] = col[2];
+        }
       }
     }
-    const dot = Math.max(1, Math.round(z * 4));
+    const dot = Math.max(2, Math.round(z * 4));
     for (const wr of world2.living()) {
-      const px = Math.floor((wr.ipX - this.cam.x) * z), py = Math.floor((wr.ipY - this.cam.y) * z);
+      const px = Math.floor(this.sx(wr.ipX) * z), py = Math.floor((wr.ipY - this.cam.y) * z);
       if (px < 0 || py < 0 || px >= W || py >= H) continue;
       const col = bodyColor(world2, wr.id);
       for (let dy = 0; dy < dot && py + dy < H; dy++) for (let dx = 0; dx < dot && px + dx < W; dx++) {
@@ -4027,52 +4112,47 @@ var RingView = class {
     this.track();
     if (this.cam.zoom < 1) {
       this.renderFar();
-      this.renderMark();
-      this.renderLabels();
-      this.renderMini();
+      this.renderOverlays();
       return;
     }
-    const world2 = this.world(), b = world2.board;
+    const world2 = this.world(), b = world2.board, Wd = world2.w;
     const vw = Math.ceil(this.viewW) + 1, vh = Math.ceil(this.viewH) + 1, x0 = Math.floor(this.cam.x), y0 = Math.floor(this.cam.y);
     if (this.pix.width !== vw || this.pix.height !== vh) {
       this.pix.width = vw;
       this.pix.height = vh;
     }
     const img = this.pctx.createImageData(vw, vh), d = img.data;
-    const colors = /* @__PURE__ */ new Map();
+    const colors = /* @__PURE__ */ new Map(), t = this.tab(), ks = new Int32Array(vw), xs = new Int32Array(vw);
+    for (let i = 0; i < vw; i++) {
+      xs[i] = mod(x0 + i, Wd);
+      ks[i] = world2.climateCol(xs[i]) * 3;
+    }
     for (let j = 0; j < vh; j++) {
       const y = y0 + j;
-      if (y >= world2.h) break;
+      if (y < 0 || y >= world2.h) continue;
+      const pl = t.pale[y];
       for (let i = 0; i < vw; i++) {
-        const x = x0 + i;
-        if (x >= world2.w) break;
-        const c = y * world2.w + x, o = world2.ownerOf(c);
-        let col;
-        if (b.terrain[c] !== 0) {
-          const n = (Math.imul(x * 73856093 ^ y * 19349663, 2654435761) >>> 0) % 100 / 100;
-          col = mix([100, 90, 80], [75, 66, 58], n);
-        } else if (o >= 0) {
+        const x = xs[i], c = y * Wd + x, o = world2.ownerOf(c), p = (j * vw + i) * 4;
+        d[p + 3] = 255;
+        if (o >= 0) {
           let cc = colors.get(o);
           if (!cc) {
             cc = bodyColor(world2, o);
             colors.set(o, cc);
           }
-          const wo = world2.warrior(o);
-          col = this.ips && c === wo.ipY * world2.w + wo.ipX ? mix(cc, [0, 0, 0], 0.45) : cc;
-        } else {
-          col = this.sky(x, y);
-          if (o === DEBRIS) col = mix(col, [170, 160, 150], 0.4);
-          else if (world2.resource[c]) {
-            const r = Math.min(1, (world2.ripe.get(c) - 1) / Math.max(1, CONFIG.foodRipeMax - 1));
-            const fresh = [40, 150, 70];
-            col = r < 0.5 ? mix(fresh, [110, 230, 100], r * 2) : mix([110, 230, 100], [255, 210, 60], (r - 0.5) * 2);
-          }
+          const wo = world2.warrior(o), col2 = this.ips && c === wo.ipY * Wd + wo.ipX ? mix(cc, [0, 0, 0], 0.45) : cc;
+          d[p] = col2[0];
+          d[p + 1] = col2[1];
+          d[p + 2] = col2[2];
+          continue;
         }
-        const p = (j * vw + i) * 4;
+        skyInto(d, p, t.tint, ks[i], pl);
+        if (b.terrain[c] === 0 && o !== DEBRIS && !world2.resource[c]) continue;
+        const sky = [d[p], d[p + 1], d[p + 2]];
+        const col = b.terrain[c] !== 0 ? this.rock(x, y, sky) : o === DEBRIS ? mix(sky, [175, 165, 155], 0.45) : this.plant(c, sky);
         d[p] = col[0];
         d[p + 1] = col[1];
         d[p + 2] = col[2];
-        d[p + 3] = 255;
       }
     }
     this.pctx.putImageData(img, 0, 0);
@@ -4083,9 +4163,12 @@ var RingView = class {
     const z = this.cam.zoom;
     ctx2.drawImage(this.pix, (x0 - this.cam.x) * z, (y0 - this.cam.y) * z, vw * z, vh * z);
     if (this.glyphs && z >= GLYPH_ZOOM) this.renderGlyphs(x0, y0, vw, vh, colors);
+    this.renderOverlays();
+  }
+  renderOverlays() {
     this.renderMark();
     this.renderLabels();
-    this.renderMini();
+    this.renderStrip();
   }
   /** Each body cell's instruction, in a dark shade of the body's colour. */
   renderGlyphs(x0, y0, vw, vh, colors) {
@@ -4093,21 +4176,32 @@ var RingView = class {
     ctx2.font = `bold ${Math.round(z * 0.8)}px ui-monospace, Menlo, monospace`;
     ctx2.textAlign = "center";
     ctx2.textBaseline = "middle";
-    for (let j = 0; j < vh && y0 + j < world2.h; j++) {
-      for (let i = 0; i < vw && x0 + i < world2.w; i++) {
-        const c = (y0 + j) * world2.w + x0 + i, o = world2.ownerOf(c);
+    for (let j = 0; j < vh; j++) {
+      const y = y0 + j;
+      if (y < 0 || y >= world2.h) continue;
+      for (let i = 0; i < vw; i++) {
+        const c = y * world2.w + mod(x0 + i, world2.w), o = world2.ownerOf(c);
         if (o < 0) continue;
         const k = mix(colors.get(o) ?? [230, 230, 230], [0, 0, 0], 0.7);
-        ctx2.fillStyle = `rgb(${k[0] | 0},${k[1] | 0},${k[2] | 0})`;
-        ctx2.fillText(glyphOf(world2.code[c]), (x0 + i + 0.5 - this.cam.x) * z, (y0 + j + 0.55 - this.cam.y) * z);
+        ctx2.fillStyle = css(k);
+        ctx2.fillText(glyphOf(world2.code[c]), (x0 + i + 0.5 - this.cam.x) * z, (y + 0.55 - this.cam.y) * z);
       }
     }
+    ctx2.textAlign = "left";
   }
-  /** Altitude lines, each labelled with the level above it and what it adds. */
+  /** What each climate needs at the ground, in words. */
+  needText(k) {
+    const R = this.world().board.ring, n = [];
+    if (R.cold[k]) n.push(`${R.cold[k]} I`);
+    if (R.heat[k]) n.push(`${R.heat[k]} K`);
+    return n.length ? `needs ${n.join(" + ")}` : R.barren[k] > 0.5 ? "few plants" : "needs nothing";
+  }
+  /** Altitude lines (each labelled with the level above it and what it adds), and each climate's name over its middle. */
   renderLabels() {
     const world2 = this.world(), R = world2.board.ring, z = this.cam.zoom, ctx2 = this.canvas.getContext("2d");
     ctx2.font = "11px ui-monospace, Menlo, monospace";
     ctx2.textBaseline = "bottom";
+    ctx2.textAlign = "left";
     for (let y = 1; y < world2.h; y++) {
       if (R.alt[y] === R.alt[y - 1]) continue;
       const sy = (y - this.cam.y) * z;
@@ -4115,40 +4209,191 @@ var RingView = class {
       ctx2.fillStyle = "rgba(255,255,255,0.3)";
       ctx2.fillRect(0, sy, this.canvas.width, 1);
       const t = `\u25B2 level ${R.alt[y - 1]} \xB7 +${R.alt[y - 1]} insulation`, tw = ctx2.measureText(t).width, x = this.canvas.width - tw - 14;
-      ctx2.fillStyle = "rgba(0,0,0,0.35)";
+      ctx2.fillStyle = "rgba(0,0,0,0.4)";
       ctx2.fillRect(x - 3, sy - 13, tw + 6, 13);
-      ctx2.fillStyle = "#bfe6ff";
+      ctx2.fillStyle = "#dbeeff";
       ctx2.fillText(t, x, sy - 1);
     }
+    const W = world2.w, Q = W / 4, off = world2.seasonOffset();
+    ctx2.font = "bold 12px ui-monospace, Menlo, monospace";
+    ctx2.textAlign = "center";
+    ctx2.textBaseline = "top";
+    let named = false;
+    const ty = Math.max(4, Math.round(-this.cam.y * z) + 4);
+    for (let q = 0; q < 4; q++) {
+      const s = this.sx(mod(q * Q + Q / 2 + off, W)) * z;
+      if (s < 40 || s > this.canvas.width - 40) continue;
+      named = true;
+      const t = `${CLIMATES[q]} \xB7 ${this.needText(q * Q + Q / 2)}`, tw = ctx2.measureText(t).width;
+      ctx2.fillStyle = "rgba(0,0,0,0.45)";
+      ctx2.fillRect(s - tw / 2 - 5, ty, tw + 10, 17);
+      ctx2.fillStyle = css(mix(CLIMATE_TINT[q], [255, 255, 255], 0.55));
+      ctx2.fillText(t, s, ty + 2);
+    }
+    if (!named) {
+      const xm = mod(Math.floor(this.cam.x + this.viewW / 2), W), k = world2.climateCol(xm), name = climateOf(world2, xm);
+      const edge = R.cold[k] && R.cold[k] < CONFIG.cold || R.heat[k] && R.heat[k] < CONFIG.heat || R.barren[k] > 0 && R.barren[k] < 1 || !R.cold[k] && !R.heat[k] && R.barren[k] === 0 && this.nearEdge(k);
+      const t = `${name}${edge ? " (edge)" : ""} \xB7 ${this.needText(k)}`, tw = ctx2.measureText(t).width, s = this.canvas.width / 2;
+      ctx2.fillStyle = "rgba(0,0,0,0.45)";
+      ctx2.fillRect(s - tw / 2 - 5, ty, tw + 10, 17);
+      ctx2.fillStyle = css(mix(CLIMATE_TINT[CLIMATES.indexOf(name)], [255, 255, 255], 0.55));
+      ctx2.fillText(t, s, ty + 2);
+    }
+    ctx2.textAlign = "left";
   }
-  /** The minimap: life density per bin over the step-normalized strip, plus the camera's box. */
-  renderMini() {
-    const world2 = this.world(), m = this.mini, ctx2 = m.getContext("2d"), W = m.width, H = m.height;
-    for (let px = 0; px < W; px++) {
-      const c = this.sky(Math.floor(px / W * world2.w), world2.h - 1);
-      ctx2.fillStyle = `rgb(${c.map((v) => v * 0.55).join(",")})`;
-      ctx2.fillRect(px, 0, 1, H);
+  /** Within half an edge of a climate border (Temperate's side of one: it needs nothing yet). */
+  nearEdge(k) {
+    const W = this.world().w, Q = W / 4, e = this.world().board.ring.edge / 2, r = mod(k, Q);
+    return r < e || Q - r < e;
+  }
+  // ---------- the overview strip: the whole ring, unrolled ----------
+  /** The strip's rows: climate band, the world squashed, then population density. */
+  stripLayout() {
+    const H = this.strip.height;
+    return { band: 16, top: 16, h: H - 16 - 18, dens: H - 18 };
+  }
+  stripBg = null;
+  renderStrip() {
+    const world2 = this.world(), m = this.strip, ctx2 = m.getContext("2d"), W = m.width, H = m.height, L = this.stripLayout();
+    const Wd = world2.w, off = world2.seasonOffset(), t = this.tab();
+    const key = `${off}|${W}|${H}`;
+    if (this.stripBg?.key !== key || this.stripBg.board !== world2.board) {
+      const img = ctx2.createImageData(W, H), d = img.data, b = world2.board;
+      for (let px = 0; px < W; px++) {
+        const x0 = Math.floor(px / W * Wd), x1 = Math.max(x0 + 1, Math.floor((px + 1) / W * Wd));
+        const k = world2.climateCol(x0) * 3, band = [t.tint[k], t.tint[k + 1], t.tint[k + 2]];
+        for (let py = 0; py < H; py++) {
+          let col;
+          if (py < L.band) col = mix(band, [255, 255, 255], 0.12);
+          else if (py < L.dens) {
+            const ya = Math.floor((py - L.top) / L.h * world2.h), yb = Math.max(ya + 1, Math.floor((py - L.top + 1) / L.h * world2.h));
+            let rock = 0, n = 0;
+            for (let y = ya; y < yb; y += 2) for (let x = x0; x < x1; x++) {
+              n++;
+              if (b.terrain[y * Wd + x]) rock++;
+            }
+            const sky = this.sky(x0, ya);
+            col = rock * 2 > n ? this.rock(x0, ya, sky) : sky;
+            col = mix(col, [0, 0, 0], 0.25);
+          } else col = [14, 17, 23];
+          const p = (py * W + px) * 4;
+          d[p] = col[0];
+          d[p + 1] = col[1];
+          d[p + 2] = col[2];
+          d[p + 3] = 255;
+        }
+      }
+      this.stripBg = { key, img, board: world2.board };
     }
+    ctx2.putImageData(this.stripBg.img, 0, 0);
+    ctx2.font = "10px ui-monospace, Menlo, monospace";
+    ctx2.textBaseline = "middle";
+    ctx2.textAlign = "center";
+    for (let q = 0; q < 4; q++) {
+      const px = mod(q * Wd / 4 + Wd / 8 + off, Wd) / Wd * W;
+      ctx2.fillStyle = "rgba(0,0,0,0.8)";
+      ctx2.fillText(W < 500 ? CLIMATES[q].slice(0, 4) : CLIMATES[q], px, L.band / 2 + 1);
+    }
+    const bins = new Float32Array(Math.ceil(W / 3));
     for (const wr of world2.living()) {
-      const c = bodyColor(world2, wr.id);
-      ctx2.fillStyle = `rgb(${c.join(",")})`;
-      ctx2.fillRect(wr.ipX / world2.w * W, this.rowToMini(wr.ipY), 2, 2);
+      const px = wr.ipX / Wd * W;
+      bins[Math.min(bins.length - 1, Math.floor(px / 3))]++;
+      ctx2.fillStyle = css(bodyColor(world2, wr.id));
+      ctx2.fillRect(Math.floor(px), L.top + Math.floor(wr.ipY / world2.h * L.h), 2, 2);
     }
-    const y0 = this.rowToMini(this.cam.y), y1 = this.rowToMini(Math.min(world2.h - 1, this.cam.y + this.viewH));
+    const max = Math.max(1, ...bins), dh = H - L.dens - 2;
+    ctx2.fillStyle = "#8b949e";
+    bins.forEach((n, k) => {
+      if (n) {
+        const bh2 = Math.max(1, Math.round(Math.sqrt(n / max) * dh));
+        ctx2.fillRect(k * 3, H - bh2, 3, bh2);
+      }
+    });
+    const sx = off / Wd * W;
+    ctx2.fillStyle = "#fff";
+    ctx2.beginPath();
+    ctx2.moveTo(sx - 5, 0);
+    ctx2.lineTo(sx + 5, 0);
+    ctx2.lineTo(sx, 7);
+    ctx2.fill();
+    ctx2.fillRect(Math.round(sx), 0, 1, L.band);
+    ctx2.textAlign = sx > W - 120 ? "right" : "left";
+    ctx2.textBaseline = "top";
+    ctx2.font = "10px ui-monospace, Menlo, monospace";
+    const label = `turned ${off}`, lx = sx + (ctx2.textAlign === "right" ? -7 : 7), lw = ctx2.measureText(label).width;
+    ctx2.fillStyle = "rgba(0,0,0,0.55)";
+    ctx2.fillRect(ctx2.textAlign === "right" ? lx - lw - 2 : lx - 2, L.dens + 1, lw + 4, 12);
+    ctx2.fillStyle = "#fff";
+    ctx2.fillText(label, lx, L.dens + 2);
+    ctx2.textAlign = "left";
+    const bx = this.cam.x / Wd * W, bw = Math.max(2, this.viewW / Wd * W);
+    const by = L.top + Math.max(0, this.cam.y / world2.h) * L.h, bh = Math.max(2, Math.min(world2.h, this.viewH) / world2.h * L.h);
     ctx2.strokeStyle = "#fff";
     ctx2.lineWidth = 1;
-    ctx2.strokeRect(this.cam.x / world2.w * W + 0.5, y0 + 0.5, Math.max(2, this.viewW / world2.w * W), Math.max(2, y1 - y0));
+    ctx2.strokeRect(Math.round(bx) + 0.5, Math.round(by) + 0.5, bw, bh);
+    if (bx + bw > W) ctx2.strokeRect(Math.round(bx - W) + 0.5, Math.round(by) + 0.5, bw, bh);
   }
-  /** Side panel: population by climate and altitude, chemistry, diets, top genomes, deaths, active tiles. */
+  // ---------- reading ----------
+  /** Hover text for board cell (x, y): the body or plant there, then the place: climate, altitude, needs. */
+  describe(x, y) {
+    const world2 = this.world(), R = world2.board.ring, i = world2.idx(x, y), o = world2.ownerOf(i), lines = [];
+    if (o >= 0) {
+      const wr = world2.warrior(o), t = wr.traits, g = glyphOf(world2.code[i]);
+      lines.push(`${wr.name}  '${g}'`);
+      if (t) lines.push(`armor ${t.armor} \xB7 insulation ${t.insulation} \xB7 bite ${t.bite} \xB7 pace ${t.pace.toFixed(2)} \xB7 eats ${t.plants && t.meat ? "both" : t.meat ? "meat" : t.plants ? "plants" : "nothing"}`);
+      lines.push(`${wr.cellCount} cells, max ${Math.floor(wr.maxSize)} \xB7 ${genomeOf(world2, o, " / ")}`);
+    } else if (o === DEBRIS) lines.push(`dead cell '${glyphOf(world2.code[i])}' (meat \xD7${world2.richness(i).toLocaleString()})`);
+    const k = this.tab().spot.get(i);
+    if (world2.resource[i]) lines.push(`plant: ${(world2.richness(i) * world2.ripe.get(i)).toLocaleString(void 0, { maximumFractionDigits: 0 })} food (ripeness ${world2.ripe.get(i).toFixed(1)})`);
+    if (k !== void 0) {
+      const f = world2.fertility(k), b = R.barren[world2.climateCol(x)], grows = !b || R.rank[k] < 1 - (1 - CONFIG.barrenSpots) * b;
+      lines.push(`plant spot: fertility ${f.toFixed(2)}${grows ? `, regrows in ~${Math.round(CONFIG.spawnInterval / f)} ticks once empty` : ", dormant (Barren)"}`);
+    }
+    const nI = world2.needI(i), nK = world2.needK(i);
+    lines.push(`${climateOf(world2, x)}, altitude ${R.alt[y]} \xB7 needs ${nI} insulation, ${nK} armor \xB7 food \xD7${(10 ** (nI + nK)).toLocaleString()}${world2.board.terrain[i] ? " \xB7 rock" : ""}`);
+    return lines.join("\n");
+  }
+  /** Living bodies by climate (under their IP, now) and altitude level, plus the plants. */
+  stats() {
+    const world2 = this.world(), R = world2.board.ring, L = CONFIG.levels;
+    const grid = CLIMATES.map(() => new Array(L).fill(0));
+    for (const w of world2.living()) grid[CLIMATES.indexOf(climateOf(world2, w.ipX))][R.alt[w.ipY]]++;
+    let standing = 0, fert = 0;
+    const sp = world2.board.spawns;
+    for (let k = 0; k < sp.length; k++) {
+      fert += world2.fertility(k);
+      if (world2.resource[sp[k].y * world2.w + sp[k].x]) standing++;
+    }
+    return {
+      tick: world2.t,
+      alive: world2.living().length,
+      offset: world2.seasonOffset(),
+      width: world2.w,
+      byClimate: Object.fromEntries(CLIMATES.map((c, q) => [c, grid[q]])),
+      plants: { spots: sp.length, standing, fertility: sp.length ? +(fert / sp.length).toFixed(3) : 0 },
+      view: { x: Math.round(this.cam.x), y: Math.round(this.cam.y), zoom: +this.cam.zoom.toFixed(3), w: Math.round(this.viewW), h: Math.round(this.viewH) }
+    };
+  }
+  panelTimer = 0;
+  panelCache = null;
+  /** Side panel: who lives where (climate × altitude), the season, plants, chemistry, body plans per climate, deaths. */
   panel(esc2) {
-    const world2 = this.world(), R = world2.board.ring;
-    const living = world2.living();
-    const byC = new Map(CLIMATES.map((c) => [c, 0])), byL = new Array(CONFIG.levels).fill(0), arm = /* @__PURE__ */ new Map(), ins = /* @__PURE__ */ new Map();
-    let plants = 0, meat = 0, both = 0, paceSum = 0;
-    const counts = /* @__PURE__ */ new Map();
+    const world2 = this.world(), now = performance.now(), pc = this.panelCache;
+    if (pc && pc.world === world2 && pc.t === world2.t) return pc.html;
+    const wait = pc && pc.world === world2 ? Math.max(500, pc.cost * 20) - (now - pc.at) : 0;
+    if (pc && wait > 0) {
+      if (!this.panelTimer) this.panelTimer = setTimeout(() => {
+        this.panelTimer = 0;
+        this.redraw();
+      }, wait);
+      return pc.html;
+    }
+    const start = performance.now();
+    const R = world2.board.ring, living = world2.living(), s = this.stats(), Lv = CONFIG.levels;
+    const arm = /* @__PURE__ */ new Map(), ins = /* @__PURE__ */ new Map();
+    let plants = 0, meat = 0, both = 0, none = 0, paceSum = 0;
+    const plans = CLIMATES.map(() => /* @__PURE__ */ new Map());
     for (const w of living) {
-      byC.set(climateOf(world2, w.ipX), byC.get(climateOf(world2, w.ipX)) + 1);
-      byL[R.alt[w.ipY]]++;
       const t = w.traits;
       if (t) {
         arm.set(t.armor, (arm.get(t.armor) ?? 0) + 1);
@@ -4156,18 +4401,26 @@ var RingView = class {
         if (t.plants && t.meat) both++;
         else if (t.meat) meat++;
         else if (t.plants) plants++;
+        else none++;
         paceSum += t.pace;
       }
-      const g = genomeOf(world2, w.id, " / ");
-      const c = counts.get(g) ?? { n: 0, id: w.id };
+      const m = plans[CLIMATES.indexOf(climateOf(world2, w.ipX))], g = genomeOf(world2, w.id, " / ");
+      const c = m.get(g) ?? { n: 0, id: w.id };
       c.n++;
-      counts.set(g, c);
+      m.set(g, c);
     }
-    const max = Math.max(1, ...byC.values());
-    const bars = CLIMATES.map((name, k) => {
-      const n = byC.get(name), c = CLIMATE_SKY[k];
-      return `<div class="stats" style="display:flex;gap:6px;align-items:center"><span style="width:72px">${name}</span><span style="display:inline-block;height:9px;width:${Math.round(n / max * 140)}px;background:rgb(${c.join(",")})"></span>${n}</div>`;
-    }).join("");
+    const max = Math.max(1, ...CLIMATES.flatMap((c) => s.byClimate[c]));
+    const tints = CLIMATES.map((_, q) => CLIMATE_TINT[q]);
+    const td = 'style="padding:1px 4px;text-align:right"';
+    let grid = `<table style="border-collapse:collapse;margin-top:2px;font-size:12px"><tr><th></th>${CLIMATES.map((c, q) => `<th style="padding:1px 4px;color:${css(mix(tints[q], [255, 255, 255], 0.5))};font-weight:normal">${c.slice(0, 4)}</th>`).join("")}<th style="padding:1px 4px;color:#6e7681;font-weight:normal">all</th></tr>`;
+    for (let l = Lv - 1; l >= 0; l--) {
+      const row = CLIMATES.map((c) => s.byClimate[c][l]);
+      grid += `<tr><td style="color:#6e7681;padding:1px 4px">lv ${l}</td>${row.map((n, q) => {
+        const bg = mix([13, 17, 23], mix(tints[q], ALT, 0.55 * l / Math.max(1, Lv - 1)), n ? 0.25 + 0.75 * Math.sqrt(n / max) : 0.08);
+        return `<td ${td.slice(0, -1)};background:${css(bg)};color:${n ? "#fff" : "#6e7681"}">${n}</td>`;
+      }).join("")}<td ${td}>${row.reduce((a, n) => a + n, 0)}</td></tr>`;
+    }
+    grid += `<tr><td style="color:#6e7681;padding:1px 4px">all</td>${CLIMATES.map((c) => `<td ${td}>${s.byClimate[c].reduce((a, n) => a + n, 0)}</td>`).join("")}<td ${td}>${living.length}</td></tr></table>`;
     const hist = (m) => [...m.entries()].sort((a, c) => a[0] - c[0]).map(([k, n]) => `${k}: ${n}`).join(" \xB7 ");
     const deaths = /* @__PURE__ */ new Map();
     for (const [rk, n] of world2.deaths) {
@@ -4175,22 +4428,27 @@ var RingView = class {
       deaths.set(k, (deaths.get(k) ?? 0) + n);
     }
     const tiles = world2.tileStats();
-    const top = [...counts.entries()].sort((a, c) => c[1].n - a[1].n).slice(0, 6);
-    const css = (c) => `rgb(${c.join(",")})`;
-    return `<div class="name">The Ring</div>
-      <div class="stats">seasons: the climates have turned ${world2.seasonOffset()} of ${world2.w} columns</div>
-      <div class="stats">${living.length} alive \xB7 ${world2.everLived()} ever lived \xB7 pace ${living.length ? (paceSum / living.length).toFixed(2) : "-"} avg</div>
+    const turn = CONFIG.season > 0 ? CONFIG.season * world2.w : 0;
+    const planHtml = CLIMATES.map((c, q) => {
+      const top = [...plans[q].entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 2);
+      if (!top.length) return "";
+      return `<div class="stats" style="color:${css(mix(tints[q], [255, 255, 255], 0.5))}">${c}</div>` + top.map(([g, v]) => `<div class="genome"><span style="color:${css(bodyColor(world2, v.id))}">${String(v.n).padStart(4)} \xD7</span> <code>${esc2(g)}</code></div>`).join("");
+    }).join("");
+    const html = `<div class="name">The Ring</div>
+      <div class="stats">tick ${world2.t} \xB7 ${living.length} alive \xB7 ${world2.everLived()} ever lived \xB7 pace ${living.length ? (paceSum / living.length).toFixed(2) : "-"} avg</div>
+      <div class="stats" title="the climates turn toward +x, one column every ${CONFIG.season} ticks">season: turned ${s.offset} of ${world2.w} columns${turn ? ` (${(world2.t % turn / turn * 100).toFixed(1)}% of a turn)` : " (still)"}</div>
+      <div class="stats">plants: ${s.plants.standing} standing of ${s.plants.spots} spots \xB7 fertility ${s.plants.fertility.toFixed(2)} avg</div>
       <div class="stats">upkeep in ${tiles.active} of ${tiles.total} tiles (only near life)</div>
-      <div class="name" style="margin-top:6px">by climate</div>${bars}
-      <div class="stats">by altitude: ${byL.map((n, k) => `${k}: ${n}`).join(" \xB7 ")}</div>
-      <div class="stats" style="margin-top:6px"><span style="color:#ffb46e">armor</span> ${hist(arm)}</div>
-      <div class="stats"><span style="color:#8cd2ff">insulation</span> ${hist(ins)}</div>
-      <div class="stats">diet: plants ${plants} \xB7 <span style="color:#ff6b8b">meat ${meat}</span> \xB7 <span style="color:#e65ac8">both ${both}</span></div>
-      <div class="stats" title="a body's colour says what it eats and what it's made of">colours: <span style="color:#ff6b8b">\u25A0 meat</span> <span style="color:#e65ac8">\u25A0 both</span> \xB7 plants: <span style="color:#5aa8ff">\u25A0 insulated</span> <span style="color:#ff9a4a">\u25A0 armored</span> <span style="color:#ebebe1">\u25A0 plain</span></div>
-      <div class="name" style="margin-top:6px">top genomes</div>
-      ${top.map(([g, c]) => `<div class="genome"><span style="color:${css(bodyColor(world2, c.id))}">${String(c.n).padStart(3)} \xD7</span> <code>${esc2(g)}</code></div>`).join("")}
+      <div class="name" style="margin-top:6px">where they live <span class="stats" style="font-weight:normal">(climate \xD7 altitude, by IP)</span></div>${grid}
+      <div class="stats" style="margin-top:6px"><span style="color:#ff9a30">armor</span> ${hist(arm)}</div>
+      <div class="stats"><span style="color:#6a9cff">insulation</span> ${hist(ins)}</div>
+      <div class="stats">diet: plants ${plants} \xB7 <span style="color:#ff5060">meat ${meat}</span> \xB7 <span style="color:#e63cd2">both ${both}</span>${none ? ` \xB7 none ${none}` : ""}</div>
+      <div class="stats" title="a body's colour says what it eats and what it's made of">colours: <span style="color:#ff3c48">\u25A0 meat</span> <span style="color:#e63cd2">\u25A0 both</span> \xB7 grazers: <span style="color:#3c96ff">\u25A0 I</span><span style="color:#963cff">\u25A0 more I</span> <span style="color:#ff961e">\u25A0 K</span><span style="color:#a55514">\u25A0 more K</span> <span style="color:#28e1e1">\u25A0 I = K</span> <span style="color:#f2f2e8">\u25A0 plain</span></div>
+      <div class="name" style="margin-top:6px">top body plans by climate</div>${planHtml}
       <div class="stats" style="margin-top:6px">deaths: ${[...deaths.entries()].sort((a, c) => c[1] - a[1]).slice(0, 6).map(([k, n]) => `${esc2(k)} ${n}`).join(" \xB7 ")}</div>
-      <div class="stats" style="margin-top:6px;color:#6e7681">tap a body to pick it \xB7 drag to pan \xB7 pinch or +/- to zoom \xB7 WASD/arrows \xB7 tap the strip to jump</div>`;
+      <div class="stats" style="margin-top:6px;color:#6e7681">tap a body to pick it \xB7 drag to pan (it wraps) \xB7 pinch or +/- to zoom \xB7 WASD/arrows \xB7 tap or drag the strip to jump</div>`;
+    this.panelCache = { html, at: now, t: world2.t, cost: performance.now() - start, world: world2 };
+    return html;
   }
 };
 
@@ -4260,20 +4518,19 @@ function newMatch(sources, seed) {
   world = new World(seed ?? (Number(seedEl.value) || 1), specs);
   seedEl.value = String(world.seed);
   if (RING) {
-    const mini = $("minimap");
+    const strip = $("minimap");
     const narrow = window.innerWidth < 900;
-    const miniW = narrow ? 56 : 110;
-    canvas2.width = narrow ? window.innerWidth - 24 - miniW - 8 : Math.max(400, window.innerWidth - 380 - 140);
-    canvas2.height = narrow ? Math.round(window.innerHeight * 0.62) : Math.max(300, window.innerHeight - 40);
-    mini.width = miniW;
-    mini.height = canvas2.height;
-    mini.style.display = "block";
-    mini.style.right = `-${miniW + 8}px`;
-    $("stage").style.marginRight = `${miniW + 10}px`;
+    const stripH = narrow ? 84 : 110;
+    canvas2.width = narrow ? document.documentElement.clientWidth - 26 : Math.max(400, window.innerWidth - 380 - 20);
+    canvas2.height = narrow ? Math.round(window.innerHeight * 0.55) : Math.max(300, window.innerHeight - 40 - stripH - 8 - (bake ? 60 : 0));
+    strip.width = canvas2.width;
+    strip.height = stripH;
+    strip.style.cssText = "display:block;margin-bottom:6px;cursor:pointer";
+    if (strip.nextElementSibling !== canvas2) canvas2.before(strip);
     sizeTimeline();
     if (!ringView) {
       const cam = (params.get("cam") ?? "").split(",").map(Number);
-      ringView = new RingView(canvas2, mini, () => world, () => render(), cam.length === 3 && cam.every(Number.isFinite) ? { x: cam[0], y: cam[1], zoom: cam[2] } : void 0);
+      ringView = new RingView(canvas2, strip, () => world, () => render(), cam.length === 3 && cam.every(Number.isFinite) ? { x: cam[0], y: cam[1], zoom: cam[2] } : void 0);
       ringView.glyphs = showGlyphsEl.checked;
       ringView.ips = showIpEl.checked;
       $("zoom").style.display = "flex";
@@ -4650,7 +4907,7 @@ function renderDish() {
 function renderIslandPanel() {
   const living = world.living();
   const realm = (r) => living.filter((w) => w.realm === r);
-  const css = (c) => `rgb(${c.join(",")})`;
+  const css2 = (c) => `rgb(${c.join(",")})`;
   const part = (r, title, colors) => {
     const ws = realm(r), bands = new Array(CONFIG.plateBands).fill(0), arm = /* @__PURE__ */ new Map(), counts = /* @__PURE__ */ new Map();
     for (const w of ws) {
@@ -4664,7 +4921,7 @@ function renderIslandPanel() {
     return `<div class="name" style="margin-top:6px">${title}: ${ws.length}</div>
       <div class="stats">pace ${ws.length ? (ws.reduce((t, w) => t + (w.pace ?? 0), 0) / ws.length).toFixed(2) : "-"} on average (speed, hunger and aging)</div>
       <div class="stats">by depth (0 = shallows): ${bands.map((n, b) => `${b}: ${n}`).join(" \xB7 ")}</div>
-      <div class="stats">by armor: ${[...arm.entries()].sort((a, b) => a[0] - b[0]).map(([a, n]) => `<span style="color:${css(colors[Math.min(5, a)])}">${a}K: ${n}</span>`).join(" \xB7 ")}</div>
+      <div class="stats">by armor: ${[...arm.entries()].sort((a, b) => a[0] - b[0]).map(([a, n]) => `<span style="color:${css2(colors[Math.min(5, a)])}">${a}K: ${n}</span>`).join(" \xB7 ")}</div>
       ${top.map(([g, n]) => `<div class="genome"><span class="stats">${String(n).padStart(3)} \xD7</span> <code>${esc(g)}</code></div>`).join("")}`;
   };
   const deaths = /* @__PURE__ */ new Map();
@@ -4677,9 +4934,6 @@ function renderIslandPanel() {
     ${part(0, "Seals (islanders, eat kelp)", SEAL_COLORS)}
     ${part(1, "Sharks (eat the dead)", SHARK_COLORS)}
     <div class="stats" style="margin-top:6px">deaths: ${[...deaths.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${esc(k)} ${n}`).join(" \xB7 ")}</div>`;
-}
-function genomeOfCell(id) {
-  return genomeOf2(id);
 }
 function esc(s) {
   return s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -4698,15 +4952,7 @@ canvas2.onmousemove = (ev) => {
     text = `${o >= 0 ? world.warrior(o).name : "debris"}  '${g}'  ${GLYPH_DOCS[g] ?? (g >= "0" && g <= "9" ? `push ${g}` : "")}`;
   } else if (world.resource[i]) text = ISLAND ? world.resource[i] === 1 ? "kelp (seals eat it)" : "plankton (speed)" : world.resource[i] === 1 ? "size pickup" : "speed pickup";
   if (o >= 0 && ISLAND) text = `${world.warrior(o).realm ? "shark" : "seal"} ${text}`;
-  if (RING) {
-    const nI = world.needI(i), nK = world.needK(i);
-    if (world.resource[i]) text = `plant \xD7${(world.richness(i) * world.ripe.get(i)).toFixed(0)} food (ripeness ${world.ripe.get(i).toFixed(1)})`;
-    const t = o >= 0 ? world.warrior(o).traits : void 0;
-    if (t) text += `
-armor ${t.armor} \xB7 insulation ${t.insulation} \xB7 bite ${t.bite} \xB7 pace ${t.pace.toFixed(2)} \xB7 eats ${t.plants && t.meat ? "both" : t.meat ? "meat" : t.plants ? "plants" : "nothing"}
-max size ${Math.floor(world.warrior(o).maxSize)} \xB7 ${genomeOfCell(o)}`;
-    text = `${text ? text + "\n" : ""}${climateOf(world, i % world.w)}, altitude ${world.board.ring.alt[i / world.w | 0]} \xB7 needs ${nI} insulation, ${nK} armor${world.board.terrain[i] ? " \xB7 rock" : ""}`;
-  }
+  if (RING && ringView) text = ringView.describe(x, y);
   if (!text) {
     tip.style.display = "none";
     return;
@@ -4714,7 +4960,7 @@ max size ${Math.floor(world.warrior(o).maxSize)} \xB7 ${genomeOfCell(o)}`;
   tip.textContent = text;
   tip.style.display = "block";
   tip.style.left = `${RING ? ev.clientX - r.left + 14 : x * CELL + CELL + 4}px`;
-  tip.style.top = `${RING ? ev.clientY - r.top + 14 : y * CELL + CELL + 4}px`;
+  tip.style.top = `${RING ? ev.clientY - r.top + canvas2.offsetTop + 14 : y * CELL + CELL + 4}px`;
 };
 canvas2.onmouseleave = () => {
   tip.style.display = "none";
@@ -4962,7 +5208,10 @@ var explorer = {
     "explorer.state()                        tick, result, warriors (incl. stack, IP)",
     "explorer.ascii({glyphs})                board as text; explorer.body(id) a warrior's grid",
     "explorer.events(n)                      last n events",
-    "explorer.screenshot()                   canvas as a PNG data URL"
+    "explorer.screenshot()                   canvas as a PNG data URL (the Ring: the strip on top)",
+    "Ring: explorer.ring()                   tick, season offset, alive by climate x altitude, plants, view",
+    "Ring: explorer.look(x, y?, zoom?)       centre the view on board column x (wraps), row y; zoom px/cell",
+    "Ring: explorer.follow(id) / pick(id)    follow (and pick) a body; explorer.hover(x, y) the tooltip text"
   ].join("\n"),
   warriors: () => Object.keys(SOURCES),
   source: (name) => SOURCES[name],
@@ -5025,13 +5274,41 @@ var explorer = {
   ascii: (opts = {}) => asciiMap(world, opts),
   body: (id) => asciiBody(world, id),
   events: (n = 30) => world.events.slice(-n).map((e) => `t${e.t} ${e.text}`),
-  screenshot: () => canvas2.toDataURL("image/png"),
+  screenshot() {
+    if (!(RING && ringView)) return canvas2.toDataURL("image/png");
+    const strip = $("minimap"), out = document.createElement("canvas");
+    out.width = canvas2.width;
+    out.height = strip.height + 6 + canvas2.height;
+    const g = out.getContext("2d");
+    g.fillStyle = "#0b0d12";
+    g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(strip, 0, 0);
+    g.drawImage(canvas2, 0, strip.height + 6);
+    return out.toDataURL("image/png");
+  },
+  ring: () => ringView?.stats() ?? null,
+  look(x, y, zoom) {
+    ringView?.look(x, y, zoom);
+    return this.view;
+  },
+  follow(id) {
+    ringView?.focus(id);
+    return this.view;
+  },
+  pick(id) {
+    if (ringView) {
+      ringView.selected = id;
+      render();
+    }
+    return this.view;
+  },
+  hover: (x, y) => ringView?.describe(x, y) ?? null,
   config: CONFIG,
   ready: Promise.resolve(),
   get world() {
     return world;
   },
-  /** Climb: the camera (cell coords of the view's top-left, zoom) and who it follows. */
+  /** The Ring: the camera (cell coords of the view's top-left, x on the board; zoom px per cell) and who it follows. */
   get view() {
     return ringView ? { ...ringView.cam, follow: ringView.follow, selected: ringView.selected } : null;
   }
