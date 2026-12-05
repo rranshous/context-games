@@ -3288,3 +3288,18 @@ A read-only review of the wrap (world.ts, board.ts, save, ringtest) found world.
 - **Hunters alone spread (seed 1, 40k):** all 40 copies starved by 10k. Meat only, and nothing to eat where they landed. Grazers did better without them: ~800 alive against ~430 with the hunters among them.
 - Robby then: populate the whole ring with everything. Climber and diver now `start: spread` too. **Seed 1, 40k:** 123 at t0 (about 10 of each founder per climate). By 5k there were 725: Frozen and Scorched were empty at once (one point of protection against four), Barren held 146 but was down to 9 by 10k, and every hunter was gone by 10k. Then everyone was back in Temperate, falling: 454 at 10k, ~410 at 30k, 312 at 40k, with the climbers falling fastest (73).
 - Ring golden re-recorded (the starts changed).
+
+### The Ring: three trials, all spread, seed 1, 100k ticks (2026-12-05)
+Robby: try option 2 (hunters that can graze), then each option in turn. Three trials ran in parallel (scratch script, alive by founder × climate every 5k):
+
+| tick | baseline | omnivore hunter (`CC2S$TMB3S$TMD`) | gentler (cold=2, heat=2) |
+|---|---:|---:|---:|
+| 5k | 725 | 581 | 634 |
+| 20k | 452 | 453 | 850 |
+| 50k | 323 | 327 | 609 |
+| 80k | 112 | 73 | 253 |
+| 100k | 1 | 65 | 52 |
+
+- **Omnivore hunter:** dead by 10k, the same as meat-only, so grazing didn't save it. Divers held 2–5 bodies in Scorched from 30k to 75k.
+- **Gentler:** the only real breakout. Divers settled Scorched's edge, 15–64 bodies from 5k to 95k, and the population peaked at 850 at 20k.
+- **All three:** climbers died out (35k–55k). Divers were the last left. The population fell steadily, which points at something shared rather than at the founders: likely the depleting food (eaten spots drop to f 0.05, a 20× slower regrow, recovering over about 20k), or the season bringing Scorched's edge onto the start (offset 400 by 100k). Next: two checks to separate them, graze=1 (no depletion) and season=0 (still).
