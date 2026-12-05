@@ -3217,3 +3217,9 @@ Robby reviewed the site and said go. It now runs on Cloudflare as Workers static
 
 ### R2 upload verified (2026-12-05)
 Final pass retried the one failure (s3 t8437000). Then checked against R2 itself, not the upload log: the Cloudflare API's object listing for `theclimb-data` has all 1,577 archive files (checkpoints + index.json for s1, s2, s3, s4, s7, s13), every size matching, 37.59 GB. The archive is safe to clear from the machine whenever Robby says so.
+
+### Site credits; climb runs cleared from the machine (2026-12-05)
+- About now names the Climb's third ancestor, the MEGA-plate (Baym, Kishony et al., Harvard Medical School, 2016), linked to HMS's video; World says the steps borrow from it. Tierra and Core War link to Wikipedia (Ray's life.ou.edu page is dead). Deployed.
+- `runs/site/prune-backed-up.py` deletes a climb7 file from runs/archive or runs/bake only when R2 holds the identical bytes (same key, size, and ETag = MD5); dry run by default. Robby asked for the script so it could be reviewed before deleting. Dry run: 3,138 files (both hardlinked copies of 1,577 objects) to delete, 37.6 GB.
+- It kept one checkpoint, s4 t1320000: same size as the R2 object, different MD5. The local copy failed `gzip -t` (CRC error) and the R2 copy passed. The two differed by a single bit (0xC8 vs 0xCC at byte 6,218,113), so the copy on disk rotted after the upload. Deleted it too, since R2 has the good one. A single flipped bit points to the disk or RAM: worth a SMART check / memtest.
+- Disk 97% → 95% (98 GB free). The climb runs were only 37 GB of the 1.7 TB in use.
