@@ -453,10 +453,10 @@ for f in sys.argv[1:]:
 
 /** The seed's frames so far, its bands, and the whole living series (from index.json). */
 function writeManifest() {
-  const frames = readdirSync(out).filter((f) => /^t\d+\.json$/.test(f)).sort().map((f) => {
+  const frames = readdirSync(out).filter((f) => /^t\d+\.json$/.test(f)).map((f) => {
     const fr = JSON.parse(readFileSync(join(out, f), 'utf8'));
     return { t: fr.t, json: f, alive: fr.alive, stepLo: fr.board.stepLo, stepHi: fr.board.stepHi, why: fr.why };
-  });
+  }).sort((a, b) => a.t - b.t);
   const m = index.marks;
   writeFileSync(join(out, 'manifest.json'), JSON.stringify({
     seed: seedName, band: BAND,

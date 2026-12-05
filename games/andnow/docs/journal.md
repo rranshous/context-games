@@ -3184,3 +3184,18 @@ Robby asked for the site to be "a little more on the nose w/ reports from anothe
 - **Plates and recordings.** Figures, including lone images, are numbered plates. Clips are numbered recordings; the player takes a `label` and the site's colour tokens.
 - **Paper.** Sections carry § numbers. Observer's notes and open questions are labelled in the margin. Ledgers have double rules. The background is survey-grid paper by day and an observatory by night.
 - **Home.** The home page is now "Reports from the Climb".
+
+### The Explore atlas (2026-12-04)
+
+The Explore page lets a visitor pick a seed, scrub from tick 0 to the last checkpoint and watch the whole tower change, then open any step up close. `site/bake/atlas.ts` (→ `dist/site-atlas.mjs`) bakes it into `runs/site/atlas/sN/` (untracked). `site/build.mjs` copies that to `site/dist/atlas/`, and `site/web/explore-demo.html` is a rough viewer for it.
+- **No World.** The baker reads a checkpoint without `loadWorld`. It gunzips with `readSave`, finds the save table's entries (v3 and v2 lines, or v1's array items inside the header, found by a bracket scan), and parses only the root, the board, the living, their cell sets and the plant spots. The board's arrays are views onto the buffer. It recomputes traits from cells, as `traitsOf` does. s4's 2.319M checkpoint (6 GB unzipped, 252k alive) takes 17 s and 6 GB RSS, against minutes and 2× the memory for a full load. Early checkpoints take 1–7 s.
+- **Frames.** Each seed gets 100 frames (s7 and s13 get 40). The frames include t0, the last checkpoint, the checkpoints on either side of every step opening, the six biggest swings in the living, and the rest spread evenly in √t. Early on that means every 100k checkpoint. All checkpoints are peeked cheaply first, from the first MB of each, for the board range.
+- **Per frame:** 
+  - a tower map (`-map.webp`, 500 px wide at 4 columns a px, every step a 56 px band, unopened steps hatched);
+  - a true-proportion strip (`-true.webp`, 20 cells a px);
+  - for each step, a crop of its densest 480×270 window at one cell a px (`-sp3`/`-m2`/`-s0.webp`), coloured like the clips;
+  - a JSON with the board range and per-step stats: bodies, top 5 code rows, median insulation/armor/pace/age/cells, share protected enough, diet and kinds, plants standing of spots, dead cells, and the crop rectangle (`yAbs` is the row less yShift, so it lines up across frames).
+- **Manifest.** Each seed has a `manifest.json` with the frames, the colour legend, the step openings and index.json's whole alive and biggest series, for a population chart.
+- **Colour.** Bodies are coloured by protection: the clips' chemistry colours without their magenta for eating both, which in the late runs covers nearly everyone and hides what each step asks for. Insulation ramps from light blue to violet at I7, armor from yellow to orange at K4 and then brown, and meat-only bodies are red. The maps' floor is kept neutral (grey-blue air, slate water, dark rock, muted plants): with a blue sky under blue bodies, an empty step read as a full one. Bodies are drawn as strong as they are dense.
+- **Cost.** The full bake took 49 min at nice 19 under heavy.lock: s4 15.6, s2 19.5, s1 6.8, s3 5.9, s7 and s13 about 1 each. The output is 134 MB: s4 40, s2 36, s1 24, s3 24, s7 7, s13 6. Map median is 52 KB (max 70), crops median 27 KB, and frame JSON is about 7 KB. Rerunning skips frames already written (the JSON is written last).
+- **Seen in passing.** The long straight lines in the crops are the thread giants' fat rows, not an artefact. s4's step −3 holds 3 bodies at 2.319M; its band is nearly all rock and dark water.
