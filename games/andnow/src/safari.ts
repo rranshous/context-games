@@ -44,7 +44,7 @@ async function main() {
   let n = 0;
   const { stats } = await pool.runWorkDetailed<DishOutcome>(items, 3 * 60 * 60 * 1000, (i, out) => {
     const { v, seed, path } = jobs[i];
-    const url = `?${v.settings?.climb ? 'climb=1' : v.settings?.island ? 'island=1' : 'petri=1'}&w=${(v.w ?? ['amoeba']).join(',')}&seed=${seed}${Object.entries(v.settings ?? {}).map(([k, x]) => `&${k}=${x}`).join('')}`;
+    const url = `?${v.settings?.ring ? 'ring=1' : v.settings?.island ? 'island=1' : 'petri=1'}&w=${(v.w ?? ['amoeba']).join(',')}&seed=${seed}${Object.entries(v.settings ?? {}).map(([k, x]) => `&${k}=${x}`).join('')}`;
     writeFileSync(path, JSON.stringify({ variant: v, seed, ticks: v.ticks ?? ticks, url, ...out }));
     const last = out.snapshots[out.snapshots.length - 1];
     console.log(`[${++n}/${jobs.length} ${((Date.now() - t0) / 60000).toFixed(0)}m] ${v.name} s${seed}: ${out.extinct ? `extinct at ${last.t}` : `${last.alive} alive, ${last.distinct} genomes`}; top ${last.top[0]?.[0] ?? '-'}`);

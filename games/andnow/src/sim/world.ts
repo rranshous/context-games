@@ -13,7 +13,7 @@
 // - Max size decays all the way to 0 (slower the smaller it is) and speed toward a floor;
 //   resources push them back up. A body whose max size falls below 1 starves.
 // - Last standing wins; at the tick cap, the biggest body (most cells) wins.
-import { Board, climbStepH, FLOOR, makeBoard, makeClimb, makeClimbStep, makeIsland, makePlate, WALL } from './board';
+import { Board, FLOOR, makeBoard, makeIsland, makePlate, makeRing } from './board';
 import {
   CLASSIC_GLYPHS, CODE, COST, DX, DY, GLYPHS, T_DEBRIS, T_ENEMY, T_NOTHING, T_RESOURCE, T_SIZE, T_SPEED, T_WALL,
 } from './glyphs';
@@ -24,9 +24,9 @@ import { WarriorSpec } from './warrior-file';
 /**
  * The rules' version. Bump it with any change that makes runs play out differently (the
  * golden replays fail): a bake records it, and the viewer lists only runs on the current rules.
- * 1: the climb's runs before this was kept; 2: per-body random streams; 3: ids by zone, rich corpses; 4: the climb's hunger is cell upkeep (no per-step size cap); 5: fat stores food; 6: shedding keeps protection last.
+ * 1: the climb's runs before this was kept; 2: per-body random streams; 3: ids by zone, rich corpses; 4: the climb's hunger is cell upkeep (no per-step size cap); 5: fat stores food; 6: shedding keeps protection last; 7: the Ring replaces the Climb.
  */
-export const RULES = 6;
+export const RULES = 7;
 export const NONE = -1;
 /**
  * Ids. The board's columns are cut into ZONES bands, and each band numbers its own births:
@@ -44,7 +44,7 @@ const INSUL = CODE['I'], FLIP = CODE['~'], DOUBLE = CODE['x'], MASK = CODE['n'],
 
 /** A body's slot when it has no cells: matches no cell. */
 const NO_SLOT = -3;
-/** The Climb: what a body's chemistry adds up to (see World.traitsOf). */
+/** The Ring: what a body's chemistry adds up to (see World.traitsOf). */
 /**
  * A body's cells: a Set<number> in all that matters (insertion order, a delete keeps the rest
  * in order), but a plain array, quicker to walk and with no hash table to reallocate. Bodies
@@ -55,13 +55,13 @@ export class Cells {
   /** The same cells in board order (cellsOf's cache), or null once they change. */
   sorted: number[] | null = null;
   /**
-   * The Climb: the body's `traits` still describe these cells. Cleared when a cell joins or
+   * The Ring: the body's `traits` still describe these cells. Cleared when a cell joins or
    * leaves, or a code in one changes (a whole-body shift keeps it: the same body one step
    * over), so upkeep recomputes traits only for bodies that changed. Not saved: a loaded
    * world recomputes everyone once.
    */
   fresh = false;
-  /** The Climb: Σ burn factor of its codes (upkeep's, before the step's 2^|n|), NaN unknown. Valid while fresh (freshTraits resets it). */
+  /** The Ring: Σ burn factor of its codes (upkeep's, before the need's 2^n), NaN unknown. Valid while fresh (freshTraits resets it). */
   burnSum = NaN;
   /**
    * What follows from the body's shape alone, so it holds wherever the body is: kept while
@@ -89,8 +89,8 @@ export class Cells {
 /** A world's caches, not its state: under a symbol (not saved), made on first use (a loaded world has none). */
 const SCRATCH = Symbol('scratch');
 class Scratch {
-  rowsOf: Int8Array | undefined = undefined; // (the board.step that `rows` is of)
-  rows: Int8Array | null = null;             // the climb's step by row, or null if some row isn't all one step
+  off = 0; offT = -1;                         // (the Ring's season offset, and the tick it's for)
+  spawnAt: Map<number, number> | null = null; // (cell → its plant spot)
   // Food (a resource or a dead cell) per 8×8 block, so COLLECT can see there's none near
   // without reading the board. Kept by setOwner and setResource while the grids are these.
   food: Uint8Array | null = null;
@@ -140,6 +140,7 @@ let SORT_SCRATCH = new Int32Array(1024);
 let SHED_AT = new Int32Array(1024); // (shed's scratch)
 let REACH_SEEN = new Uint8Array(1024), REACH_QUEUE = new Int32Array(1024); // (unreached's scratch)
 const NO_CELLS: number[] = []; // (unreached's answer for a whole body: shared, never written)
+const RING_DOOMED: number[] = []; // (ringStress's answer: the cells the climate kills this tick)
 /** Where c is in a sorted array (binary search), or -1. */
 function placeIn(a: number[], c: number): number {
   let lo = 0, hi = a.length - 1;
@@ -202,16 +203,25 @@ export const CONFIG = {
   copyInsert: 0,        // DIVIDE: chance the child gains a fat cell (.) stuck to its body
   copyDelete: 0,        // DIVIDE: chance the child loses one cell (never its IP cell; stays connected)
   island: false,        // island survival: side view, islanders vs sea creatures (board width = plate)
-  climb: false,         // The Climb: fixed width (plate), steps up (air: insulation) and down (water: armor), 10× taller and richer each
-  climbBase: 20,        // climb: step 0's height in rows (step ±n is base × 10^n)
-  climbSteps: 2,        // climb: steps each way
-  crowd: 24,            // climb: DIVIDE fails where the parent's tile already holds this many bodies (0 = no limit)
-  stomach: 4,           // climb: each cell adds this much to a body's largest max size (its store)…
+  ring: false,          // The Ring: a world `plate` columns around that wraps in x, climates in bands that turn with the seasons (see docs/ring.md)
+  tall: 1536,           // ring: rows
+  levels: 5,            // ring: altitude levels (equal bands of rows, bottom up); each adds 1 to the insulation need
+  cold: 4,              // ring: Frozen's insulation need (its interior; graded across its edges)
+  heat: 4,              // ring: Scorched's armor need
+  edge: 300,            // ring: graded edge between climates, in columns (at most a quarter of a climate)
+  season: 250,          // ring: ticks for the climate pattern to turn one column (0: still)
+  graze: 0.7,           // ring: eating a plant multiplies its spot's fertility by this…
+  recover: 20000,       // …and it recovers toward 1 with this time constant (ticks)
+  fertMin: 0.05,        // ring: a spot's least fertility (a plant regrows every spawnInterval / fertility ticks)
+  barrenSpots: 0.1,     // ring: share of plant spots that grow in Barren's interior…
+  barrenCap: 0.3,       // …and their fertility cap there
+  crowd: 24,            // ring: DIVIDE fails where the parent's tile already holds this many bodies (0 = no limit)
+  stomach: 4,           // ring: each cell adds this much to a body's largest max size (its store)…
   fatStore: 16,         // …and each fat cell this much: fat is where a body keeps food (and starving sheds it first)
-  climbStarve: 1500,    // climb: ticks a full body of plain cells lasts unfed at step 0 (each cell burns stomach / this a tick)
-  shellBurn: 1,         // climb: armor (K) and insulation (I) cells burn this many times a plain cell…
-  fatBurn: 0.5,         // …and fat this many; every cell burns 2^|its step| times more (the cold and the pressure)
-  tile: 64,             // climb: food regrows only in tiles near life (the world's upkeep goes where the action is)
+  ringStarve: 1500,     // ring: ticks a full body of plain cells lasts unfed where nothing is needed (each cell burns stomach / this a tick)
+  shellBurn: 1,         // ring: armor (K) and insulation (I) cells burn this many times a plain cell…
+  fatBurn: 0.5,         // …and fat this many; every cell burns 2^need times more (need: its cell's insulation need + armor need)
+  tile: 64,             // ring: food regrows only in tiles near life (the world's upkeep goes where the action is)
   starve: 600,          // island: ticks an unfed seal with max size 20 lasts (about a tenth of a lifetime)
   sharkStarve: 6000,    // island: the same for a shark (10× a seal's, as is its lifespan: about 10 meals a life for both)
   sharkLife: 10,        // island: a sea creature's lifespan is this many times CONFIG.lifespan
@@ -244,7 +254,7 @@ export interface Warrior {
   diesAt?: number; // petri dish: death of old age (lifespan drawn at birth, 50–150% of CONFIG.lifespan)
   aged?: number;   // island survival: biological age, which advances at the body's pace (dies at diesAt − born)
   pace?: number;   // island survival: the body's pace (speed, hunger and aging all scale with it)
-  traits?: Traits; // The Climb: what the body's chemistry adds up to (recomputed every tick)
+  traits?: Traits; // The Ring: what the body's chemistry adds up to (recomputed every tick)
   dents?: number;  // island survival: bites taken on armor since an armor cell last broke (it breaks at CONFIG.armorBites)
   name: string;
   alive: boolean;
@@ -345,12 +355,19 @@ export class World {
   result: MatchResult = { over: false, winner: null, reason: '' };
   private spawnTimers: number[];
 
+  /** The Ring: the board wraps in x (see board.wrap). Elsewhere edge columns are wall, and nothing wraps. */
+  wrap = false;
+  /** The Ring: each plant spot's fertility when last eaten (see fertility), and that tick. */
+  fert = new Float32Array(0);
+  fertAt = new Float64Array(0);
+
   constructor(public seed: number, specs: WarriorSpec[]) {
-    this.board = CONFIG.climb ? makeClimb(seed, CONFIG.plate || 2000, CONFIG.climbBase, CONFIG.climbSteps, CONFIG.plateFood)
+    this.board = CONFIG.ring ? makeRing(seed, CONFIG.plate || 4096, CONFIG.tall, CONFIG.plateFood, { cold: CONFIG.cold, heat: CONFIG.heat, levels: CONFIG.levels, edge: CONFIG.edge })
       : CONFIG.island ? makeIsland(seed, CONFIG.plate || 360, CONFIG.plateBands, CONFIG.plateFood, CONFIG.shallows, CONFIG.calm, CONFIG.depth)
       : CONFIG.plate ? makePlate(seed, CONFIG.plate, CONFIG.plateBands, CONFIG.plateFood) : makeBoard(seed);
     this.w = this.board.w;
     this.h = this.board.h;
+    this.wrap = !!this.board.wrap;
     this.owner = new Int32Array(this.w * this.h).fill(NONE);
     this.code = new Uint8Array(this.w * this.h);
     this.resource = new Uint8Array(this.w * this.h);
@@ -360,8 +377,12 @@ export class World {
     for (const s of this.board.spawns) this.resource[s.y * this.w + s.x] = s.kind;
     this.narrow = new Paged('Uint8Array', this.w * this.h);
     this.flesh = new Paged('Uint8Array', this.w * this.h);
-    if (CONFIG.climb) this.initTiles();
-    for (let y = 0; y < this.h && !CONFIG.climb; y++) { // (narrow passages only feed a GA stat; too slow on a climb-sized world)
+    if (CONFIG.ring) {
+      this.initTiles();
+      this.fert = new Float32Array(this.board.spawns.length).fill(1);
+      this.fertAt = new Float64Array(this.board.spawns.length);
+    }
+    for (let y = 0; y < this.h && !CONFIG.ring; y++) { // (narrow passages only feed a GA stat; too slow on a ring-sized world)
       for (let x = 0; x < this.w; x++) {
         if (!this.isFloor(x, y)) continue;
         let a = x, b = x, c = y, d = y;
@@ -377,13 +398,13 @@ export class World {
       if (CONFIG.island && s.realm === 'sea' && CONFIG.sharkArrive > 0) this.arriving.push(s);
       else this.place(s);
     }
-    if (CONFIG.island || CONFIG.climb) this.settle();
+    if (CONFIG.island || CONFIG.ring) this.settle();
   }
 
-  /** Glyphs a copy error or WRITE can produce: The Climb's chemistry glyphs exist only there. */
-  glyphCount() { return CONFIG.climb ? GLYPHS.length : CLASSIC_GLYPHS; }
+  /** Glyphs a copy error or WRITE can produce: the chemistry glyphs exist only in the Ring. */
+  glyphCount() { return CONFIG.ring ? GLYPHS.length : CLASSIC_GLYPHS; }
 
-  // ---------- The Climb: upkeep only near life ----------
+  // ---------- The Ring: upkeep only near life ----------
 
   /** Tiles (CONFIG.tile square): which spawns each holds, whether it's active, and when it last was. */
   private spawnsInTile: number[][] = [];
@@ -409,19 +430,22 @@ export class World {
   tileStats() { return { active: this.activeTiles.length, total: this.tileActive.length }; }
 
   /**
-   * Mark the tiles around every living body active. A tile that wakes after a long sleep
-   * catches up at once: its plants regrow and ripen as if time had passed there too.
+   * Mark the tiles around every living body active (round the ring's seam too). A tile that
+   * wakes after a long sleep catches up at once: its plants regrow and ripen as if time had
+   * passed there too.
    */
   private refreshTiles() {
-    const T = CONFIG.tile, th = this.tileActive.length / this.tw;
+    const T = CONFIG.tile, tw = this.tw, th = this.tileActive.length / tw;
     const next = new Uint8Array(this.tileActive.length);
     this.tileCount.fill(0);
     for (const wr of this.living()) {
       this.tileCount[this.tileOf(wr.ipX, wr.ipY)]++;
       const tx = Math.floor(wr.ipX / T), ty = Math.floor(wr.ipY / T);
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const x = tx + dx, y = ty + dy;
-        if (x >= 0 && y >= 0 && x < this.tw && y < th) next[y * this.tw + x] = 1;
+        let x = tx + dx;
+        const y = ty + dy;
+        if (this.wrap) x = x < 0 ? x + tw : x >= tw ? x - tw : x;
+        if (x >= 0 && y >= 0 && x < tw && y < th) next[y * tw + x] = 1;
       }
     }
     this.activeTiles = [];
@@ -432,7 +456,7 @@ export class World {
         const gap = this.t - this.tileLast[k];
         for (const sk of this.spawnsInTile[k]) {
           const s = this.board.spawns[sk], i = this.idx(s.x, s.y);
-          if (this.resource[i] === 0 && this.owner[i] === NONE && gap >= this.regrowAt(s.y)) { this.setResource(i, s.kind); this.ripe.set(i, 1); this.spawnTimers[sk] = 0; }
+          if (this.resource[i] === 0 && this.owner[i] === NONE && this.growing(sk) && gap >= this.regrowAt(sk)) { this.setResource(i, s.kind); this.ripe.set(i, 1); this.spawnTimers[sk] = 0; }
           if (this.resource[i] === 1 && CONFIG.foodRipen > 0) this.ripe.set(i, Math.min(CONFIG.foodRipeMax, this.ripe.get(i) + gap / CONFIG.foodRipen));
         }
       }
@@ -441,115 +465,55 @@ export class World {
     this.tileActive = next;
   }
 
-  // ---------- The Climb: a world that grows a step wherever life reaches its edge ----------
+  // ---------- The Ring: climate, altitude, seasons, fertility ----------
 
-  /** Rows joined on above the original world so far: every y has moved down by this much (a viewer keeps its camera on the same spot with it). */
-  yShift = 0;
+  /** The Ring: how far the climate pattern has turned at tick t (columns; it moves toward +x). */
+  seasonOffset(t = this.t) { return CONFIG.season > 0 ? Math.floor(t / CONFIG.season) % this.w : 0; }
+  /** The season's offset this tick (cached: upkeep asks for every body). */
+  private offNow() { const f = this.scratch; if (f.offT !== this.t) { f.offT = this.t; f.off = this.seasonOffset(); } return f.off; }
+  /** The climate column of column x now (x on the board). */
+  climateCol(x: number) { const c = x - this.offNow(); return c < 0 ? c + this.w : c; }
+  /** The Ring: cell i's insulation need (its climate's cold + its altitude) and armor need (its climate's heat). */
+  needI(i: number) { const R = this.board.ring!, y = (i / this.w) | 0; return R.cold[this.climateCol(i - y * this.w)] + R.alt[y]; }
+  needK(i: number) { const R = this.board.ring!; return R.heat[this.climateCol(i % this.w)]; }
 
-  private growClimb() {
-    const M = 256;
-    let top = Infinity, bottom = -1;
-    for (const wr of this.living()) { if (wr.ipY < top) top = wr.ipY; if (wr.ipY > bottom) bottom = wr.ipY; }
-    const low = bottom >= this.h - M; // (before growing up moves the bottom)
-    if (top < M) this.addStep(1);
-    if (low) this.addStep(-1);
+  /** The Ring: how Barren plant spot k's ground is now (0 … 1). */
+  private barrenAt(k: number) { return this.board.ring!.barren[this.climateCol(this.board.spawns[k].x)]; }
+  /** The Ring: whether plant spot k grows now (in Barren only a tenth of the spots do; see Ring.rank). */
+  private growing(k: number) {
+    if (!CONFIG.ring) return true;
+    const b = this.barrenAt(k);
+    return !b || this.board.ring!.rank[k] < 1 - (1 - CONFIG.barrenSpots) * b;
   }
-
   /**
-   * Join the next step on above (dir 1) or below (dir −1), made from its own rng, and open
-   * the old wall row between. Below appends rows. Above prepends them, so everything that
-   * holds a row or a cell index moves down: the grids, cell sets, spawns, tiles, IPs and
-   * origins, homes and starts, sea level.
+   * The Ring: plant spot k's fertility now, CONFIG.fertMin … 1. Eating a plant multiplies it
+   * by CONFIG.graze; it recovers toward 1 with time constant CONFIG.recover, worked out from
+   * when it was last eaten (nothing is kept up to date). Barren caps it (CONFIG.barrenCap).
    */
-  addStep(dir: 1 | -1) {
-    const b = this.board, w = this.w, T = CONFIG.tile, oldH = this.h;
-    const n = dir > 0 ? b.stepHi! + 1 : b.stepLo! - 1, H = climbStepH(b.climbBase!, n), h = oldH + H;
-    if (n > 127 || n < -128) return; // (Int8 steps: a long way off)
-    if (dir > 0 && H % T) throw new Error(`step ${n} is ${H} rows, not whole ${T}-row tiles`);
-    const made = makeClimbStep(this.seed, w, n, H, b.foodSpacing!);
-    const D = dir > 0 ? H : 0, dI = D * w, newTop = dir > 0 ? 0 : oldH; // (rows the old world moves down; where the new step starts)
-    const grown = <A extends Float64Array | Int32Array | Uint8Array | Int8Array | Float32Array>(a: A, fill: number): A => {
-      const out = new (a.constructor as { new (n: number): A })(w * h);
-      if (fill) out.fill(fill);
-      out.set(a, dI);
-      return out;
-    };
-    const terrain = grown(b.terrain, 0), step = grown(b.step!, 0);
-    terrain.set(made.terrain, newTop * w);
-    step.fill(n, newTop * w, (newTop + H) * w);
-    // Open the old wall row, then wall off whatever of the new step can't be reached from it.
-    const wallRow = dir > 0 ? H : oldH - 1;
-    for (let x = 1; x < w - 1; x++) terrain[wallRow * w + x] = FLOOR;
-    const edge = dir > 0 ? 0 : h - 1;
-    for (let x = 0; x < w; x++) terrain[edge * w + x] = WALL;
-    const seen = new Uint8Array(w * (H + 1)), q: number[] = []; // (the new rows plus the opened row)
-    const r0 = dir > 0 ? 0 : wallRow; // first row covered by `seen`
-    for (let x = 1; x < w - 1; x++) { const k = (wallRow - r0) * w + x; seen[k] = 1; q.push(k); }
-    for (let j = 0; j < q.length; j++) {
-      const k = q[j], x = k % w;
-      for (const nb of [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w]) {
-        if (nb < 0 || nb >= seen.length || seen[nb] || terrain[r0 * w + nb] !== FLOOR) continue;
-        seen[nb] = 1; q.push(nb);
-      }
-    }
-    for (let y = newTop; y < newTop + H; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      if (terrain[i] === FLOOR && !seen[i - r0 * w]) terrain[i] = WALL;
-    }
-    this.owner = grown(this.owner, NONE);
-    this.code = grown(this.code, 0);
-    this.resource = grown(this.resource, 0);
-    this.ripe = this.ripe.grown(w * h, dI, 1);
-    this.narrow = this.narrow.grown(w * h, dI, 0);
-    this.flesh = this.flesh.grown(w * h, dI, 0);
-    b.terrain = terrain; b.step = step; b.h = h; this.h = h;
-    // Rows and cell indices that moved (each shared object once: homes are often the start rects).
-    if (D) {
-      const moved = new Set<object>();
-      const shift = (r: { y: number } | undefined) => { if (r && !moved.has(r)) { moved.add(r); r.y += D; } };
-      for (const s of b.spawns) s.y += D;
-      for (const r of b.starts) shift(r);
-      for (const wr of new Set(this.allWarriors())) { wr.ipY += D; wr.oy += D; shift(wr.home); }
-      for (const [id, set] of this.cellSets) { const out = newCells(id); for (const i of set) out.add(i + dI); if (out instanceof Cells) out.slot = (set as Cells).slot; this.cellSets.set(id, out); }
-      for (const wr of this.livingList) wr[CELLS] = undefined;
-      this.sortedCells.clear();
-      b.seaLevel! += D;
-      this.yShift += D;
-    }
-    // New plants, fresh and ripe.
-    for (const sp of made.spawns) {
-      const s = { x: sp.x, y: sp.y + newTop, kind: sp.kind };
-      if (terrain[s.y * w + s.x] !== FLOOR) continue; // (walled off as unreachable)
-      b.spawns.push(s);
-      this.spawnTimers.push(0);
-      const i = s.y * w + s.x;
-      this.setResource(i, s.kind); this.ripe.set(i, 1);
-    }
-    // Steps: index by step − stepLo.
-    if (dir > 0) { b.stepTop = b.stepTop!.map((t) => t + H); b.stepTop.push(0); b.stepH!.push(H); b.stepHi = n; }
-    else { b.stepTop!.unshift(oldH); b.stepH!.unshift(H); b.stepLo = n; }
-    // Tiles: whole tile rows were added above, or rows below (which may fill out the last tile row).
-    const tileRows = Math.ceil(h / T), dT = (D / T) * this.tw, nt = tileRows * this.tw;
-    const tiles = <A extends Uint8Array | Float64Array | Uint16Array>(a: A): A => { const out = new (a.constructor as { new (n: number): A })(nt); out.set(a, dT); return out; };
-    this.tileActive = tiles(this.tileActive);
-    this.tileLast = tiles(this.tileLast); // (new tiles: last seen at 0, so they wake with everything grown and ripe)
-    this.tileCount = tiles(this.tileCount);
-    this.activeTiles = this.activeTiles.map((k) => k + dT);
-    this.spawnsInTile = Array.from({ length: nt }, () => []);
-    b.spawns.forEach((s, k) => this.spawnsInTile[Math.floor(s.y / T) * this.tw + Math.floor(s.x / T)].push(k));
-    this.terrainVersion++;
-    this.log('grow', `the world grows: step ${n > 0 ? '+' : ''}${n} joins on ${dir > 0 ? 'above' : 'below'} (${H} rows)`);
+  fertility(k: number) {
+    const f0 = this.fert[k];
+    const f = f0 >= 1 ? 1 : 1 - (1 - f0) * Math.exp(-(this.t - this.fertAt[k]) / CONFIG.recover);
+    const b = this.barrenAt(k), cap = b ? 1 - (1 - CONFIG.barrenCap) * b : 1;
+    return f < cap ? f : cap;
+  }
+  /** Ticks for plant spot k to regrow, untouched: spawnInterval / its fertility (the Ring), else spawnInterval. */
+  private regrowAt(k: number) { return CONFIG.ring ? CONFIG.spawnInterval / this.fertility(k) : CONFIG.spawnInterval; }
+  /** The Ring: the plant at cell i was eaten: its spot's fertility drops. */
+  private grazed(i: number) {
+    const k = this.spawnAt(i);
+    if (k < 0) return;
+    this.fert[k] = Math.max(CONFIG.fertMin, this.fertility(k) * CONFIG.graze);
+    this.fertAt[k] = this.t;
+  }
+  /** The plant spot at cell i, or −1. */
+  private spawnAt(i: number) {
+    const f = this.scratch;
+    if (!f.spawnAt) { f.spawnAt = new Map(); this.board.spawns.forEach((s, k) => f.spawnAt!.set(s.y * this.w + s.x, k)); }
+    return f.spawnAt.get(i) ?? -1;
   }
 
-  /** Climb: ticks for a plant to regrow; sunlight makes it faster the higher the step. */
-  private regrowAt(y: number) {
-    const n = this.board.step ? this.board.step[y * this.w] : 0;
-    return Math.max(1, Math.round(CONFIG.spawnInterval / (1 + Math.max(0, n))));
-  }
-
-  /** Climb: how much richer food is at this cell's step (10× per step out). */
-  richness(i: number) { return this.board.step ? 10 ** Math.abs(this.board.step[i]) : 1; }
-
+  /** The Ring: how much richer food is at this cell: 10^need (its insulation need + armor need). */
+  richness(i: number) { return CONFIG.ring ? 10 ** (this.needI(i) + this.needK(i)) : 1; }
 
   // ---------- setup ----------
 
@@ -565,17 +529,16 @@ export class World {
     }
     // Island survival: a warrior file's `realm: sea` header starts it in the deep.
     const realm = this.board.startRealm ? (spec.realm === 'sea' ? 1 : 0) : 0;
-    // (The Climb: `realm: deep` starts a warrior at the top of step −1; there are no realms.)
-    const room = CONFIG.climb ? this.board.starts[spec.realm === 'deep' ? 1 : 0]
+    const room = CONFIG.ring ? this.board.starts[0]
       : this.board.startRealm ? this.board.starts[this.board.startRealm.indexOf(realm)] : this.board.starts[nth % this.board.starts.length];
     // Island survival: founders of one realm share a start, side by side.
     const before = this.board.startRealm ? this.livingList.filter((w) => w.realm === realm && w.gen === 0).length : 0;
     const shift = before ? (before % 2 ? 1 : -1) * Math.ceil(before / 2) * (spec.width + 3) : 0;
     let ox = at ? at[0] : room.x + Math.floor((room.w - spec.width) / 2) + shift;
     let oy = at ? at[1] : room.y + Math.floor((room.h - spec.height) / 2);
-    // Centred if it fits there, else the nearest free spot in the start. (The Climb's founders
-    // share a start, and its rock is ragged: the second founder used to land on the first,
-    // leaving it a ghost of 10 cells it didn't own, and on some seeds a hunter met rock.)
+    // Centred if it fits there, else the nearest free spot in the start. (The Ring's founders
+    // share a start, and its rock is ragged: a founder could land on another, leaving it a
+    // ghost of cells it didn't own, or meet rock.)
     if (!at) {
       const fits = (x: number, y: number) => spec.cells.every((c) => this.isFree(x + c.x, y + c.y));
       const near = (n: number) => Array.from({ length: n + 1 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2));
@@ -583,11 +546,11 @@ export class World {
         if (fits(ox + dx, oy + dy)) { ox += dx; oy += dy; break search; }
       }
     }
-    const id = nth;
+    const id = nth, ipx = this.wx(ox + spec.ip.x);
     const wr: Warrior = shaped({
-      id, lineage: id, gen: 0, realm, zone: this.zoneOf(ox + spec.ip.x), born: 0, name: spec.name, alive: true, ipX: ox + spec.ip.x, ipY: oy + spec.ip.y,
-      ox: ox + spec.ip.x, oy: oy + spec.ip.y, dir: spec.dir,
-      stack: [], maxSize: CONFIG.climb ? spec.cells.reduce((n, c) => n + (c.code === FAT ? CONFIG.fatStore : CONFIG.stomach), 0) : CONFIG.island ? (realm ? CONFIG.sharkCap : CONFIG.sizeCap) : CONFIG.startSize, speed: CONFIG.speedStart, // island and climb founders start full
+      id, lineage: id, gen: 0, realm, zone: this.zoneOf(ipx), born: 0, name: spec.name, alive: true, ipX: ipx, ipY: oy + spec.ip.y,
+      ox: ipx, oy: oy + spec.ip.y, dir: spec.dir,
+      stack: [], maxSize: CONFIG.ring ? spec.cells.reduce((n, c) => n + (c.code === FAT ? CONFIG.fatStore : CONFIG.stomach), 0) : CONFIG.island ? (realm ? CONFIG.sharkCap : CONFIG.sizeCap) : CONFIG.startSize, speed: CONFIG.speedStart, // island and ring founders start full
       accum: 0, lastOk: true, lastAct: '', cellCount: 0, executed: 0, spec,
       stats: { collected: 0, bombHits: 0, poisonWrites: 0, kills: 0, selfWrites: 0, grows: 0, swaps: 0, flows: 0, oozes: 0, squeezed: 0, rooms: 0 }, home: room, roomsSeen: new Set(),
     });
@@ -618,7 +581,7 @@ export class World {
   allWarriors(): Warrior[] {
     return [...this.bodies.values(), ...this.tombList].sort((a, b) => a.id - b.id);
   }
-  /** The band of columns x is in. */
+  /** The band of columns x is in (x on the board). */
   zoneOf(x: number) { return Math.min(ZONES - 1, Math.max(0, Math.floor(x * ZONES / this.w))); }
   /** The id of a zone's next birth (taken). */
   private nextId(zone: number) { return this.zoneNext[zone]++ * ZONES + zone; }
@@ -642,14 +605,6 @@ export class World {
 
   /** After a load: the living back in one shape (see shaped). */
   reshape() {
-    // Saves from before the dead were buried (one slot a body ever born, zoneBodies[zone][n]).
-    const old = this as unknown as { zoneBodies?: Warrior[][] };
-    if (old.zoneBodies) {
-      const tombs = new Set(this.tombstones.values());
-      this.bodies = new Map(); this.tombList = []; this.tombIndex = new Map(); this.deadAs = Array.from({ length: ZONES }, () => new Paged());
-      old.zoneBodies.forEach((zb, z) => { for (let n = 0; n < zb.length; n++) { const wr = zb[n]; if (!wr) continue; const id = n * ZONES + z; if (tombs.has(wr)) this.bury(id, wr); else this.bodies.set(id, wr); } });
-      old.zoneBodies = undefined; // (not deleted: a delete drops the world to V8's slow dictionary properties, every tick 70% slower)
-    }
     this.deadAs = this.deadAs.map((a) => (a instanceof Paged ? a : Paged.from(a))); // (saved as plain arrays)
     this.livingList = this.living().map((wr) => { const s = shaped(wr); this.bodies.set(wr.id, s); return s; });
   }
@@ -662,8 +617,35 @@ export class World {
 
   // ---------- helpers ----------
 
-  idx(x: number, y: number) { return y * this.w + x; }
-  inBounds(x: number, y: number) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
+  /**
+   * Cell index of (x, y). The Ring wraps x onto the board (any x: instruction offsets can be
+   * anything); elsewhere x is taken as given (check inBounds first).
+   */
+  idx(x: number, y: number) { return y * this.w + (this.wrap && (x < 0 || x >= this.w) ? this.wx(x) : x); }
+  inBounds(x: number, y: number) { return y >= 0 && y < this.h && (this.wrap || (x >= 0 && x < this.w)); }
+  /** x brought onto the board: the Ring wraps it (0 … w−1); elsewhere it's unchanged. */
+  wx(x: number) {
+    if (!this.wrap) return x;
+    const w = this.w;
+    if (x >= 0 && x < w) return x;
+    x %= w;
+    return x < 0 ? x + w : x;
+  }
+  /** a − b across the board: the Ring's shorter way round (−w/2 … w/2 − 1); elsewhere plain a − b. */
+  dxw(a: number, b: number) {
+    let d = a - b;
+    if (!this.wrap) return d;
+    const w = this.w, half = w >> 1;
+    if (d < -half || d >= half) { d %= w; if (d < -half) d += w; else if (d >= half) d -= w; }
+    return d;
+  }
+  /** Cell c's neighbour in direction d (DX/DY), across the Ring's seam. Elsewhere c + the step, edge or not (edge columns are wall). */
+  nbr(c: number, d: number) {
+    const w = this.w;
+    if (d === 0) return this.wrap && (c + 1) % w === 0 ? c + 1 - w : c + 1;
+    if (d === 2) return this.wrap && c % w === 0 ? c - 1 + w : c - 1;
+    return d === 1 ? c + w : c - w;
+  }
   isFloor(x: number, y: number) { return this.inBounds(x, y) && this.board.terrain[this.idx(x, y)] === FLOOR; }
   /** The id of the body owning (x,y), or NONE or DEBRIS. */
   ownerAt(x: number, y: number) { return this.inBounds(x, y) ? this.ownerOf(this.idx(x, y)) : NONE; }
@@ -779,8 +761,9 @@ export class World {
     if (this.events.length > 2000) this.events.splice(0, 500);
   }
 
-  // Walls block LoS; cells don't. Bresenham, endpoints excluded.
+  // Walls block LoS; cells don't. Bresenham, endpoints excluded. (The Ring: the short way round.)
   clearLine(x0: number, y0: number, x1: number, y1: number): boolean {
+    if (this.wrap) x1 = x0 + this.dxw(x1, x0);
     let dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
     const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
     let err = dx + dy, x = x0, y = y0;
@@ -798,7 +781,7 @@ export class World {
     if (this.ownerAt(x, y) === id) return this.idx(x, y);
     for (const c of mine ?? this.cellsOf(id)) {
       const cx = c % this.w, cy = (c / this.w) | 0;
-      if (Math.max(Math.abs(cx - x), Math.abs(cy - y)) > range) continue;
+      if (Math.max(Math.abs(this.dxw(cx, x)), Math.abs(cy - y)) > range) continue;
       if (this.clearLine(cx, cy, x, y)) return c;
     }
     return -1;
@@ -826,7 +809,7 @@ export class World {
       for (let d = 0; d < 4; d++) {
         const nx = x + DX[d], ny = y + DY[d];
         if (this.slotAt(nx, ny) !== me) continue;
-        const ni = ny * w + nx;
+        const ni = this.idx(nx, ny);
         if (ni === skip) continue;
         const k = placeIn(mine, ni);
         if (k < 0) return this.unreachedBySet(wr, skip);
@@ -860,12 +843,12 @@ export class World {
     return mine.filter((c) => !seen.has(c) && c !== skip);
   }
 
-  /** A cell of a body turns to a dead cell, or (island, climb) maybe dissolves. True if it's left as a dead cell. */
+  /** A cell of a body turns to a dead cell, or (island, ring) maybe dissolves. True if it's left as a dead cell. */
   private toDebris(i: number): boolean {
     const o = this.ownerOf(i);
     if (o >= 0) this.warrior(o).cellCount--;
     // Island survival: only part of a seal's body is left to sink, and none of a shark's.
-    if ((CONFIG.island || CONFIG.climb) && (CONFIG.island && o >= 0 && this.warrior(o).realm === 1 || this.rng() >= CONFIG.corpse)) { this.setOwner(i, NONE); this.code[i] = 0; return false; }
+    if ((CONFIG.island || CONFIG.ring) && (CONFIG.island && o >= 0 && this.warrior(o).realm === 1 || this.rng() >= CONFIG.corpse)) { this.setOwner(i, NONE); this.code[i] = 0; return false; }
     this.setOwner(i, DEBRIS);
     return true;
   }
@@ -914,7 +897,7 @@ export class World {
   }
 
   /**
-   * A death. Its cells are left as dead cells (island, climb: some of them). A kill (a death
+   * A death. Its cells are left as dead cells (island, ring: some of them). A kill (a death
    * within creditWindow ticks of being bitten or written into) leaves a rich corpse: its dead
    * cells share the whole body's worth (duels: a cut of its max size on top), for whoever eats
    * them, the killer or not. Nothing is paid to anyone: a death touches only the dead.
@@ -928,7 +911,7 @@ export class World {
     for (const c of cells) if (this.toDebris(c)) kept.push(c);
     const kill = wr.harmedAt !== undefined && this.t - wr.harmedAt <= CONFIG.creditWindow;
     if (kill && kept.length) {
-      const m = CONFIG.island || CONFIG.climb ? (cells.length + 1) / kept.length : 1 + CONFIG.killPay * wr.maxSize / (CONFIG.debrisPickup * kept.length);
+      const m = CONFIG.island || CONFIG.ring ? (cells.length + 1) / kept.length : 1 + CONFIG.killPay * wr.maxSize / (CONFIG.debrisPickup * kept.length);
       const q = Math.min(255, Math.round(4 * m));
       for (const c of kept) this.flesh.set(c, q);
     }
@@ -978,21 +961,20 @@ export class World {
     this.checkOver();
   }
 
-  /** Start a tick: the clock, the climb's growth and tiles. False once the match is over. */
+  /** Start a tick: the clock and the Ring's tiles. False once the match is over. */
   private beginTick(): boolean {
     if (this.result.over) return false;
     this.t++;
-    if (CONFIG.climb && this.t % 100 === 0) this.growClimb();
-    if (CONFIG.climb && (this.t % 20 === 1 || !this.activeTiles.length)) this.refreshTiles();
+    if (CONFIG.ring && (this.t % 20 === 1 || !this.activeTiles.length)) this.refreshTiles();
     return true;
   }
 
-  /** Plants regrow at empty spots (the climb: only in active tiles). */
+  /** Plants regrow at empty spots (the Ring: only in active tiles). */
   private regrow() {
     // Respawn resources at empty spots. A spot doesn't regrow while anything sits on or
     // touches it, so camping a spawn doesn't work: you have to leave and come back.
     const spawns = this.board.spawns;
-    if (CONFIG.climb) { const busy = this.busyGrid(); for (const t of this.activeTiles) for (const k of this.spawnsInTile[t]) this.regrowSpawn(k, busy); }
+    if (CONFIG.ring) { const busy = this.busyGrid(); for (const t of this.activeTiles) for (const k of this.spawnsInTile[t]) this.regrowSpawn(k, busy); }
     else for (let k = 0; k < spawns.length; k++) this.regrowSpawn(k);
   }
 
@@ -1007,20 +989,21 @@ export class World {
     let touched = busy ? (busy[i] & 3) !== 0 : this.resource[i] !== 0 || this.owner[i] !== NONE;
     for (let d = 0; d < 4 && !touched; d++) {
       const x = s.x + DX[d], y = s.y + DY[d];
-      touched = busy ? this.inBounds(x, y) && (busy[y * this.w + x] & 1) !== 0 : this.ownerAt(x, y) !== NONE;
+      touched = busy ? this.inBounds(x, y) && (busy[this.idx(x, y)] & 1) !== 0 : this.ownerAt(x, y) !== NONE;
     }
     if (touched) { this.spawnTimers[k] = 0; return; }
-    if (++this.spawnTimers[k] >= (CONFIG.climb ? this.regrowAt(s.y) : CONFIG.spawnInterval)) {
+    // (The Ring: past the shortest wait, spawnInterval, ask the spot's fertility; Barren's idle spots wait.)
+    if (++this.spawnTimers[k] >= CONFIG.spawnInterval && (!CONFIG.ring || this.growing(k) && this.spawnTimers[k] >= this.regrowAt(k))) {
       this.setResource(i, s.kind);
       this.ripe.set(i, 1);
       this.spawnTimers[k] = 0;
     }
   }
 
-  /** Dead cells sink (island, climb); island sharks arrive. */
+  /** Dead cells sink (island, Ring); island sharks arrive. */
   private drift() {
     this.stream(-1);
-    if (CONFIG.island || CONFIG.climb) this.islandTick();
+    if (CONFIG.island || CONFIG.ring) this.islandTick();
     if (this.arriving.length && this.t >= CONFIG.sharkArrive) this.arrive();
   }
 
@@ -1037,15 +1020,15 @@ export class World {
     while (wr.accum >= 1 && wr.alive) wr.accum -= this.step(wr);
   }
 
-  /** Upkeep for one living body: whole-body stats, the climb's cold and pressure, pace, hunger, aging; shed or die. */
+  /** Upkeep for one living body: whole-body stats, the Ring's climate, pace, hunger, aging; shed or die. */
   private upkeep(wr: Warrior) {
     this.stream(2 * wr.id + 1);
     // Whole-body measures: a tip poking into a corridor mouth is neither leaving nor squeezing.
     const cells = this.cells(wr);
     const tox = this.board.toxinBy ? this.board.toxinBy[wr.realm] : this.board.toxin;
-    let doomed: number[] | undefined, swept = false, burn = 0;
+    let burn = 0;
     if (cells) {
-      const hm = wr.home, w = this.w, narrowAt = this.narrow.isZero() ? undefined : this.narrow; // (none in a climb: skip the reads)
+      const hm = wr.home, w = this.w, narrowAt = this.narrow.isZero() ? undefined : this.narrow; // (none in a ring: skip the reads)
       let home = 0, narrow = 0, x0 = w, y0 = this.h, x1 = -1, y1 = -1;
       // (Where the cells are only matters until it has left home, or where there are rooms to visit.)
       if (wr.leftHomeAt === undefined || this.board.rooms.length) {
@@ -1055,42 +1038,7 @@ export class World {
           if (x >= hm.x && y >= hm.y && x < hm.x + hm.w && y < hm.y + hm.h) home++;
           if (narrowAt?.get(c)) narrow++;
         }
-      } else if (CONFIG.climb && !tox) {
-        // (One pass for the narrow passages and the climb's cold and pressure below: the
-        // same draws in the same order, from one walk of the cells instead of two.)
-        const cs = cells as Cells, tr = this.freshTraits(wr, cs), st = this.board.step!, insulation = tr.insulation, armor = tr.armor;
-        const shell = CONFIG.shellBurn, fat = CONFIG.fatBurn, code = this.code;
-        const items = cs.items, rows = this.stepRows();
-        if (narrowAt) for (let j = 0; j < items.length; j++) if (narrowAt.get(items[j])) narrow++;
-        // (Steps are whole rows. A body inside one step burns 2^|n| × its codes' burn sum, kept on
-        // its Cells while its codes are: no board reads. Exact, so the same bits, while the burn
-        // factors are dyadic; the same draws in the same order.)
-        let lo = Infinity, hi = -1;
-        for (let j = 0; j < items.length; j++) { const c = items[j]; if (c < lo) lo = c; if (c > hi) hi = c; }
-        const n = rows && hi >= 0 ? rows[(lo / w) | 0] : 0;
-        if (rows && hi >= 0 && rows[(hi / w) | 0] === n && Number.isInteger(shell * 1048576) && Number.isInteger(fat * 1048576)) {
-          let s = cs.burnSum;
-          if (s !== s) {
-            s = 0;
-            for (let j = 0; j < items.length; j++) { const g = code[items[j]]; s += g === K || g === INSUL ? shell : g === FAT ? fat : 1; }
-            cs.burnSum = s;
-          }
-          burn = s * (1 << (n < 0 ? -n : n));
-          const over = !n ? 0 : n > 0 ? n - insulation : -n - armor;
-          if (over > 0) {
-            const p = CONFIG.toxinRate * CONFIG.toxinStep ** (over - 1);
-            for (let j = 0; j < items.length; j++) if (this.rng() < p) (doomed ??= []).push(items[j]);
-          }
-        } else for (let j = 0; j < items.length; j++) {
-          const c = items[j];
-          const n = st[c], g = code[c];
-          burn += (g === K || g === INSUL ? shell : g === FAT ? fat : 1) * (1 << (n < 0 ? -n : n));
-          if (!n) continue;
-          const over = n > 0 ? n - insulation : -n - armor;
-          if (over > 0 && this.rng() < CONFIG.toxinRate * CONFIG.toxinStep ** (over - 1)) (doomed ??= []).push(c);
-        }
-        swept = true;
-      } else for (const c of cells) if (narrowAt?.get(c)) narrow++;
+      } else if (narrowAt) for (const c of cells) if (narrowAt.get(c)) narrow++;
       if (wr.leftHomeAt === undefined && home === 0 && cells.size > 0) {
         wr.leftHomeAt = this.t;
         this.log('left', `${wr.name} left its start room (whole body)`, wr.id);
@@ -1116,32 +1064,28 @@ export class World {
       for (const c of doomed) { if (!wr.alive) break; if (this.ownerOf(c) === wr.id) this.destroy(c, undefined, cause); }
       if (!wr.alive) return;
     }
-    if (CONFIG.climb && cells) {
-      // The Climb: too high freezes (short of insulation), too deep crushes (short of armor),
-      // one level per step short, as harsh as the island's pressure.
-      const st = this.board.step!;
-      if (!swept) {
-        const tr = this.freshTraits(wr, cells as Cells), shell = CONFIG.shellBurn, fat = CONFIG.fatBurn;
-        for (const c of cells) {
-          const n = st[c], g = this.code[c];
-          burn += (g === K || g === INSUL ? shell : g === FAT ? fat : 1) * (1 << (n < 0 ? -n : n));
-          if (!n) continue;
-          const over = n > 0 ? n - tr.insulation : -n - tr.armor;
-          if (over > 0 && this.rng() < CONFIG.toxinRate * CONFIG.toxinStep ** (over - 1)) (doomed ??= []).push(c);
+    if (CONFIG.ring && cells) {
+      burn = this.ringStress(wr, cells as Cells);
+      const doomed = RING_DOOMED;
+      if (doomed.length) {
+        const ins = wr.traits!.insulation, arm = wr.traits!.armor, list = doomed.slice();
+        doomed.length = 0;
+        for (const c of list) {
+          if (!wr.alive) break;
+          if (this.ownerOf(c) === wr.id) this.destroy(c, undefined, this.needI(c) - ins >= this.needK(c) - arm ? 'core frozen (too cold)' : 'core burned (too hot)');
         }
       }
-      if (doomed) for (const c of doomed) { if (!wr.alive) break; if (this.ownerOf(c) === wr.id) this.destroy(c, undefined, st[c] > 0 ? 'core frozen (too high)' : 'core crushed by the pressure'); }
       if (!wr.alive) return;
     }
-    if (CONFIG.island || CONFIG.climb) {
+    if (CONFIG.island || CONFIG.ring) {
       // Island survival: the body sets the pace, and the pace sets speed, hunger and aging,
       // so every body gets about the same meals (and moves) per lifetime. An unfed body at
-      // pace 1 with max size 20 lasts `starve` ticks. The Climb: pace sets speed and aging,
+      // pace 1 with max size 20 lasts `starve` ticks. The Ring: pace sets speed and aging,
       // but hunger is the body's upkeep: every cell burns, whatever the pace (see burn above).
-      const pace = CONFIG.climb ? (wr.traits ??= this.traitsOf(wr)).pace : this.paceOf(wr);
+      const pace = CONFIG.ring ? (wr.traits ??= this.traitsOf(wr)).pace : this.paceOf(wr);
       wr.pace = pace;
       wr.speed = CONFIG.paceSpeed * pace;
-      if (CONFIG.climb) wr.maxSize = Math.max(0, wr.maxSize - burn * CONFIG.stomach / CONFIG.climbStarve);
+      if (CONFIG.ring) wr.maxSize = Math.max(0, wr.maxSize - burn * CONFIG.stomach / CONFIG.ringStarve);
       else {
         const hunger = pace * (Math.sqrt(20) - 1) * 2 * Math.sqrt(CONFIG.startSize) / CONFIG.sizeDecay / (wr.realm ? CONFIG.sharkStarve : CONFIG.starve);
         wr.maxSize = Math.max(0, wr.maxSize - hunger * CONFIG.sizeDecay * Math.sqrt(wr.maxSize / CONFIG.startSize));
@@ -1155,27 +1099,70 @@ export class World {
     else if (wr.cellCount > Math.floor(wr.maxSize)) this.shed(wr);
     if (!wr.alive) return;
     if (wr.cellCount <= 0) this.kill(wr, 'no cells left');
-    else if (wr.diesAt !== undefined && (CONFIG.island || CONFIG.climb ? (wr.aged ?? 0) >= wr.diesAt - wr.born : this.t >= wr.diesAt)) this.kill(wr, 'old age');
+    else if (wr.diesAt !== undefined && (CONFIG.island || CONFIG.ring ? (wr.aged ?? 0) >= wr.diesAt - wr.born : this.t >= wr.diesAt)) this.kill(wr, 'old age');
     else wr.zone = this.zoneOf(wr.ipX);
+  }
+
+  /**
+   * The Ring: a body's burn this tick (its cells' upkeep, each ×2^need), and the cells the
+   * climate kills, left in RING_DOOMED. A cell short of protection dies with chance
+   * toxinRate × toxinStep^(over − 1), over = max(insulation need − insulation, armor need −
+   * armor): the larger shortfall decides (two hazards, the worse one dominating).
+   * (A body whose cells all have one need, nearly every body, burns 2^need × its codes' burn
+   * sum, kept on its Cells while its codes are: no reads of the code grid. Exact, so the same
+   * bits as the cell-by-cell sum, while the burn factors are dyadic; the same draws in the same order.)
+   */
+  private ringStress(wr: Warrior, cs: Cells): number {
+    const tr = this.freshTraits(wr, cs), insulation = tr.insulation, armor = tr.armor, R = this.board.ring!;
+    const shell = CONFIG.shellBurn, fat = CONFIG.fatBurn, code = this.code, items = cs.items, w = this.w, off = this.offNow();
+    const doomed = RING_DOOMED;
+    if (!items.length) return 0;
+    // Rows: the lowest and highest cell index give the top and bottom rows. Columns: the shape's span if known, else a pass.
+    let lo = Infinity, hi = -1;
+    for (let j = 0; j < items.length; j++) { const c = items[j]; if (c < lo) lo = c; if (c > hi) hi = c; }
+    const ylo = (lo / w) | 0, yhi = (hi / w) | 0;
+    let xa: number, xb: number;
+    const mine = cs.sorted;
+    if (mine && cs.shapeOf === mine && cs.dx0 === cs.dx0) { const x = mine[0] % w; xa = x + cs.dx0; xb = x + cs.dx1; }
+    else {
+      const x = items[0] % w;
+      let d0 = 0, d1 = 0;
+      for (let j = 1; j < items.length; j++) { const d = this.dxw(items[j] % w, x); if (d < d0) d0 = d; if (d > d1) d1 = d; }
+      xa = x + d0; xb = x + d1;
+    }
+    let ca = (xa - off) % w, cb = (xb - off) % w;
+    if (ca < 0) ca += w;
+    if (cb < 0) cb += w;
+    if (R.alt[ylo] === R.alt[yhi] && ca <= cb && R.run[ca] === R.run[cb] && Number.isInteger(shell * 1048576) && Number.isInteger(fat * 1048576)) {
+      let s = cs.burnSum;
+      if (s !== s) {
+        s = 0;
+        for (let j = 0; j < items.length; j++) { const g = code[items[j]]; s += g === K || g === INSUL ? shell : g === FAT ? fat : 1; }
+        cs.burnSum = s;
+      }
+      const nI = R.cold[ca] + R.alt[ylo], nK = R.heat[ca];
+      const over = Math.max(nI - insulation, nK - armor);
+      if (over > 0) {
+        const p = CONFIG.toxinRate * CONFIG.toxinStep ** (over - 1);
+        for (let j = 0; j < items.length; j++) if (this.rng() < p) doomed.push(items[j]);
+      }
+      return s * 2 ** (nI + nK);
+    }
+    let burn = 0;
+    for (let j = 0; j < items.length; j++) {
+      const c = items[j], y = (c / w) | 0, g = code[c];
+      let k = c - y * w - off;
+      if (k < 0) k += w;
+      const nI = R.cold[k] + R.alt[y], nK = R.heat[k];
+      burn += (g === K || g === INSUL ? shell : g === FAT ? fat : 1) * 2 ** (nI + nK);
+      const over = Math.max(nI - insulation, nK - armor);
+      if (over > 0 && this.rng() < CONFIG.toxinRate * CONFIG.toxinStep ** (over - 1)) doomed.push(c);
+    }
+    return burn;
   }
 
   private [SCRATCH]?: Scratch;
   private get scratch(): Scratch { return (this[SCRATCH] ??= new Scratch()); }
-
-  /** The Climb's step of each row (steps are whole rows), rebuilt when the grid grows; null if a row isn't one step. */
-  private stepRows(): Int8Array | null {
-    const f = this.scratch, st = this.board.step!;
-    if (f.rowsOf !== st) {
-      const w = this.w, h = Math.floor(st.length / w), rows = new Int8Array(h);
-      let ok = h * w === st.length;
-      for (let y = 0; y < h && ok; y++) {
-        const n = (rows[y] = st[y * w]);
-        for (let i = y * w + 1, e = i - 1 + w; i < e; i++) if (st[i] !== n) { ok = false; break; }
-      }
-      f.rowsOf = st; f.rows = ok ? rows : null;
-    }
-    return f.rows;
-  }
 
   /** The food count per 8×8 block (see Scratch.food), counted afresh for new grids. */
   private foodBlocks(): Uint8Array {
@@ -1231,18 +1218,23 @@ export class World {
     const food = this.foodBlocks(), bw = this.scratch.foodW, W = this.w, x = mine[0] % W;
     this.shape(set, mine);
     if (set.dx0 !== set.dx0) {
-      let x0 = W, x1 = -1;
-      for (let k = 0; k < mine.length; k++) { const x = mine[k] % W; if (x < x0) x0 = x; if (x > x1) x1 = x; }
-      set.dx0 = x0 - x; set.dx1 = x1 - x;
+      let d0 = 0, d1 = 0; // (relative to the first cell's column: the Ring's short way round)
+      for (let k = 1; k < mine.length; k++) { const d = this.dxw(mine[k] % W, x); if (d < d0) d0 = d; if (d > d1) d1 = d; }
+      set.dx0 = d0; set.dx1 = d1;
     }
     const x0 = x + set.dx0, x1 = x + set.dx1;
-    const bx0 = Math.max(0, x0 - 1) >> 3, bx1 = Math.min(W - 1, x1 + 1) >> 3;
     const by0 = Math.max(0, ((mine[0] / W) | 0) - 1) >> 3, by1 = Math.min(this.h - 1, ((mine[mine.length - 1] / W) | 0) + 1) >> 3;
+    if (this.wrap) { // (blocks round the seam: the Ring's width is whole blocks)
+      const bx0 = (x0 - 1) >> 3, bx1 = (x1 + 1) >> 3;
+      for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) if (food[by * bw + (bx < 0 ? bx + bw : bx >= bw ? bx - bw : bx)]) return true;
+      return false;
+    }
+    const bx0 = Math.max(0, x0 - 1) >> 3, bx1 = Math.min(W - 1, x1 + 1) >> 3;
     for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) if (food[by * bw + bx]) return true;
     return false;
   }
 
-  /** The Climb: a body's traits, recomputed only if its cells changed since (see Cells.fresh). */
+  /** The Ring: a body's traits, recomputed only if its cells changed since (see Cells.fresh). */
   private freshTraits(wr: Warrior, cells: Cells): Traits {
     if (wr.traits && cells.fresh) return wr.traits;
     cells.fresh = true;
@@ -1257,16 +1249,16 @@ export class World {
   private settle() {
     for (const f of this.livingList.filter((w) => w.realm === 0 && w.gen === 0)) {
       const S = this.board.surface ?? 0, calm = this.board.calmLine ?? S;
-      // (The Climb: each founder's copies spread across its own start.)
-      const room = this.board.starts[f.spec.realm === 'deep' ? 1 : 0];
+      // (The Ring: every founder's copies spread across the start.)
+      const room = this.board.starts[0];
       for (let n = 0, tries = 0; n < CONFIG.seals && tries < CONFIG.seals * 50; tries++) {
-        const bay = this.board.starts[1], x0 = bay.x + bay.w + 2; // (not in the sharks' walled bay)
-        const ox = CONFIG.climb ? room.x + Math.floor(this.rng() * Math.max(1, room.w - f.spec.width)) : x0 + Math.floor(this.rng() * (this.w - 1 - x0 - f.spec.width));
-        const oy = CONFIG.climb ? room.y + Math.floor(this.rng() * Math.max(1, room.h - f.spec.height)) : S + Math.floor(this.rng() * Math.max(1, calm - S - f.spec.height));
+        const bay = this.board.starts[1], x0 = bay ? bay.x + bay.w + 2 : 0; // (not in the sharks' walled bay)
+        const ox = CONFIG.ring ? room.x + Math.floor(this.rng() * Math.max(1, room.w - f.spec.width)) : x0 + Math.floor(this.rng() * (this.w - 1 - x0 - f.spec.width));
+        const oy = CONFIG.ring ? room.y + Math.floor(this.rng() * Math.max(1, room.h - f.spec.height)) : S + Math.floor(this.rng() * Math.max(1, calm - S - f.spec.height));
         if (!f.spec.cells.every((c) => this.isFree(ox + c.x, oy + c.y))) continue;
-        const zone = this.zoneOf(ox + f.spec.ip.x), id = this.nextId(zone);
+        const ipx = this.wx(ox + f.spec.ip.x), zone = this.zoneOf(ipx), id = this.nextId(zone);
         const wr: Warrior = shaped({
-          ...f, id, zone, gen: 1, parent: f.id, name: this.childName(f.lineage, id), ipX: ox + f.spec.ip.x, ipY: oy + f.spec.ip.y, ox: ox + f.spec.ip.x, oy: oy + f.spec.ip.y,
+          ...f, id, zone, gen: 1, parent: f.id, name: this.childName(f.lineage, id), ipX: ipx, ipY: oy + f.spec.ip.y, ox: ipx, oy: oy + f.spec.ip.y,
           stack: [], cellCount: 0, executed: 0, roomsSeen: new Set(),
           stats: { collected: 0, bombHits: 0, poisonWrites: 0, kills: 0, selfWrites: 0, grows: 0, swaps: 0, flows: 0, oozes: 0, squeezed: 0, rooms: 0 },
         });
@@ -1292,9 +1284,9 @@ export class World {
     return (1 + m) / (1 + mass / CONFIG.paceMass);
   }
 
-  /** Size cap for a realm (island sea creatures are big and need room to breed; a climb body's store is its cells', fat holding most). */
+  /** Size cap for a realm (island sea creatures are big and need room to breed; a Ring body's store is its cells', fat holding most). */
   private capOf(wr: Warrior) {
-    if (CONFIG.climb) {
+    if (CONFIG.ring) {
       const cells = this.cells(wr), fat = cells ? this.freshTraits(wr, cells).fat : 0;
       return CONFIG.stomach * (wr.cellCount - fat) + CONFIG.fatStore * fat;
     }
@@ -1302,20 +1294,20 @@ export class World {
   }
 
   /**
-   * The Climb: a body's chemistry. Each cell adds to its traits: K armor, I insulation, M
+   * The Ring: a body's chemistry. Each cell adds to its traits: K armor, I insulation, M
    * move, B bite (and a taste for meat), C a taste for plants (if C outnumber B); K, I and fat (.) weigh 2, the
    * rest 1. Modifier cells change the cells beside them (of the same body): ~ flips K ⇄ I,
    * x doubles a cell's trait, n makes a cell weigh nothing. Pace = (1 + move) / (1 + mass / 11).
    */
   traitsOf(wr: Warrior): Traits {
-    const w = this.w, id = wr.id, me = this.slotOf(wr);
+    const w = this.w, id = wr.id, me = this.slotOf(wr), wrap = this.wrap;
     let armor = 0, insulation = 0, mass = 0, move = 0, bite = 0, plants = 0, meat = 0, fat = 0;
     const cells = (this.cellSets.get(id) as Cells | undefined)?.items;
     if (cells) for (let j = 0; j < cells.length; j++) {
       const c = cells[j];
       let g = this.code[c], flip = false, dbl = 1, weightless = false;
       for (let k = 0; k < 4; k++) {
-        const nb = k === 0 ? c - 1 : k === 1 ? c + 1 : k === 2 ? c - w : c + w;
+        const nb = k === 0 ? (wrap && c % w === 0 ? c - 1 + w : c - 1) : k === 1 ? (wrap && (c + 1) % w === 0 ? c + 1 - w : c + 1) : k === 2 ? c - w : c + w;
         if (this.owner[nb] !== me) continue;
         const m = this.code[nb];
         if (m === FLIP) flip = !flip; else if (m === DOUBLE) dbl *= 2; else if (m === MASK) weightless = true;
@@ -1333,10 +1325,10 @@ export class World {
     return { armor, insulation, mass, fat, move, bite: Math.max(1, bite), plants: plants > meat, meat: meat > 0, pace: (1 + move) / (1 + mass / CONFIG.paceMass) };
   }
 
-  /** The Climb: how much of a food a body digests (a body that eats both gets 60% of each). */
+  /** The Ring: how much of a food a body digests (a body that eats both gets 60% of each). */
   private dietShare(wr: Warrior, food: 'plants' | 'meat') {
     const t = wr.traits;
-    if (!CONFIG.climb || !t) return 1;
+    if (!CONFIG.ring || !t) return 1;
     if (!t[food]) return 0;
     return t.plants && t.meat ? 0.6 : 1;
   }
@@ -1482,7 +1474,7 @@ export class World {
       if (next[v] < 4) {
         const d = next[v]++, c = cells[v], nx = (c % w) + DX[d], ny = ((c / w) | 0) + DY[d];
         if (this.slotAt(nx, ny) !== me) continue;
-        const u = at[placeIn(mine, ny * w + nx)];
+        const u = at[placeIn(mine, this.idx(nx, ny))];
         if (disc[u] < 0) { disc[u] = low[u] = time++; parent[u] = v; stack.push(u); }
         else if (u !== parent[v] && disc[u] < low[v]) low[v] = disc[u];
         continue;
@@ -1498,11 +1490,11 @@ export class World {
 
   /** Shedding order: fat (0), plain cells (1), protection (2: K, I, and an x or ~ beside one). `me`: the body's slot. */
   private shedTier(c: number, me: number) {
-    const g = this.code[c], w = this.w;
+    const g = this.code[c];
     if (g === FAT) return 0;
     if (g === K || g === INSUL) return 2;
     if (g === DOUBLE || g === FLIP) for (let k = 0; k < 4; k++) {
-      const nb = k === 0 ? c - 1 : k === 1 ? c + 1 : k === 2 ? c - w : c + w;
+      const nb = this.nbr(c, k);
       if (this.owner[nb] === me && (this.code[nb] === K || this.code[nb] === INSUL)) return 2;
     }
     return 1;
@@ -1753,7 +1745,7 @@ export class World {
     const mine = this.mineOf(wr);
     const r = CONFIG.sight;
     const [fx, fy] = this.frame(wr);
-    if (CONFIG.climb) { this.ringScan(wr, type, mine, fx, fy); return; }
+    if (CONFIG.ring) { this.ringScan(wr, type, mine, fx, fy); return; }
     // Candidates come from where such things can be (other warriors' cells, debris,
     // spawn points), limited to a window around the IP, nearest the frame origin first,
     // ties in board order.
@@ -1790,23 +1782,27 @@ export class World {
   }
 
   /**
-   * The Climb's SCAN: the same answer as the classic scan (nearest to the frame origin,
-   * then board order, among things in sight), found by searching outward ring by ring
-   * (Manhattan distance from the frame origin) and stopping at the first match it can see,
-   * so its cost follows what's near, not how big the world is.
+   * The Ring's SCAN: the same answer as the classic scan (nearest to the frame origin, then
+   * board order, among things in sight), found by searching outward ring by ring (Manhattan
+   * distance from the frame origin) and stopping at the first match it can see, so its cost
+   * follows what's near, not how big the world is. Round the seam it's the same as anywhere:
+   * "board order" is the window's own (row, then column from its left edge).
    */
   private ringScan(wr: Warrior, type: number, mine: number[], fx: number, fy: number) {
-    const r = CONFIG.sight, maxD = 2 * (r + 16), W = this.w;
+    const r = CONFIG.sight, maxD = 2 * (r + 16), W = this.w, wrap = this.wrap, ipX = wr.ipX;
     // Only what's within sight range of one of my cells can be seen: the window shrinks to
     // my body's bounding box grown by r (usually far smaller than the window round the IP).
-    let bx0 = W, bx1 = -1;
-    for (const c of mine) { const x = c % W; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; }
+    // (Columns as offsets from the IP's, the short way round: unwrapped coordinates near it.)
+    let bx0 = Infinity, bx1 = -Infinity;
+    for (const c of mine) { const x = ipX + this.dxw(c % W, ipX); if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; }
     const by0 = mine.length ? (mine[0] / W) | 0 : this.h, by1 = mine.length ? (mine[mine.length - 1] / W) | 0 : -1;
-    const x0 = Math.max(0, wr.ipX - r - 16, bx0 - r), x1 = Math.min(W - 1, wr.ipX + r + 16, bx1 + r);
+    let x0 = Math.max(ipX - r - 16, bx0 - r), x1 = Math.min(ipX + r + 16, bx1 + r);
+    if (!wrap) { x0 = Math.max(0, x0); x1 = Math.min(W - 1, x1); }
     const y0 = Math.max(0, wr.ipY - r - 16, by0 - r), y1 = Math.min(this.h - 1, wr.ipY + r + 16, by1 + r);
-    // One sweep of the window collects the matches, keyed (distance, board index), and they're
-    // tried nearest first: the same order as searching ring by ring, at a fraction of the cost.
-    // (classify, inlined: this is the hottest loop in a climb. The window is inside the board.)
+    const fxu = ipX + this.dxw(fx, ipX), ww = x1 - x0 + 1;
+    // One sweep of the window collects the matches, keyed (distance, place in the window), and
+    // they're tried nearest first: the same order as searching ring by ring, at a fraction of the cost.
+    // (classify, inlined: this is the hottest loop in a ring.)
     // (The busy bytes first: a match needs a body or dead cell (1), a dead cell (8) or a resource (2), on floor (not 4).)
     const owner = this.owner, resource = this.resource, me = this.slotOf(wr), ids = this.slots.ids, busy = this.busyGrid();
     const need = type === T_DEBRIS ? 8 : type === T_ENEMY ? 1 : type === T_SIZE || type === T_SPEED || type === T_RESOURCE ? 2 : 3;
@@ -1815,24 +1811,24 @@ export class World {
     for (let y = y0; y <= y1; y++) {
       const ady = y < fy ? fy - y : y - fy;
       if (ady > maxD) continue;
-      const row = y * W;
+      const row = y * W, place = (y - y0) * ww - x0;
       for (let x = x0; x <= x1; x++) {
-        const i = row + x, b = busy[i];
+        const i = row + (x < 0 ? x + W : x >= W ? x - W : x), b = busy[i];
         if (!(b & need) || b & 4) continue;
         const o = owner[i], res = resource[i];
         const t = o === DEBRIS ? T_DEBRIS : o >= 0 && o !== me ? T_ENEMY : res === 1 ? T_SIZE : res === 2 ? T_SPEED : T_NOTHING;
         if (t === T_NOTHING) continue;
         if (!(type === T_RESOURCE ? t === T_SIZE || t === T_SPEED : t === type)) continue;
         if (t === T_ENEMY && this.warrior(ids[o]).lineage === wr.lineage) continue; // (your own kind isn't prey)
-        const d = ady + (x < fx ? fx - x : x - fx);
+        const d = ady + (x < fxu ? fxu - x : x - fxu);
         if (d > maxD) continue;
-        keys[n++] = d * 4294967296 + i; // (exact in a double: a grown world has well over 2^24 cells)
+        keys[n++] = d * 65536 + place + x;
       }
     }
     const found = keys.subarray(0, n).sort();
     for (let k = 0; k < n; k++) {
-      const i = found[k] % 4294967296, x = i % W, y = (i / W) | 0;
-      if (this.seer(wr.id, x, y, r, mine) >= 0) { this.push(wr, x - fx); this.push(wr, y - fy); this.push(wr, 1); return; }
+      const p = found[k] % 65536, y = y0 + Math.floor(p / ww), x = x0 + (p % ww);
+      if (this.seer(wr.id, x, y, r, mine) >= 0) { this.push(wr, x - fxu); this.push(wr, y - fy); this.push(wr, 1); return; }
     }
     this.push(wr, 0); this.push(wr, 0); this.push(wr, 0);
   }
@@ -1860,9 +1856,12 @@ export class World {
       const c = mine[lead[j]];
       if (!this.passable(wr, (c % w) + DX[d], ((c / w) | 0) + DY[d])) return false;
     } else if (lead) { // (passable is isFree off the island: a free cell's busy byte is 0)
-      const busy = this.busyGrid(), h = this.h;
+      const busy = this.busyGrid(), h = this.h, wrap = this.wrap;
       for (let j = 0; j < lead.length; j++) {
-        const c = mine[lead[j]], x = (c % w) + DX[d], y = ((c / w) | 0) + DY[d];
+        const c = mine[lead[j]];
+        let x = (c % w) + DX[d];
+        const y = ((c / w) | 0) + DY[d];
+        if (wrap) x = x < 0 ? x + w : x >= w ? x - w : x;
         if (x < 0 || y < 0 || x >= w || y >= h || busy[y * w + x]) return false;
       }
     }
@@ -1882,7 +1881,9 @@ export class World {
     // owner's cells change, and a translation keeps board order, so the moved list is
     // still sorted. (In place: the sorted list is ours, and the set is refilled in board
     // order, as a fresh one would be. Owners change only on the edges: the trailing one
-    // is left, the leading one taken.)
+    // is left, the leading one taken.) Across the Ring's seam, a cell that steps over it
+    // changes its place in board order: then the list is sorted afresh (a new array, so the
+    // shape's caches, which go by place, start over).
     const n = mine.length, codes = SHIFT_CODES.length >= n ? SHIFT_CODES : (SHIFT_CODES = new Uint8Array(2 * n));
     const owner = this.owner, code = this.code, id = wr.id, delta = DY[d] * w + DX[d];
     if (!set) { this.cellSets.set(id, new Cells()); } // (no cells: nothing moves, but it gets a set, as before)
@@ -1890,15 +1891,19 @@ export class World {
       const trail = this.edge(set, mine, (d + 2) % 4, me), items = set.items;
       for (let k = 0; k < n; k++) codes[k] = code[mine[k]];
       const busy = this.keptBusy();
+      let seam = false;
+      if (this.wrap && DX[d]) { const edgeX = DX[d] > 0 ? w - 1 : 0; for (let k = 0; k < n; k++) if (mine[k] % w === edgeX) { seam = true; break; } }
       for (let j = 0; j < trail.length; j++) { const c = mine[trail[j]]; owner[c] = NONE; code[c] = 0; if (busy) busy[c] &= 6; }
-      for (let k = 0; k < n; k++) { const c = (mine[k] += delta); code[c] = codes[k]; items[k] = c; }
+      if (seam) for (let k = 0; k < n; k++) { const c = (mine[k] = this.nbr(mine[k], d)); code[c] = codes[k]; items[k] = c; }
+      else for (let k = 0; k < n; k++) { const c = (mine[k] += delta); code[c] = codes[k]; items[k] = c; }
       for (let j = 0; j < lead!.length; j++) { const c = mine[lead![j]]; owner[c] = me; if (busy) busy[c] |= 1; }
       this.slots.count[me] += lead!.length - trail.length; // (equal for a translation: kept exact anyway)
-      set.sorted = mine;
+      if (seam) { set.sorted = boardOrder(items); for (let k = 0; k < n; k++) items[k] = set.sorted[k]; }
+      else set.sorted = mine;
     }
-    wr.ipX += DX[d];
+    wr.ipX = this.wx(wr.ipX + DX[d]);
     wr.ipY += DY[d];
-    wr.ox += DX[d];
+    wr.ox = this.wx(wr.ox + DX[d]);
     wr.oy += DY[d];
     return true;
   }
@@ -1914,9 +1919,11 @@ export class World {
     this.shape(set, mine);
     let e = set.edges[d];
     if (!e) {
-      const w = this.w, h = this.h, owner = this.owner, out: number[] = [];
+      const w = this.w, h = this.h, owner = this.owner, out: number[] = [], wrap = this.wrap;
       for (let k = 0; k < mine.length; k++) {
-        const c = mine[k], nx = (c % w) + DX[d], ny = ((c / w) | 0) + DY[d];
+        const c = mine[k], ny = ((c / w) | 0) + DY[d];
+        let nx = (c % w) + DX[d];
+        if (wrap) nx = nx < 0 ? nx + w : nx >= w ? nx - w : nx;
         if (nx < 0 || ny < 0 || nx >= w || ny >= h || owner[ny * w + nx] !== me) out.push(k);
       }
       e = set.edges[d] = Int32Array.from(out);
@@ -1937,13 +1944,17 @@ export class World {
     const id = wr.id, w = this.w, me = this.slotOf(wr);
     const mine = this.cellsOf(id);
     if (mine.length < 2) return this.opShift(wr, d);
-    const along = (c: number) => (c % w) * DX[d] + ((c / w) | 0) * DY[d];
-    const across = (c: number) => (c % w) * DY[d] - ((c / w) | 0) * DX[d];
+    // (Columns as offsets from the IP's, the short way round, so the Ring's seam is like anywhere;
+    // ties go by `place`, board order in those coordinates.)
+    const ipX = wr.ipX, colOf = (c: number) => ipX + this.dxw(c % w, ipX);
+    const along = (c: number) => colOf(c) * DX[d] + ((c / w) | 0) * DY[d];
+    const across = (c: number) => colOf(c) * DY[d] - ((c / w) | 0) * DX[d];
+    const place = (c: number) => ((c / w) | 0) * w + colOf(c);
     let mid = 0;
     for (const c of mine) mid += across(c);
     mid /= mine.length;
     // Sources, rearmost first.
-    const order = mine.slice().sort((a, b) => along(a) - along(b) || a - b);
+    const order = mine.slice().sort((a, b) => along(a) - along(b) || place(a) - place(b));
     for (const src of order) {
       // The rest must stay connected without src.
       const rest = mine.length - 1;
@@ -1956,7 +1967,7 @@ export class World {
         for (let k = 0; k < 4; k++) {
           const nx = x + DX[k], ny = y + DY[k];
           if (!this.inBounds(nx, ny)) continue;
-          const n = ny * w + nx;
+          const n = this.idx(nx, ny);
           if (n !== src && this.owner[n] === me && !seen.has(n)) { seen.add(n); queue.push(n); }
         }
       }
@@ -1969,9 +1980,9 @@ export class World {
         for (let k = 0; k < 4; k++) {
           const nx = x + DX[k], ny = y + DY[k];
           if (!this.isFree(nx, ny) || this.sharkBlocked(wr, ny)) continue;
-          const t = ny * w + nx;
+          const t = this.idx(nx, ny);
           const a = along(t), off = Math.abs(across(t) - mid);
-          if (a > bestAlong || (a === bestAlong && best >= 0 && (off < bestAcross || (off === bestAcross && t < best)))) {
+          if (a > bestAlong || (a === bestAlong && best >= 0 && (off < bestAcross || (off === bestAcross && place(t) < place(best))))) {
             if (a > along(src)) { best = t; bestAlong = a; bestAcross = off; }
           }
         }
@@ -1991,8 +2002,8 @@ export class World {
   private opFlow(wr: Warrior, dx: number, dy: number, d: number): boolean {
     d = ((d % 4) + 4) % 4;
     const [fx, fy] = this.frame(wr);
-    const x = fx + dx, y = fy + dy;
-    const nx = x + DX[d], ny = y + DY[d];
+    const x = this.wx(fx + dx), y = fy + dy;
+    const nx = this.wx(x + DX[d]), ny = y + DY[d];
     if (this.ownerAt(x, y) !== wr.id || !this.isFree(nx, ny) || this.sharkBlocked(wr, ny)) return false;
     const from = this.idx(x, y), to = this.idx(nx, ny);
     const isIp = x === wr.ipX && y === wr.ipY;
@@ -2026,7 +2037,7 @@ export class World {
     d = ((d % 4) + 4) % 4;
     if (wr.cellCount >= Math.floor(wr.maxSize)) return false;
     let x = wr.ipX, y = wr.ipY;
-    while (this.ownerAt(x, y) === wr.id) { x += DX[d]; y += DY[d]; }
+    for (let k = 0; this.ownerAt(x, y) === wr.id; k++) { if (k > this.w) return false; x += DX[d]; y += DY[d]; } // (a body right round the Ring has no end)
     if (!this.isFree(x, y) || this.sharkBlocked(wr, y)) return false;
     const i = this.idx(x, y);
     this.setOwner(i, wr.id);
@@ -2040,32 +2051,35 @@ export class World {
     const mine = this.mineOf(wr), set = this.cells(wr);
     if (!set || !mine.length || !this.foodNear(set, mine)) return false; // (nearly always: no food in the blocks round me)
     let got = false;
-    const W = this.w, H = this.h, owner = this.owner, busy = this.busyGrid();
+    const W = this.w, H = this.h, owner = this.owner, busy = this.busyGrid(), wrap = this.wrap;
     const meatShare = this.dietShare(wr, 'meat'), plantShare = this.dietShare(wr, 'plants');
     for (const c of mine) {
       const x = c % W, y = (c / W) | 0;
       for (let d = 0; d < 4; d++) {
-        const nx = x + DX[d], ny = y + DY[d];
+        let nx = x + DX[d];
+        const ny = y + DY[d];
+        if (wrap) nx = nx < 0 ? nx + W : nx >= W ? nx - W : nx;
         if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
         const i = ny * W + nx;
         if (!(busy[i] & 10)) continue; // (nothing to eat, no resource (2) or dead cell (8): most neighbours)
         // Island survival: islanders eat only vegetation, sea creatures only dead cells.
         if (CONFIG.island && (wr.realm ? owner[i] !== DEBRIS : owner[i] === DEBRIS)) continue;
-        // The Climb: you digest what your chemistry lets you (plants, meat, or both), and food is 10× richer each step out.
-        if (CONFIG.climb && (owner[i] === DEBRIS ? !meatShare : !plantShare)) continue;
+        // The Ring: you digest what your chemistry lets you (plants, meat, or both), and food is 10× richer for each level of need.
+        if (CONFIG.ring && (owner[i] === DEBRIS ? !meatShare : !plantShare)) continue;
         if (this.resource[i] === 1) {
-          const feed = CONFIG.climb ? CONFIG.kelpFeed * plantShare * this.richness(i) : CONFIG.island ? CONFIG.kelpFeed : CONFIG.sizePickup;
+          const feed = CONFIG.ring ? CONFIG.kelpFeed * plantShare * this.richness(i) : CONFIG.island ? CONFIG.kelpFeed : CONFIG.sizePickup;
           wr.maxSize = Math.min(this.capOf(wr), wr.maxSize + feed * this.ripe.get(i));
+          if (CONFIG.ring) this.grazed(i);
           this.log('collect', `${wr.name} took size (max ${Math.floor(wr.maxSize)})`, wr.id);
         } else if (this.resource[i] === 2) {
           wr.speed = Math.min(CONFIG.speedCap, wr.speed + CONFIG.speedPickup);
           this.log('collect', `${wr.name} took speed (${wr.speed.toFixed(2)})`, wr.id);
         } else if (this.owner[i] === DEBRIS) {
-          const feed = this.worth(i) * (CONFIG.climb ? CONFIG.seaFeed * meatShare * this.richness(i) : CONFIG.island ? CONFIG.seaFeed : CONFIG.debrisPickup);
+          const feed = this.worth(i) * (CONFIG.ring ? CONFIG.seaFeed * meatShare * this.richness(i) : CONFIG.island ? CONFIG.seaFeed : CONFIG.debrisPickup);
           wr.maxSize = Math.min(this.capOf(wr), wr.maxSize + feed);
           this.setOwner(i, NONE);
           this.code[i] = 0;
-          if (CONFIG.island || CONFIG.climb) wr.stats.collected++;
+          if (CONFIG.island || CONFIG.ring) wr.stats.collected++;
           got = true;
           continue;
         } else continue;
@@ -2095,7 +2109,7 @@ export class World {
         const o = this.ownerAt(x, y);
         if (o < 0 || o === wr.id || mine[this.code[this.idx(x, y)]] || this.seer(wr.id, x, y, R) < 0) continue;
         if (CONFIG.island && this.warrior(o).realm === wr.realm) continue; // island: sharks hunt seals, seals fight sharks
-        if (CONFIG.climb && this.warrior(o).lineage === wr.lineage) continue; // climb: never your own kind (lineage)
+        if (CONFIG.ring && this.warrior(o).lineage === wr.lineage) continue; // ring: never your own kind (lineage)
         if (CONFIG.island && wr.realm === 1 && this.board.land?.[this.idx(x, y)]) continue;
         best = d; bx = x; by = y;
       }
@@ -2120,9 +2134,9 @@ export class World {
     // Island survival: armor takes three bites. A hit on a K cell dents the body's armor;
     // every third dent breaks the cell.
     const ti = this.idx(x, y);
-    if ((CONFIG.island || CONFIG.climb) && o >= 0 && this.code[ti] === K) {
+    if ((CONFIG.island || CONFIG.ring) && o >= 0 && this.code[ti] === K) {
       const v = this.warrior(o);
-      v.dents = (v.dents ?? 0) + (CONFIG.climb ? wr.traits?.bite ?? 1 : 1); // (Climb: a stronger bite dents more)
+      v.dents = (v.dents ?? 0) + (CONFIG.ring ? wr.traits?.bite ?? 1 : 1); // (Ring: a stronger bite dents more)
       v.harmedAt = this.t;
       if (v.dents < CONFIG.armorBites) { this.log('bomb', `${wr.name}'s bite glanced off ${victim}'s armor`, wr.id); return true; }
       v.dents = 0;
@@ -2142,7 +2156,7 @@ export class World {
   private opDivide(wr: Warrior, d: number): boolean {
     d = ((d % 4) + 4) % 4;
     // (Island survival: 3× my cells, so with fast hunger both halves start with some slack.)
-    if (wr.maxSize < (CONFIG.island || CONFIG.climb ? 3 : 2) * wr.cellCount || wr.maxSize < CONFIG.divideMin) return false;
+    if (wr.maxSize < (CONFIG.island || CONFIG.ring ? 3 : 2) * wr.cellCount || wr.maxSize < CONFIG.divideMin) return false;
     if (CONFIG.reaperCap > 0) {
       // Petri dish: make room by reaping the oldest living warrior (not the parent).
       const living = this.living();
@@ -2151,12 +2165,13 @@ export class World {
         this.kill(oldest, 'reaped (oldest)');
       }
     } else if (this.livingList.length >= CONFIG.maxWarriors && this.living().length >= CONFIG.maxWarriors) return false; // (no filtering while there's surely room)
-    // The Climb: crowding is local, so one booming population can't block (or reap) the rest.
-    if (CONFIG.climb && CONFIG.crowd > 0 && (this.tileCount[this.tileOf(wr.ipX, wr.ipY)] ?? 0) >= CONFIG.crowd) return false;
+    // The Ring: crowding is local, so one booming population can't block (or reap) the rest.
+    if (CONFIG.ring && CONFIG.crowd > 0 && (this.tileCount[this.tileOf(wr.ipX, wr.ipY)] ?? 0) >= CONFIG.crowd) return false;
     // (No per-cell x and y arrays: most tries fail, and they were a quarter of what a tick allocated.)
     const mine = this.mineOf(wr), W = this.w;
     let mx0 = Infinity, mx1 = -Infinity, my0 = Infinity, my1 = -Infinity;
-    for (const c of mine) { const x = c % W, y = (c / W) | 0; if (x < mx0) mx0 = x; if (x > mx1) mx1 = x; if (y < my0) my0 = y; if (y > my1) my1 = y; }
+    const xr = mine.length ? mine[0] % W : 0; // (columns relative to the first cell's, the short way round the Ring)
+    for (const c of mine) { const x = xr + this.dxw(c % W, xr), y = (c / W) | 0; if (x < mx0) mx0 = x; if (x > mx1) mx1 = x; if (y < my0) my0 = y; if (y > my1) my1 = y; }
     const bw = mx1 - mx0 + 1, bh = my1 - my0 + 1;
     const ox = DX[d] * (bw + 1), oy = DY[d] * (bh + 1); // one cell of gap beyond my body
     for (const c of mine) if (!this.passable(wr, (c % W) + ox, ((c / W) | 0) + oy)) return false;
@@ -2170,7 +2185,7 @@ export class World {
     const id = this.nextId(wr.zone);
     const child: Warrior = shaped({
       id, lineage: wr.lineage, gen: wr.gen + 1, realm: wr.realm, zone: wr.zone, parent: wr.id, born: this.t, name: this.childName(wr.lineage, id), alive: true,
-      ipX: wr.ipX + ox, ipY: wr.ipY + oy, ox: wr.ox + ox, oy: wr.oy + oy, dir: wr.dir,
+      ipX: this.wx(wr.ipX + ox), ipY: wr.ipY + oy, ox: this.wx(wr.ox + ox), oy: wr.oy + oy, dir: wr.dir,
       stack: [], maxSize: wr.maxSize / 2, speed: wr.speed, accum: 0, lastOk: true, lastAct: '',
       cellCount: 0, executed: 0, spec: wr.spec, home: wr.home, roomsSeen: new Set(wr.roomsSeen),
       stats: { collected: 0, bombHits: 0, poisonWrites: 0, kills: 0, selfWrites: 0, grows: 0, swaps: 0, flows: 0, oozes: 0, squeezed: 0, rooms: 0 },
@@ -2214,7 +2229,7 @@ export class World {
       if (this.unreached(child).length === 0) { this.code[c] = 0; child.cellCount--; mutations++; } else this.setOwner(c, id);
     }
     wr.maxSize /= 2;
-    if (CONFIG.climb) this.tileCount[this.tileOf(child.ipX, child.ipY)]++;
+    if (CONFIG.ring) this.tileCount[this.tileOf(child.ipX, child.ipY)]++;
     this.log('birth', `${wr.name} divided: ${child.name} (generation ${child.gen}${mutations ? `, ${mutations} mutation${mutations > 1 ? 's' : ''}` : ''})`, id);
     return true;
   }

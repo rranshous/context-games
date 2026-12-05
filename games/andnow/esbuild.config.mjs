@@ -15,6 +15,7 @@ const targets = [
   { ...shared, entryPoints: ['src/headless.ts'], outfile: 'dist/headless.mjs', platform: 'node' },
   { ...shared, entryPoints: ['src/evolve.ts'], outfile: 'dist/evolve.mjs', platform: 'node' },
   { ...shared, entryPoints: ['src/check.ts'], outfile: 'dist/check.mjs', platform: 'node' },
+  { ...shared, entryPoints: ['src/ringtest.ts'], outfile: 'dist/ringtest.mjs', platform: 'node' },
   { ...shared, entryPoints: ['src/map-elites.ts'], outfile: 'dist/map.mjs', platform: 'node' },
   { ...shared, entryPoints: ['src/petri.ts'], outfile: 'dist/petri.mjs', platform: 'node' },
   { ...shared, entryPoints: ['src/probe.ts'], outfile: 'dist/probe.mjs', platform: 'node' },

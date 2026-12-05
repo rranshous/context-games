@@ -15,7 +15,7 @@
 // 16 + (((body index × 64) + glyph code) × 2 + 1 if it's the body's IP).
 import { readFileSync } from 'node:fs';
 import { encodeFrame, writeClip } from './clipfile';
-import { bodyColor } from '../../src/climb-view';
+import { bodyColor } from '../../src/ring-view';
 import { GLYPHS, glyphOf } from '../../src/sim/glyphs';
 import { readSave } from '../../src/readsave';
 import { loadWorld } from '../../src/sim/save';

@@ -1,0 +1,29 @@
+{
+ "query": "ring=1&size=640&tall=384&levels=3&season=100&w=climber,diver,hunter&seed=2",
+ "ticks": 5000,
+ "every": 500,
+ "hashes": [
+  "f65067e130eeeeb9",
+  "7bad9d8f6574c74a",
+  "96f555835be87f94",
+  "b3ea22c101e9b1d6",
+  "fb99812c40bfe8cb",
+  "2bda8fef0394baa6",
+  "3b0e0609d233b408",
+  "b8722474a237c06b",
+  "d838b035aa4042ee",
+  "fe1bd1b894e28207"
+ ],
+ "alive": [
+  132,
+  126,
+  122,
+  116,
+  108,
+  100,
+  82,
+  49,
+  37,
+  51
+ ]
+}

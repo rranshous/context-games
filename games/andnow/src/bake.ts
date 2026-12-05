@@ -1,7 +1,7 @@
 // Bake a long dish into checkpoints the viewer can jump between.
 //
 //   node dist/bake.mjs "<viewer query>" <ticks> [--every 1000] [--out runs/bake/<name>] [--resume]
-//   e.g. node dist/bake.mjs "climb=1&w=climber,diver,hunter&seed=2" 200000 --out runs/bake/c200k-s2
+//   e.g. node dist/bake.mjs "ring=1&w=climber,diver,hunter&seed=2" 200000 --out runs/bake/r200k-s2
 //
 // Writes t<tick>.andnow.gz (the whole world, see src/sim/save.ts) every --every ticks, and
 // index.json listing them with a few facts each (who's alive, the biggest body and where).

@@ -1,4 +1,4 @@
-// Ecology: who does what to whom in a climb run. Loads a checkpoint, replays it for a while
+// Ecology: who does what to whom in a ring run. Loads a checkpoint, replays it for a while
 // with the world's interactions watched, and reports the patterns worth a look:
 //   - bites and writes between bodies (predation, parasitism, code written into others),
 //   - scavenging (whose dead cells feed whom), and bodies that block each other's moves,
@@ -45,7 +45,7 @@ log(`loaded ${src}: t${T0}, ${w.living().length} alive`);
 const planOfId = new Map<number, string>(); // id → plan key (taken at t0, or when first met)
 const planKey = (wr: Warrior): string => {
   const cells: number[] = w.cellsOf(wr.id);
-  return cells.filter((c) => w.code[c] !== FAT).map((c) => `${(c % W) - wr.ox},${((c / W) | 0) - wr.oy},${glyphOf(w.code[c])}`).sort().join(';');
+  return cells.filter((c) => w.code[c] !== FAT).map((c) => `${w.dxw(c % W, wr.ox)},${((c / W) | 0) - wr.oy},${glyphOf(w.code[c])}`).sort().join(';');
 };
 // Every body met, by id: once dead, w.warrior(id) is its lineage's shared tombstone.
 const met = new Map<number, Warrior>();
@@ -68,9 +68,9 @@ const rank = new Map(ranked.map(([k], i) => [k, i]));
 const label = (key: string) => { const r = rank.get(key); return r !== undefined && r < TOP ? `[${r}] ${nameOf(key)}` : nameOf(key); };
 log(`${ranked.length} plans; the top ${TOP} cover ${ranked.slice(0, TOP).reduce((n, [, c]) => n + c, 0)} bodies`);
 
-// The step a body's IP is on (the climb's height bands).
+// The altitude level a body's IP is on (the Ring's height bands; "step" below, as in the Climb's reports).
 const board = w.board;
-const stepOf = (y: number) => { for (let n = board.stepHi; n >= board.stepLo; n--) { const top = board.stepTop[n - board.stepLo], h = board.stepH[n - board.stepLo]; if (y >= top && y < top + h) return n; } return NaN; };
+const stepOf = (y: number): number => board.ring.alt[y];
 const kin = (a: Warrior, b: Warrior) => a.parent === b.id || b.parent === a.id ? 'parent-child' : a.parent !== undefined && a.parent === b.parent ? 'siblings' : a.lineage === b.lineage ? 'same lineage' : 'other lineage';
 
 // ---------- watching the world ----------
@@ -177,9 +177,9 @@ wrap('opCollect', (orig) => (wr) => {
 wrap('opShift', (orig) => (wr, d) => {
   const ok = orig(wr, d);
   if (!ok) {
-    const me = wr as Warrior, dd = (((d as number) % 4) + 4) % 4, step = [1, W, -1, -W][dd];
+    const me = wr as Warrior, dd = (((d as number) % 4) + 4) % 4;
     for (const c of w.mineOf(me)) {
-      const o = w.ownerOf(c + step);
+      const o = w.ownerOf(w.nbr(c, dd));
       if (o >= 0 && o !== me.id) { const v = body(o); const k = pairKey(plan(me), plan(v)); bump(blocks, k); relate(k, me, v); break; }
     }
   }
@@ -203,8 +203,8 @@ const husksNear = (b: Warrior) => {
 const TILE = 64;
 const touching = (b: Warrior) => {
   const s = new Set<number>();
-  for (const c of w.mineOf(b)) for (const d of [1, -1, W, -W]) {
-    const o = w.ownerOf(c + d);
+  for (const c of w.mineOf(b)) for (let d = 0; d < 4; d++) {
+    const o = w.ownerOf(w.nbr(c, d));
     if (o < 0 || o === b.id) continue;
     const v = body(o);
     if (v.parent === b.id || b.parent === o) continue;
@@ -243,7 +243,7 @@ for (let k = 1; k <= R; k++) {
       }
       continue;
     }
-    const dx = b.ox - p[0], dy = b.oy - p[1];
+    const dx = w.dxw(b.ox, p[0]), dy = b.oy - p[1]; // (the short way round the Ring)
     const L = life.get(b.id);
     if (dx || dy) { moved.set(b.id, dx * 4096 + dy); if (L) { L.moved += Math.abs(dx) + Math.abs(dy); L.net[0] += dx; L.net[1] += dy; } } else if (L) L.still++;
   }
@@ -352,7 +352,7 @@ for (const b of start) {
   bySteps.set(L.step, s);
 }
 const stepRows = [...bySteps.values()].sort((a, b) => b.step - a.step);
-say(); say(`## By step (the board runs ${board.stepLo} to ${board.stepHi})`);
+say(); say(`## By altitude level (0 to ${CONFIG.levels - 1})`);
 say('| step | bodies | survived | births per body | survivors moved up / down | children born a step up / down | deaths |');
 say('|---|---|---|---|---|---|---|');
 for (const s of stepRows) {
@@ -540,7 +540,7 @@ if (out) {
     scavenging: scavRows.slice(0, 2000).map(([k, n]) => ({ pair: k.split('\t'), n })), blocks: blockRows.slice(0, 2000).map(([k, n]) => ({ pair: k.split('\t'), n, rel: relOf(k) })),
     together: top(conv, 200), movement: [...ps.values()], eco,
     species: Object.fromEntries(spRanked.filter(([, n]) => n >= 20)), // bodies by code row, at the start
-    steps: { lo: board.stepLo, hi: board.stepHi, rows: stepRows },
+    steps: { lo: 0, hi: CONFIG.levels - 1, rows: stepRows },
   }));
   log(`wrote ${out} and ${out.replace(/\.json$/, '.md')}`);
 }

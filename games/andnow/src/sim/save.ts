@@ -19,7 +19,7 @@ import { makeRng } from './rng';
 import { Cells, CONFIG, DEBRIS, RIPE_BITS, World } from './world';
 
 type Enc = unknown;
-const TYPED = { Int8Array, Uint8Array, Uint16Array, Int32Array, Float32Array, Float64Array } as const;
+const TYPED = { Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Float32Array, Float64Array } as const;
 type TypedName = keyof typeof TYPED;
 type Typed = InstanceType<(typeof TYPED)[TypedName]>;
 
@@ -177,31 +177,12 @@ export function loadWorld(bytes: Uint8Array, share = false): World {
   Object.assign(CONFIG, dec(header.config));
   const world = Object.setPrototypeOf(objs[rootId] as object, World.prototype) as World;
   world.rng = restoreRng(header.rng);
-  // Climbs saved before the world could grow: a fixed ±climbSteps world, never shifted.
-  const b = world.board as typeof world.board & { climbSteps?: number };
-  if (CONFIG.climb && b.stepLo === undefined) {
-    b.stepLo = -b.climbSteps!; b.stepHi = b.climbSteps!; delete b.climbSteps;
-    b.climbBase = CONFIG.climbBase; b.foodSpacing = CONFIG.plateFood;
-  }
-  world.yShift ??= 0;
   // (Saved as plain arrays, held in pages: see Paged.)
   const g = world as unknown as Record<'ripe' | 'narrow' | 'flesh', Paged | Float32Array | Uint8Array>;
   if (!(g.ripe instanceof Paged)) g.ripe = Paged.from(g.ripe, RIPE_BITS);
   if (g.narrow && !(g.narrow instanceof Paged)) g.narrow = Paged.from(g.narrow);
   if (g.flesh && !(g.flesh instanceof Paged)) g.flesh = Paged.from(g.flesh);
-  // Owners were Int32 ids until ids passed 2^31 and wrapped (s2 crashed on one at 1.897M): unwrap.
-  const was = world.owner as ArrayLike<number>;
-  if (!(was instanceof Float64Array)) {
-    const o = new Float64Array(was.length);
-    for (let i = 0; i < o.length; i++) { const v = was[i]; o[i] = v < DEBRIS ? v + 2 ** 32 : v; }
-    (world as unknown as { owner: Float64Array }).owner = o;
-  }
-  // Runs on rules before ids by zone (RULES < 3) kept bodies in one array by id: enough to
-  // look at them (src/diet.ts compares runs across rules), never to carry them on.
-  const old = world as unknown as { warriors?: unknown[] };
-  const registry = 'zoneBodies' in world || 'bodies' in world;
-  if (old.warriors && !registry) Object.defineProperty(world, 'warrior', { value: (id: number) => old.warriors![id] });
-  if (registry) world.reshape();
+  world.reshape();
   // Checkpoints from before kill() dropped the dead's empty cell sets carry millions of them.
   const w = world as unknown as { cellSets: Map<number, Set<number> | Cells>; sortedCells: Map<number, number[]> };
   for (const [id, set] of w.cellSets) if (id !== DEBRIS) w.cellSets.set(id, new Cells([...set]));

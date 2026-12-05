@@ -1,8 +1,10 @@
-// The Climb's viewer: a camera over the tall world (drag to pan, pinch or +/- to zoom, keys), a
-// minimap strip with each step sized by the square root of its height (so the thin start
-// band still shows beside the 2000-row steps), step labels with what each needs, and bodies coloured by their
-// chemistry. Pixel art: one pixel per cell, scaled up crisp.
-import { genomeOf } from './sim/dish';
+// The Ring's viewer (a first cut, adapted from the Climb's; the real one is still to come): a
+// camera over the ring unrolled as a strip (drag to pan, pinch or +/- to zoom, keys), a
+// minimap of the whole strip, altitude lines with what each level needs, the sky tinted by
+// climate (Temperate green, Frozen blue-white, Barren sand, Scorched rust), and bodies
+// coloured by their chemistry. Pixel art: one pixel per cell, scaled up crisp.
+import { CLIMATES } from './sim/board';
+import { climateOf, genomeOf } from './sim/dish';
 import { glyphOf } from './sim/glyphs';
 import { CONFIG, DEBRIS, World } from './sim/world';
 
@@ -27,7 +29,10 @@ export function bodyColor(world: World, id: number): RGB {
   return [235, 235, 225];
 }
 
-export class ClimbView {
+/** Each climate's sky at the ground (it darkens with altitude). */
+const CLIMATE_SKY: RGB[] = [[150, 205, 150], [215, 230, 245], [225, 205, 160], [200, 120, 80]];
+
+export class RingView {
   cam: Camera;
   private pix = document.createElement('canvas');
   private pctx = this.pix.getContext('2d')!;
@@ -44,8 +49,7 @@ export class ClimbView {
   constructor(private canvas: HTMLCanvasElement, private mini: HTMLCanvasElement, private world: () => World, private redraw: () => void, cam?: Camera) {
     const w = world();
     this.cam = cam ?? { x: 0, y: 0, zoom: 3 };
-    this.seenShift = w.yShift ?? 0;
-    if (!cam) this.centerOn(w.w / 2, w.board.seaLevel ?? 0); else this.clamp();
+    if (!cam) this.centerOn(w.board.starts[0].x + w.board.starts[0].w / 2, w.board.starts[0].y); else this.clamp();
     // Pointer events cover mouse and touch: one pointer drags, two pinch to zoom.
     canvas.style.touchAction = 'none';
     const pts = new Map<number, { x: number; y: number }>();
@@ -180,7 +184,6 @@ export class ClimbView {
   private snap = false; // (the first look at a newly followed body jumps there)
   private lastTrack = 0;
   private goal: { x: number; y: number } | null = null;
-  private seenShift = 0; // (the world's yShift the camera was last placed under)
   /** The camera is still easing toward a followed body: worth another frame even when paused. */
   gliding = false;
 
@@ -257,43 +260,20 @@ export class ClimbView {
   /** Board cell under a canvas pixel. */
   cellAt(px: number, py: number): [number, number] { return [Math.floor(this.cam.x + px / this.cam.zoom), Math.floor(this.cam.y + py / this.cam.zoom)]; }
 
-  // ---------- the minimap: each step sized by the square root of its height ----------
+  // ---------- the minimap: the whole strip ----------
 
-  /** Minimap sections, top to bottom, each sized by the square root of its step's height (step 0 small but visible). */
-  private sections() {
-    const b = this.world().board, Hi = b.stepHi!, Lo = b.stepLo!, n = Hi - Lo + 1, H = this.mini.height;
-    const weights = Array.from({ length: n }, (_, k) => Math.sqrt(b.stepH![Hi - k - Lo]));
-    const total = weights.reduce((a, c) => a + c, 0);
-    let y = 0;
-    return weights.map((wt, k) => {
-      const y0 = y;
-      y += (wt / total) * H;
-      return { step: Hi - k, top: b.stepTop![Hi - k - Lo], h: b.stepH![Hi - k - Lo], y0, y1: y };
-    });
-  }
-  private rowToMini(row: number) {
-    for (const s of this.sections()) if (row >= s.top && row < s.top + s.h) return s.y0 + ((row - s.top) / s.h) * (s.y1 - s.y0);
-    return this.mini.height;
-  }
-  private miniToRow(y: number) {
-    for (const s of this.sections()) if (y >= s.y0 && y < s.y1) return s.top + ((y - s.y0) / (s.y1 - s.y0)) * s.h;
-    return 0;
-  }
+  private rowToMini(row: number) { return (row / this.world().h) * this.mini.height; }
+  private miniToRow(y: number) { return (y / this.mini.height) * this.world().h; }
 
   // ---------- drawing ----------
 
-  /** Background colour of an empty floor cell: air bluer then violet the higher, water darker the deeper. */
-  private sky(step: number, row: number): RGB {
-    const b = this.world().board, sea = b.seaLevel ?? 0;
-    if (step > 0) return mix([150, 200, 240], [40, 20, 80], Math.min(1, (step - 1 + this.frac(step, row)) / Math.max(2, b.stepHi!)));
-    if (step < 0) return mix([30, 110, 160], [4, 8, 30], Math.min(1, (-step - 1 + this.frac(step, row)) / Math.max(2, -b.stepLo!)));
-    return row < sea ? [170, 215, 245] : [50, 140, 190];
-  }
-  /** How far through its step a row is (0 at the edge toward step 0, 1 at the far edge). */
-  private frac(step: number, row: number) {
-    const b = this.world().board, Lo = b.stepLo!, top = b.stepTop![step - Lo], h = b.stepH![step - Lo];
-    const f = (row - top) / h;
-    return step > 0 ? 1 - f : f;
+  /** Background colour of an empty floor cell: its climate's tint (blended across the graded edges), darker the higher. */
+  private sky(x: number, row: number): RGB {
+    const world = this.world(), R = world.board.ring!, k = world.climateCol(x);
+    const f = R.barren[k], c = R.cold[k] / Math.max(1, CONFIG.cold), h = R.heat[k] / Math.max(1, CONFIG.heat);
+    let col = CLIMATE_SKY[0];
+    if (c) col = mix(col, CLIMATE_SKY[1], c); else if (h) col = mix(col, CLIMATE_SKY[3], h); else if (f) col = mix(col, CLIMATE_SKY[2], f);
+    return mix(col, [20, 20, 45], Math.min(1, (world.h - row) / world.h) * 0.7);
   }
 
   /**
@@ -301,7 +281,7 @@ export class ClimbView {
    * water, plants), then every body drawn on top as a dot at its IP, so none vanish.
    */
   private renderFar() {
-    const world = this.world(), b = world.board, st = b.step!, z = this.cam.zoom;
+    const world = this.world(), b = world.board, z = this.cam.zoom;
     const W = this.canvas.width, H = this.canvas.height;
     const ctx = this.canvas.getContext('2d')!;
     const img = ctx.createImageData(W, H), d = img.data;
@@ -311,8 +291,7 @@ export class ClimbView {
         const x = Math.floor(this.cam.x + px / z), p = (py * W + px) * 4;
         if (x < 0 || y < 0 || x >= world.w || y >= world.h) { d[p + 3] = 255; continue; }
         const c = y * world.w + x;
-        const col: RGB = b.terrain[c] !== 0 ? (st[c] > 0 ? [105, 95, 108] : st[c] < 0 ? [50, 42, 38] : [90, 80, 70])
-          : world.resource[c] ? (st[c] > 0 ? [150, 220, 90] : [40, 150, 70]) : this.sky(st[c], y);
+        const col: RGB = b.terrain[c] !== 0 ? [90, 80, 70] : world.resource[c] ? [40, 150, 70] : this.sky(x, y);
         d[p] = col[0]; d[p + 1] = col[1]; d[p + 2] = col[2]; d[p + 3] = 255;
       }
     }
@@ -330,21 +309,13 @@ export class ClimbView {
   }
 
   render() {
-    // Rows joined on above move everything down: keep the camera on the same spot.
-    const shift = this.world().yShift ?? 0;
-    if (shift !== this.seenShift) {
-      this.cam.y += shift - this.seenShift;
-      if (this.goal) this.goal.y += shift - this.seenShift;
-      this.seenShift = shift;
-    }
     this.track();
     if (this.cam.zoom < 1) { this.renderFar(); this.renderMark(); this.renderLabels(); this.renderMini(); return; }
-    const world = this.world(), b = world.board, st = b.step!;
+    const world = this.world(), b = world.board;
     const vw = Math.ceil(this.viewW) + 1, vh = Math.ceil(this.viewH) + 1, x0 = Math.floor(this.cam.x), y0 = Math.floor(this.cam.y);
     if (this.pix.width !== vw || this.pix.height !== vh) { this.pix.width = vw; this.pix.height = vh; }
     const img = this.pctx.createImageData(vw, vh), d = img.data;
     const colors = new Map<number, RGB>();
-    const sea = b.seaLevel ?? -1;
     for (let j = 0; j < vh; j++) {
       const y = y0 + j;
       if (y >= world.h) break;
@@ -355,19 +326,18 @@ export class ClimbView {
         let col: RGB;
         if (b.terrain[c] !== 0) {
           const n = ((Math.imul(x * 73856093 ^ y * 19349663, 2654435761) >>> 0) % 100) / 100;
-          col = st[c] > 0 ? mix([120, 110, 120], [90, 80, 95], n) : st[c] < 0 ? mix([60, 50, 45], [38, 32, 30], n) : [90, 80, 70];
+          col = mix([100, 90, 80], [75, 66, 58], n);
         } else if (o >= 0) {
           let cc = colors.get(o);
           if (!cc) { cc = bodyColor(world, o); colors.set(o, cc); }
           const wo = world.warrior(o);
           col = this.ips && c === wo.ipY * world.w + wo.ipX ? mix(cc, [0, 0, 0], 0.45) : cc;
         } else {
-          col = this.sky(st[c], y);
-          if (y === sea) col = mix(col, [255, 255, 255], 0.35);
+          col = this.sky(x, y);
           if (o === DEBRIS) col = mix(col, [170, 160, 150], 0.4);
           else if (world.resource[c]) {
             const r = Math.min(1, (world.ripe.get(c) - 1) / Math.max(1, CONFIG.foodRipeMax - 1));
-            const fresh: RGB = st[c] > 0 ? [150, 220, 90] : [40, 150, 70];
+            const fresh: RGB = [40, 150, 70];
             col = r < 0.5 ? mix(fresh, [110, 230, 100], r * 2) : mix([110, 230, 100], [255, 210, 60], (r - 0.5) * 2);
           }
         }
@@ -405,54 +375,32 @@ export class ClimbView {
     }
   }
 
-  /** Step boundary lines, each with a small label on its line at the right edge. */
+  /** Altitude lines, each labelled with the level above it and what it adds. */
   private renderLabels() {
-    const b = this.world().board, z = this.cam.zoom, ctx = this.canvas.getContext('2d')!;
-    // Step boundaries, each with a small label sitting on its line (not pinned over the view).
-    const Lo = b.stepLo!, Hi = b.stepHi!;
+    const world = this.world(), R = world.board.ring!, z = this.cam.zoom, ctx = this.canvas.getContext('2d')!;
     ctx.font = '11px ui-monospace, Menlo, monospace';
     ctx.textBaseline = 'bottom';
-    const right = Math.min(this.canvas.width, (this.world().w - this.cam.x) * z); // the world's edges on screen
-    const left = Math.max(0, -this.cam.x * z);
-    let lastY = -1e9;
-    for (let n = Hi; n >= Lo; n--) {
-      const bottomRow = b.stepTop![n - Lo] + b.stepH![n - Lo], sy = (bottomRow - this.cam.y) * z; // the line below step n
+    for (let y = 1; y < world.h; y++) {
+      if (R.alt[y] === R.alt[y - 1]) continue;
+      const sy = (y - this.cam.y) * z;
       if (sy < 12 || sy > this.canvas.height + 12) continue;
       ctx.fillStyle = 'rgba(255,255,255,0.3)';
-      ctx.fillRect(left, sy, right - left, 1);
-      if (sy - lastY < 30) continue; // (zoomed far out, thin steps' labels would pile up)
-      lastY = sy;
-      const short = this.canvas.width < 600;
-      const below = n - 1, label = (k: number) => short
-        ? (k > 0 ? `+${k} · ${k} insul` : k < 0 ? `${k} · ${-k} armor` : '0 · sea')
-        : (k > 0 ? `+${k} · ${k} insulation · food ×${10 ** k}` : k < 0 ? `${k} · ${-k} armor · food ×${10 ** -k}` : '0 · sea level');
+      ctx.fillRect(0, sy, this.canvas.width, 1);
+      const t = `▲ level ${R.alt[y - 1]} · +${R.alt[y - 1]} insulation`, tw = ctx.measureText(t).width, x = this.canvas.width - tw - 14;
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      // The ▼ label for the step below, unless its own line comes right after (then that line's ▲ says it).
-      const nextLine = below >= Lo ? (b.stepTop![below - Lo] + b.stepH![below - Lo] - this.cam.y) * z : Infinity;
-      const t1 = `▲ ${label(n)}`, t2 = below >= Lo && nextLine - sy >= 30 ? `▼ ${label(below)}` : '';
-      const w1 = ctx.measureText(t1).width, w2 = ctx.measureText(t2).width, x = right - Math.max(w1, w2) - 14;
-      ctx.fillRect(x - 3, sy - 13, w1 + 6, 13);
-      if (t2) ctx.fillRect(x - 3, sy + 1, w2 + 6, 13);
-      ctx.fillStyle = n > 0 ? '#bfe6ff' : n < 0 ? '#ffd9a0' : '#ffffff';
-      ctx.fillText(t1, x, sy - 1);
-      if (t2) { ctx.fillStyle = below > 0 ? '#bfe6ff' : below < 0 ? '#ffd9a0' : '#ffffff'; ctx.textBaseline = 'top'; ctx.fillText(t2, x, sy + 2); ctx.textBaseline = 'bottom'; }
+      ctx.fillRect(x - 3, sy - 13, tw + 6, 13);
+      ctx.fillStyle = '#bfe6ff';
+      ctx.fillText(t, x, sy - 1);
     }
   }
 
   /** The minimap: life density per bin over the step-normalized strip, plus the camera's box. */
   private renderMini() {
     const world = this.world(), m = this.mini, ctx = m.getContext('2d')!, W = m.width, H = m.height;
-    const secs = this.sections();
-    for (const s of secs) {
-      const c = this.sky(s.step, s.top + s.h / 2);
+    for (let px = 0; px < W; px++) {
+      const c = this.sky(Math.floor((px / W) * world.w), world.h - 1);
       ctx.fillStyle = `rgb(${c.map((v) => v * 0.55).join(',')})`;
-      ctx.fillRect(0, s.y0, W, s.y1 - s.y0);
-      ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.fillRect(0, s.y0, W, 1);
-      ctx.fillStyle = '#ddd';
-      ctx.font = '11px ui-monospace, Menlo, monospace';
-      ctx.textBaseline = 'top';
-      ctx.fillText(s.step > 0 ? `+${s.step}` : String(s.step), 3, s.y0 + 2);
+      ctx.fillRect(px, 0, 1, H);
     }
     // Bodies: a dot per body at its IP, coloured by chemistry.
     for (const wr of world.living()) {
@@ -467,15 +415,16 @@ export class ClimbView {
     ctx.strokeRect((this.cam.x / world.w) * W + 0.5, y0 + 0.5, Math.max(2, (this.viewW / world.w) * W), Math.max(2, y1 - y0));
   }
 
-  /** Side panel: population by step, chemistry, diets, top genomes, deaths, active tiles. */
+  /** Side panel: population by climate and altitude, chemistry, diets, top genomes, deaths, active tiles. */
   panel(esc: (s: string) => string): string {
-    const world = this.world(), b = world.board, Hi = b.stepHi!, st = b.step!;
+    const world = this.world(), R = world.board.ring!;
     const living = world.living();
-    const by = new Array(Hi - b.stepLo! + 1).fill(0), arm = new Map<number, number>(), ins = new Map<number, number>();
+    const byC = new Map<string, number>(CLIMATES.map((c) => [c, 0])), byL = new Array(CONFIG.levels).fill(0), arm = new Map<number, number>(), ins = new Map<number, number>();
     let plants = 0, meat = 0, both = 0, paceSum = 0;
     const counts = new Map<string, { n: number; id: number }>();
     for (const w of living) {
-      by[Hi - st[w.ipY * world.w + w.ipX]]++;
+      byC.set(climateOf(world, w.ipX), byC.get(climateOf(world, w.ipX))! + 1);
+      byL[R.alt[w.ipY]]++;
       const t = w.traits;
       if (t) {
         arm.set(t.armor, (arm.get(t.armor) ?? 0) + 1);
@@ -488,11 +437,10 @@ export class ClimbView {
       c.n++;
       counts.set(g, c);
     }
-    const max = Math.max(1, ...by);
-    const bars = by.map((n, k) => {
-      const step = Hi - k;
-      const c = this.sky(step, b.stepTop![step - b.stepLo!] + b.stepH![step - b.stepLo!] / 2);
-      return `<div class="stats" style="display:flex;gap:6px;align-items:center"><span style="width:28px">${step > 0 ? `+${step}` : step}</span><span style="display:inline-block;height:9px;width:${Math.round((n / max) * 160)}px;background:rgb(${c.join(',')})"></span>${n}</div>`;
+    const max = Math.max(1, ...byC.values());
+    const bars = CLIMATES.map((name, k) => {
+      const n = byC.get(name)!, c = CLIMATE_SKY[k];
+      return `<div class="stats" style="display:flex;gap:6px;align-items:center"><span style="width:72px">${name}</span><span style="display:inline-block;height:9px;width:${Math.round((n / max) * 140)}px;background:rgb(${c.join(',')})"></span>${n}</div>`;
     }).join('');
     const hist = (m: Map<number, number>) => [...m.entries()].sort((a, c) => a[0] - c[0]).map(([k, n]) => `${k}: ${n}`).join(' · ');
     const deaths = new Map<string, number>();
@@ -500,10 +448,12 @@ export class ClimbView {
     const tiles = world.tileStats();
     const top = [...counts.entries()].sort((a, c) => c[1].n - a[1].n).slice(0, 6);
     const css = (c: number[]) => `rgb(${c.join(',')})`;
-    return `<div class="name">The Climb</div>
+    return `<div class="name">The Ring</div>
+      <div class="stats">seasons: the climates have turned ${world.seasonOffset()} of ${world.w} columns</div>
       <div class="stats">${living.length} alive · ${world.everLived()} ever lived · pace ${living.length ? (paceSum / living.length).toFixed(2) : '-'} avg</div>
       <div class="stats">upkeep in ${tiles.active} of ${tiles.total} tiles (only near life)</div>
-      <div class="name" style="margin-top:6px">by step</div>${bars}
+      <div class="name" style="margin-top:6px">by climate</div>${bars}
+      <div class="stats">by altitude: ${byL.map((n, k) => `${k}: ${n}`).join(' · ')}</div>
       <div class="stats" style="margin-top:6px"><span style="color:#ffb46e">armor</span> ${hist(arm)}</div>
       <div class="stats"><span style="color:#8cd2ff">insulation</span> ${hist(ins)}</div>
       <div class="stats">diet: plants ${plants} · <span style="color:#ff6b8b">meat ${meat}</span> · <span style="color:#e65ac8">both ${both}</span></div>

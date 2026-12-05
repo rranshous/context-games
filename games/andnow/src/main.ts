@@ -3,11 +3,11 @@ import { asciiBody, asciiMap, LETTERS, statusLine } from './sim/ascii';
 import { DIR_NAMES, GLYPH_DOCS, glyphOf } from './sim/glyphs';
 import { summarize } from './sim/match';
 import { parseWarrior, WarriorSpec } from './sim/warrior-file';
-import { applyDish, armorOf, bandOf } from './sim/dish';
+import { applyDish, armorOf, bandOf, climateOf } from './sim/dish';
 import { CONFIG, DEBRIS, RULES, World } from './sim/world';
 import { loadWorld } from './sim/save';
 import { BUNDLED } from './warriors';
-import { ClimbView } from './climb-view';
+import { RingView } from './ring-view';
 
 // Every warrior the viewer knows: bundled ones, plus evolved ones fetched at startup
 // from warriors/evolved/manifest.json (written by the evolver), named `evo:<name>`.
@@ -41,14 +41,14 @@ const params = new URLSearchParams(location.search);
 // Island survival (?island=1): the side-view sea with seals and sharks. It's a
 // dish too (same settings plus island ones), so it implies PETRI.
 const ISLAND = params.get('island') === '1';
-// The Climb (?climb=1): the tall world, up into air and down into water (also a dish).
-const CLIMB = params.get('climb') === '1';
-const PETRI = params.has('petri') || ISLAND || CLIMB;
+// The Ring (?ring=1): the wide world of climates that wrap round and turn (also a dish).
+const RING = params.get('ring') === '1';
+const PETRI = params.has('petri') || ISLAND || RING;
 if (PETRI) applyDish((k) => params.get(k));
 // No tick limit in the viewer: a match runs until one lineage is left (?ticks=N to judge
 // by body size at tick N, as the runners do).
 CONFIG.tickCap = Number(params.get('ticks')) || Infinity;
-const initial = (params.get('w') ?? (CLIMB ? 'climber,diver,hunter' : ISLAND ? 'amoeba,shark,shark' : PETRI ? 'amoeba' : 'evo:morph4-twitch,evo:amoeba-g')).split(',');
+const initial = (params.get('w') ?? (RING ? 'climber,diver,hunter' : ISLAND ? 'amoeba,shark,shark' : PETRI ? 'amoeba' : 'evo:morph4-twitch,evo:amoeba-g')).split(',');
 seedEl.value = params.get('seed') ?? '1';
 
 const pickersEl = $('pickers');
@@ -87,7 +87,7 @@ function newMatch(sources?: string[], seed?: number) {
   specs = srcs.map((s, i) => parseWarrior(s, `warrior${i + 1}`));
   world = new World(seed ?? (Number(seedEl.value) || 1), specs);
   seedEl.value = String(world.seed);
-  if (CLIMB) {
+  if (RING) {
     // A fixed viewport onto the tall world, plus the minimap strip beside it.
     const mini = $<HTMLCanvasElement>('minimap');
     // Phones (narrow screens) stack: the view across the full width with a slim strip beside
@@ -102,15 +102,15 @@ function newMatch(sources?: string[], seed?: number) {
     mini.style.right = `-${miniW + 8}px`;
     $('stage').style.marginRight = `${miniW + 10}px`;
     sizeTimeline();
-    if (!climbView) {
+    if (!ringView) {
       const cam = (params.get('cam') ?? '').split(',').map(Number);
-      climbView = new ClimbView(canvas, mini, () => world, () => render(), cam.length === 3 && cam.every(Number.isFinite) ? { x: cam[0], y: cam[1], zoom: cam[2] } : undefined);
-      climbView.glyphs = showGlyphsEl.checked;
-      climbView.ips = showIpEl.checked;
+      ringView = new RingView(canvas, mini, () => world, () => render(), cam.length === 3 && cam.every(Number.isFinite) ? { x: cam[0], y: cam[1], zoom: cam[2] } : undefined);
+      ringView.glyphs = showGlyphsEl.checked;
+      ringView.ips = showIpEl.checked;
       // Zoom buttons: around the view's middle, a step like the +/- keys.
       $('zoom').style.display = 'flex';
-      $('zoomIn').onclick = () => climbView?.zoomBy(1.25);
-      $('zoomOut').onclick = () => climbView?.zoomBy(0.8);
+      $('zoomIn').onclick = () => ringView?.zoomBy(1.25);
+      $('zoomOut').onclick = () => ringView?.zoomBy(0.8);
     }
     render();
     return;
@@ -126,7 +126,7 @@ function newMatch(sources?: string[], seed?: number) {
 $('reset').onclick = () => newMatch();
 $('petri').textContent = PETRI ? 'Back to matches' : 'Petri dish';
 $('island').onclick = () => { location.search = '?island=1'; };
-$('climb').onclick = () => { location.search = '?climb=1'; };
+$('ring').onclick = () => { location.search = '?ring=1'; };
 $('petri').onclick = () => { location.search = PETRI ? '' : '?petri=1&w=amoeba'; };
 dishEl.style.display = PETRI ? 'block' : 'none';
 playBtn.onclick = () => { seekTo = null; setPlaying(!playing); };
@@ -139,20 +139,19 @@ function shareUrl(): string {
   if (matchNames) q.set('w', matchNames.join(','));
   q.set('seed', String(world.seed));
   q.set('t', String(world.t));
-  // (cam y in the world's first rows, before any grew on above: loading moves it down by yShift)
-  if (CLIMB && climbView) q.set('cam', `${Math.round(climbView.cam.x)},${Math.round(climbView.cam.y - (world.yShift ?? 0))},${+climbView.cam.zoom.toFixed(2)}`);
+  if (RING && ringView) q.set('cam', `${Math.round(ringView.cam.x)},${Math.round(ringView.cam.y)},${+ringView.cam.zoom.toFixed(2)}`);
   // ?pick=<id>: the picked body (the link opens on it, picked and followed).
-  const pick = CLIMB ? climbView?.selected ?? null : null;
+  const pick = RING ? ringView?.selected ?? null : null;
   if (pick !== null) q.set('pick', String(pick)); else q.delete('pick');
   return `${location.origin}${location.pathname}?${q.toString().replace(/%3A/g, ':').replace(/%2C/g, ',').replace(/%2F/g, '/')}`;
 }
 function shareText(): string {
-  const url = shareUrl(), pick = CLIMB ? climbView?.selected ?? null : null;
+  const url = shareUrl(), pick = RING ? ringView?.selected ?? null : null;
   const living = world.living();
   const alive = PETRI ? `${living.length} warriors` : living.map((w) => `${w.name} ${w.cellCount}c`).join(', ');
   const end = world.result.over ? ` — over: ${world.result.reason}` : '';
   const picked = pick !== null ? `; picked: ${world.warrior(pick).name} (${world.warrior(pick).cellCount} cells)` : '';
-  if (CLIMB) return `andnow climb ${url}\ntick ${world.t}; ${living.length} alive${picked}`;
+  if (RING) return `andnow ring ${url}\ntick ${world.t}; ${living.length} alive${picked}`;
   return `andnow match ${url}\ntick ${world.t}; alive: ${alive || 'none'}${end}${matchNames ? '' : ' (warriors loaded from source: link has the seed only)'}`;
 }
 function copyText(text: string): boolean {
@@ -180,7 +179,7 @@ async function copyShare(el: HTMLElement, label: string, done = 'Copied!') {
 }
 $('share').onclick = () => copyShare($('share'), 'Copy link');
 $('step').onclick = () => { setPlaying(false); world.tick(); render(); };
-showIpEl.onchange = showGlyphsEl.onchange = () => { if (climbView) { climbView.glyphs = showGlyphsEl.checked; climbView.ips = showIpEl.checked; } render(); };
+showIpEl.onchange = showGlyphsEl.onchange = () => { if (ringView) { ringView.glyphs = showGlyphsEl.checked; ringView.ips = showIpEl.checked; } render(); };
 
 function setPlaying(p: boolean) {
   playing = p;
@@ -231,7 +230,7 @@ function frame(now: number) {
     }
     if (world.result.over) setPlaying(false);
   }
-  else if (seekTo === null && climbView?.gliding) render(); // (paused: let the camera finish gliding)
+  else if (seekTo === null && ringView?.gliding) render(); // (paused: let the camera finish gliding)
   requestAnimationFrame(frame);
 }
 
@@ -242,11 +241,11 @@ function color(id: number, l: number, a = 1) { return `hsl(${HUES[id % HUES.leng
 const TOXIN_TINT = ['#0e1117', '#1b1220', '#281427', '#36162c', '#451831', '#541a35'];
 const ARMOR_COLORS = ['#3b82f6', '#22c55e', '#eab308', '#f97316', '#ef4444', '#d946ef'];
 
-let climbView: ClimbView | null = null;
+let ringView: RingView | null = null;
 
 function render() {
   renderTimeline();
-  if (CLIMB && climbView) { climbView.render(); renderSide(); renderFinder(); return; }
+  if (RING && ringView) { ringView.render(); renderSide(); renderFinder(); return; }
   if (ISLAND) { renderIsland(); renderSide(); return; }
   const { w, h } = world;
   const glyphs = showGlyphsEl.checked && CELL >= 9;
@@ -388,7 +387,7 @@ function renderSide() {
       <div class="stack">stack [${wr.stack.slice(-12).join(' ')}]</div>
     </div>`;
   }).join('');
-  if (CLIMB && climbView) dishEl.innerHTML = climbView.panel(esc); else if (ISLAND) renderIslandPanel(); else if (PETRI) renderDish();
+  if (RING && ringView) dishEl.innerHTML = ringView.panel(esc); else if (ISLAND) renderIslandPanel(); else if (PETRI) renderDish();
   logEl.innerHTML = world.events.slice(-40).filter((e) => e.kind !== 'shed').map((e) =>
     `<div style="color:${e.who !== undefined ? color(world.warrior(e.who)?.lineage ?? e.who, 65) : '#e6edf3'}">t${e.t} ${esc(e.text)}</div>`).join('');
   logEl.scrollTop = logEl.scrollHeight;
@@ -479,7 +478,7 @@ function esc(s: string) { return s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0
 // Hover: what's in this cell.
 canvas.onmousemove = (ev) => {
   const r = canvas.getBoundingClientRect();
-  const [x, y] = CLIMB && climbView ? climbView.cellAt(ev.clientX - r.left, ev.clientY - r.top) : [Math.floor((ev.clientX - r.left) / CELL), Math.floor((ev.clientY - r.top) / CELL)];
+  const [x, y] = RING && ringView ? ringView.cellAt(ev.clientX - r.left, ev.clientY - r.top) : [Math.floor((ev.clientX - r.left) / CELL), Math.floor((ev.clientY - r.top) / CELL)];
   if (!world.inBounds(x, y)) { tip.style.display = 'none'; return; }
   const i = world.idx(x, y), o = world.ownerOf(i);
   let text = '';
@@ -488,18 +487,18 @@ canvas.onmousemove = (ev) => {
     text = `${o >= 0 ? world.warrior(o).name : 'debris'}  '${g}'  ${GLYPH_DOCS[g] ?? (g >= '0' && g <= '9' ? `push ${g}` : '')}`;
   } else if (world.resource[i]) text = ISLAND ? (world.resource[i] === 1 ? 'kelp (seals eat it)' : 'plankton (speed)') : world.resource[i] === 1 ? 'size pickup' : 'speed pickup';
   if (o >= 0 && ISLAND) text = `${world.warrior(o).realm ? 'shark' : 'seal'} ${text}`;
-  if (CLIMB) {
-    const n = world.board.step?.[i] ?? 0;
+  if (RING) {
+    const nI = world.needI(i), nK = world.needK(i);
     if (world.resource[i]) text = `plant ×${(world.richness(i) * world.ripe.get(i)).toFixed(0)} food (ripeness ${world.ripe.get(i).toFixed(1)})`;
     const t = o >= 0 ? world.warrior(o).traits : undefined;
     if (t) text += `\narmor ${t.armor} · insulation ${t.insulation} · bite ${t.bite} · pace ${t.pace.toFixed(2)} · eats ${t.plants && t.meat ? 'both' : t.meat ? 'meat' : t.plants ? 'plants' : 'nothing'}\nmax size ${Math.floor(world.warrior(o).maxSize)} · ${genomeOfCell(o)}`;
-    text = `${text ? text + '\n' : ''}step ${n > 0 ? '+' + n : n}${world.board.terrain[i] ? ' · rock' : ''}`;
+    text = `${text ? text + '\n' : ''}${climateOf(world, i % world.w)}, altitude ${world.board.ring!.alt[(i / world.w) | 0]} · needs ${nI} insulation, ${nK} armor${world.board.terrain[i] ? ' · rock' : ''}`;
   }
   if (!text) { tip.style.display = 'none'; return; }
   tip.textContent = text;
   tip.style.display = 'block';
-  tip.style.left = `${CLIMB ? ev.clientX - r.left + 14 : x * CELL + CELL + 4}px`;
-  tip.style.top = `${CLIMB ? ev.clientY - r.top + 14 : y * CELL + CELL + 4}px`;
+  tip.style.left = `${RING ? ev.clientX - r.left + 14 : x * CELL + CELL + 4}px`;
+  tip.style.top = `${RING ? ev.clientY - r.top + 14 : y * CELL + CELL + 4}px`;
 };
 canvas.onmouseleave = () => { tip.style.display = 'none'; };
 
@@ -572,7 +571,7 @@ async function seek(target: number, then?: () => void) {
   target = Math.max(0, Math.floor(target));
   // (Going back from the live end, by hand or a link, stops keeping up.)
   if (bake && !liveLoading && target < bake.marks[bake.marks.length - 1].t) liveEl.checked = false;
-  const follow = climbView?.follow ?? null;
+  const follow = ringView?.follow ?? null;
   if (bake) {
     let m: Mark | undefined;
     for (const k of bake.marks) if (k.t <= target && k.file) m = k; // (thinned marks have no file)
@@ -583,7 +582,7 @@ async function seek(target: number, then?: () => void) {
       CONFIG.tickCap = Number(params.get('ticks')) || Infinity;
     }
   } else if (world.t > target) newMatch();
-  if (climbView) climbView.follow = follow; // (same ids in the same run: keep following)
+  if (ringView) ringView.follow = follow; // (same ids in the same run: keep following)
   seekTo = target;
   afterSeek = then ?? null;
   rateTick = Infinity; // (a jump isn't a speed: restart the ticks/s reading)
@@ -667,12 +666,12 @@ function renderFinder() {
   for (const w of world.living()) if (!big || w.cellCount > big.cells) big = { id: w.id, cells: w.cellCount };
   let ever: Mark | null = null;
   for (const m of bake?.marks ?? []) if (m.biggest && (!ever || m.biggest.cells > ever.biggest!.cells)) ever = m;
-  const following = climbView?.follow ?? null;
+  const following = ringView?.follow ?? null;
   const html = [
     big ? `<div>biggest now: ${big.cells} cells, ${esc(world.warrior(big.id).name)} · ${following === big.id ? 'following · <a data-unfollow="1">stop</a>' : `<a data-follow="${big.id}">follow it</a>`} <span style="color:#6e7681">(key B)</span></div>` : '',
     ever ? `<div>biggest in this run: ${ever.biggest!.cells} cells at tick ${ever.t} · <a data-ever="${ever.t}">go see it</a></div>` : '',
-    climbView?.selected != null ? `<div>picked: ${world.warrior(climbView.selected).cellCount} cells, ${esc(world.warrior(climbView.selected).name)} · ${climbView.selected === following ? 'following · <a data-unfollow="1">stop</a> · ' : `<a data-follow="${climbView.selected}">follow it</a> · `}<a data-copy="1">copy link</a> · <a data-unpick="1">let go</a></div>` : '',
-    following !== null && following !== big?.id && following !== climbView?.selected ? `<div>following ${esc(world.warrior(following)?.name ?? '')} · <a data-unfollow="1">stop</a></div>` : '',
+    ringView?.selected != null ? `<div>picked: ${world.warrior(ringView.selected).cellCount} cells, ${esc(world.warrior(ringView.selected).name)} · ${ringView.selected === following ? 'following · <a data-unfollow="1">stop</a> · ' : `<a data-follow="${ringView.selected}">follow it</a> · `}<a data-copy="1">copy link</a> · <a data-unpick="1">let go</a></div>` : '',
+    following !== null && following !== big?.id && following !== ringView?.selected ? `<div>following ${esc(world.warrior(following)?.name ?? '')} · <a data-unfollow="1">stop</a></div>` : '',
   ].join('');
   if (finderEl.innerHTML !== html) finderEl.innerHTML = html;
 }
@@ -680,19 +679,19 @@ function renderFinder() {
 function followBiggest() {
   let big: { id: number; cells: number } | null = null;
   for (const w of world.living()) if (!big || w.cellCount > big.cells) big = { id: w.id, cells: w.cellCount };
-  if (big && climbView) climbView.focus(big.id);
+  if (big && ringView) ringView.focus(big.id);
 }
 
 finderEl.onclick = (e) => {
   const a = (e.target as HTMLElement).closest('a');
-  if (!a || !climbView) return;
-  if (a.dataset.follow) climbView.focus(Number(a.dataset.follow));
-  else if (a.dataset.unfollow) { climbView.follow = null; render(); }
-  else if (a.dataset.unpick) { climbView.selected = null; render(); }
+  if (!a || !ringView) return;
+  if (a.dataset.follow) ringView.focus(Number(a.dataset.follow));
+  else if (a.dataset.unfollow) { ringView.follow = null; render(); }
+  else if (a.dataset.unpick) { ringView.selected = null; render(); }
   else if (a.dataset.copy) void copyShare(a, 'copy link', 'copied!');
   else if (a.dataset.ever) {
     const m = bake!.marks.find((k) => k.t === Number(a.dataset.ever))!;
-    void seek(m.t, () => climbView!.focus(m.biggest!.id));
+    void seek(m.t, () => ringView!.focus(m.biggest!.id));
   }
 };
 window.addEventListener('keydown', (e) => {
@@ -778,7 +777,7 @@ const explorer = {
   ready: Promise.resolve() as Promise<void>,
   get world() { return world; },
   /** Climb: the camera (cell coords of the view's top-left, zoom) and who it follows. */
-  get view() { return climbView ? { ...climbView.cam, follow: climbView.follow, selected: climbView.selected } : null; },
+  get view() { return ringView ? { ...ringView.cam, follow: ringView.follow, selected: ringView.selected } : null; },
 };
 (window as unknown as { explorer: typeof explorer }).explorer = explorer;
 
@@ -793,6 +792,6 @@ explorer.ready = loadEvolved().then(async () => {
   // A bake opened without ?t starts at its latest checkpoint (the live end), not tick 0.
   const t = params.has('t') ? Number(params.get('t')) || 0 : bake ? bake.marks[bake.marks.length - 1].t : 0;
   // ?pick=<id>: open on that body, picked and followed (if it's alive at that tick).
-  const pickBody = () => { const id = Number(params.get('pick')); if (params.has('pick') && climbView && world.warrior(id)?.alive) climbView.focus(id); };
+  const pickBody = () => { const id = Number(params.get('pick')); if (params.has('pick') && ringView && world.warrior(id)?.alive) ringView.focus(id); };
   if (t) await seek(t, pickBody); else pickBody();
 });
