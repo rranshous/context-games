@@ -3307,3 +3307,12 @@ Robby: try option 2 (hunters that can graze), then each option in turn. Three tr
   - **graze=1 (food never depletes):** ~1,500–1,650 alive through 50k, three times the baseline. Then a steady fall to ~650 by 100k as the seasons push in. Climbers thrive (~1,200 at 10k–50k), so depletion was what starved them. Divers settled Scorched's edge once it arrived (31–52 from 65k on): the frontier came to them.
   - **season=0 (still):** no collapse. It holds 480–980 to 100k, with divers the majority and climbers fading (28 at 100k).
   - **Read:** both pressures are real. Depletion cuts the carrying capacity to a third, and the turning climate drives the decline after ~50k. With both on, nothing is left by 100k.
+- **More variants (seed 1, 100k, spread):**
+
+  | variant | 10k | 30k | 50k | 70k | 100k |
+  |---|---:|---:|---:|---:|---:|
+  | recover=5000 | 980 | 936 | 661 | 438 | 176 |
+  | graze=0.9 | 1,280 | 914 | 710 | 413 | 346 |
+  | seals=200 | 873 | 757 | 369 | 218 | 54 |
+
+  Gentler depletion raises the early peak, but every variant still declines once the seasons press in. A denser start doesn't help (seals=200 is the worst of the three). graze=0.9 keeps a few divers on Scorched's edge (3–18 from 40k). Next: a 32-bin map of bodies, plants and climate round the ring every 25k, to see whether the populations follow Temperate as it moves.
