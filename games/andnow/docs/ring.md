@@ -31,6 +31,8 @@ The Climb answered what it could. Each run ended up with one lineage. Frontiers 
 
 ## Seasons
 
+**Default since 2026-12-05: tides alone** (`season=0&tide=300&tideperiod=200000`). In the seed-1 trials, a steady turn wiped out every variant by about 100k ticks: the founders can't migrate, so the heat crosses them. Tides let a crash and a recovery happen, and in seed 1 the survivors climbed into the air and a predator boom followed. `bake.sh` spells the settings out in the query, so every run describes itself. The steady turn below is still there (`season`), and it adds to the tides.
+
 The whole climate pattern turns around the ring toward +x: the offset is `floor(t / season) mod w`, one column every 250 ticks (`season`; 0 holds it still), so a full turn of the default ring takes 1,024,000 ticks. A fixed spot sees the climate to its west arrive: the founders' Temperate middle first feels Scorched's graded edge after about 53,000 ticks (need 1 by about 68,000; Scorched reaches the start's middle by about 105,000). A climate's 1,024-column quarter passes over a spot in about 256,000 ticks. Altitude doesn't move.
 
 **Tides** (`tide`, `tideperiod`; off by default): the pattern also sways `tide` columns each way and back every `tideperiod` ticks, as an integer triangle wave added to the season's turn. `season=0&tide=300` gives tides alone: an edge sweeps 600 columns and comes back, so a population can survive by adapting in place or by waiting out the bad half, without having to migrate.

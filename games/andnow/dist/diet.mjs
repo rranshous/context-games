@@ -860,9 +860,9 @@ var CONFIG = {
   // ring: Scorched's armor need
   edge: 300,
   // ring: graded edge between climates, in columns (at most a quarter of a climate)
-  season: 250,
-  // ring: ticks for the climate pattern to turn one column (0: still)
-  tide: 0,
+  season: 0,
+  // ring: ticks for the climate pattern to turn one column (0: still; the default is tides alone)
+  tide: 300,
   // ring: tides, the climate pattern sways this many columns each way (0: none; adds to the season's turn)…
   tidePeriod: 2e5,
   // …and back again every this many ticks

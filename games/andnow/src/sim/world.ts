@@ -209,8 +209,8 @@ export const CONFIG = {
   cold: 4,              // ring: Frozen's insulation need (its interior; graded across its edges)
   heat: 4,              // ring: Scorched's armor need
   edge: 300,            // ring: graded edge between climates, in columns (at most a quarter of a climate)
-  season: 250,          // ring: ticks for the climate pattern to turn one column (0: still)
-  tide: 0,              // ring: tides, the climate pattern sways this many columns each way (0: none; adds to the season's turn)…
+  season: 0,            // ring: ticks for the climate pattern to turn one column (0: still; the default is tides alone)
+  tide: 300,            // ring: tides, the climate pattern sways this many columns each way (0: none; adds to the season's turn)…
   tidePeriod: 200000,   // …and back again every this many ticks
   graze: 0.7,           // ring: eating a plant multiplies its spot's fertility by this…
   recover: 20000,       // …and it recovers toward 1 with this time constant (ticks)
