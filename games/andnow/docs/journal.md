@@ -3303,3 +3303,7 @@ Robby: try option 2 (hunters that can graze), then each option in turn. Three tr
 - **Omnivore hunter:** dead by 10k, the same as meat-only, so grazing didn't save it. Divers held 2–5 bodies in Scorched from 30k to 75k.
 - **Gentler:** the only real breakout. Divers settled Scorched's edge, 15–64 bodies from 5k to 95k, and the population peaked at 850 at 20k.
 - **All three:** climbers died out (35k–55k). Divers were the last left. The population fell steadily, which points at something shared rather than at the founders: likely the depleting food (eaten spots drop to f 0.05, a 20× slower regrow, recovering over about 20k), or the season bringing Scorched's edge onto the start (offset 400 by 100k). Next: two checks to separate them, graze=1 (no depletion) and season=0 (still).
+- **Diagnostics (seed 1, 100k, spread start):**
+  - **graze=1 (food never depletes):** ~1,500–1,650 alive through 50k, three times the baseline. Then a steady fall to ~650 by 100k as the seasons push in. Climbers thrive (~1,200 at 10k–50k), so depletion was what starved them. Divers settled Scorched's edge once it arrived (31–52 from 65k on): the frontier came to them.
+  - **season=0 (still):** no collapse. It holds 480–980 to 100k, with divers the majority and climbers fading (28 at 100k).
+  - **Read:** both pressures are real. Depletion cuts the carrying capacity to a third, and the turning climate drives the decline after ~50k. With both on, nothing is left by 100k.
