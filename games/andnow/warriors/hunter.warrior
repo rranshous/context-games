@@ -1,6 +1,7 @@
 name: Hunter
+start: spread
 # The hunter, kraken stock: big and slow (a row of fat), one armor (K) (the Climb's step -1,
-# the Ring's first level of Scorched). B gives it a taste for
+# the Ring's first level of Scorched). On the Ring its copies start spread round the whole ring. B gives it a taste for
 # meat (its single C collects dead cells, not plants). Head for the nearest warrior (2 S),
 # bite the nearest foreign cell (B), head for the nearest dead cell (3 S), divide.
 ---

@@ -1253,21 +1253,32 @@ export class World {
       const room = this.board.starts[0];
       for (let n = 0, tries = 0; n < CONFIG.seals && tries < CONFIG.seals * 50; tries++) {
         const bay = this.board.starts[1], x0 = bay ? bay.x + bay.w + 2 : 0; // (not in the sharks' walled bay)
+        if (CONFIG.ring && f.spec.start === 'spread') { // (the Ring: `start: spread`, copies evenly round the ring, on the ground)
+          const ox = Math.floor((n + this.rng()) * this.w / CONFIG.seals), g = this.board.ring!.ground;
+          let top = this.h; for (const c of f.spec.cells) top = Math.min(top, g[this.wx(ox + c.x)]);
+          const oy = top - f.spec.height - Math.floor(this.rng() * 4);
+          if (this.seed1(f, ox, oy)) n++;
+          continue;
+        }
         const ox = CONFIG.ring ? room.x + Math.floor(this.rng() * Math.max(1, room.w - f.spec.width)) : x0 + Math.floor(this.rng() * (this.w - 1 - x0 - f.spec.width));
         const oy = CONFIG.ring ? room.y + Math.floor(this.rng() * Math.max(1, room.h - f.spec.height)) : S + Math.floor(this.rng() * Math.max(1, calm - S - f.spec.height));
-        if (!f.spec.cells.every((c) => this.isFree(ox + c.x, oy + c.y))) continue;
-        const ipx = this.wx(ox + f.spec.ip.x), zone = this.zoneOf(ipx), id = this.nextId(zone);
-        const wr: Warrior = shaped({
-          ...f, id, zone, gen: 1, parent: f.id, name: this.childName(f.lineage, id), ipX: ipx, ipY: oy + f.spec.ip.y, ox: ipx, oy: oy + f.spec.ip.y,
-          stack: [], cellCount: 0, executed: 0, roomsSeen: new Set(),
-          stats: { collected: 0, bombHits: 0, poisonWrites: 0, kills: 0, selfWrites: 0, grows: 0, swaps: 0, flows: 0, oozes: 0, squeezed: 0, rooms: 0 },
-        });
-        if (CONFIG.lifespan > 0) wr.diesAt = Math.floor(this.lifeOf(0) * (0.5 + this.rng()));
-        this.enroll(wr);
-        for (const c of f.spec.cells) { const i = this.idx(ox + c.x, oy + c.y); this.setOwner(i, id); this.code[i] = c.code; wr.cellCount++; }
-        n++;
+        if (this.seed1(f, ox, oy)) n++;
       }
     }
+  }
+  /** settle(): one copy of founder `f` at (ox, oy), if it fits. */
+  private seed1(f: Warrior, ox: number, oy: number): boolean {
+    if (!f.spec.cells.every((c) => this.isFree(ox + c.x, oy + c.y))) return false;
+    const ipx = this.wx(ox + f.spec.ip.x), zone = this.zoneOf(ipx), id = this.nextId(zone);
+    const wr: Warrior = shaped({
+      ...f, id, zone, gen: 1, parent: f.id, name: this.childName(f.lineage, id), ipX: ipx, ipY: oy + f.spec.ip.y, ox: ipx, oy: oy + f.spec.ip.y,
+      stack: [], cellCount: 0, executed: 0, roomsSeen: new Set(),
+      stats: { collected: 0, bombHits: 0, poisonWrites: 0, kills: 0, selfWrites: 0, grows: 0, swaps: 0, flows: 0, oozes: 0, squeezed: 0, rooms: 0 },
+    });
+    if (CONFIG.lifespan > 0) wr.diesAt = Math.floor(this.lifeOf(0) * (0.5 + this.rng()));
+    this.enroll(wr);
+    for (const c of f.spec.cells) { const i = this.idx(ox + c.x, oy + c.y); this.setOwner(i, id); this.code[i] = c.code; wr.cellCount++; }
+    return true;
   }
 
   /**

@@ -1,4 +1,5 @@
 name: Climber
+start: spread
 # The cold grazer: the petri founder (collect, head for the nearest plant, move, divide)
 # with an insulation cell (I) off its code row, so it can live one level of cold up (the
 # Climb's step +1, the Ring's first level of Frozen or altitude), and copy errors on the fat can add more.

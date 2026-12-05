@@ -3282,3 +3282,9 @@ A read-only review of the wrap (world.ts, board.ts, save, ringtest) found world.
 - **asciiBody (the explorer's `body(id)`)** took min/max of raw x, so a body straddling the seam rendered 4096 columns wide. It now measures x relative to the first cell with `dxw`.
 - ring.md's season timing: Scorched's edge is first felt at the start after about 53k ticks, need 1 by about 68k, and the middle of the start by about 105k (not "about 90k").
 - Left alone: `fertility()` uses Math.exp, which isn't guaranteed bit-identical across JS engines. It only matters if ring runs are ever farmed to non-V8 browsers.
+
+### The Ring: founders spread round the ring (2026-12-05)
+- With the hunter starting among the grazers, its bites cut the climber's C off and many early bodies couldn't eat. Robby: sprinkle the hunters across the ring. New warrior header `start: spread` (the Ring only): `settle()` puts the founder's `seals` copies evenly round the ring, on the ground (the column's `ground` row), each at a random spot within its 1/seals share of the circumference. The gen-0 founder itself still starts in Temperate.
+- **Hunters alone spread (seed 1, 40k):** all 40 copies starved by 10k. Meat only, and nothing to eat where they landed. Grazers did better without them: ~800 alive against ~430 with the hunters among them.
+- Robby then: populate the whole ring with everything. Climber and diver now `start: spread` too. **Seed 1, 40k:** 123 at t0 (about 10 of each founder per climate). By 5k there were 725: Frozen and Scorched were empty at once (one point of protection against four), Barren held 146 but was down to 9 by 10k, and every hunter was gone by 10k. Then everyone was back in Temperate, falling: 454 at 10k, ~410 at 30k, 312 at 40k, with the climbers falling fastest (73).
+- Ring golden re-recorded (the starts changed).

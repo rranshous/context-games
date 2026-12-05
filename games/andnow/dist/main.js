@@ -2086,38 +2086,50 @@ var World = class {
       const room = this.board.starts[0];
       for (let n = 0, tries = 0; n < CONFIG.seals && tries < CONFIG.seals * 50; tries++) {
         const bay = this.board.starts[1], x0 = bay ? bay.x + bay.w + 2 : 0;
+        if (CONFIG.ring && f.spec.start === "spread") {
+          const ox2 = Math.floor((n + this.rng()) * this.w / CONFIG.seals), g = this.board.ring.ground;
+          let top = this.h;
+          for (const c of f.spec.cells) top = Math.min(top, g[this.wx(ox2 + c.x)]);
+          const oy2 = top - f.spec.height - Math.floor(this.rng() * 4);
+          if (this.seed1(f, ox2, oy2)) n++;
+          continue;
+        }
         const ox = CONFIG.ring ? room.x + Math.floor(this.rng() * Math.max(1, room.w - f.spec.width)) : x0 + Math.floor(this.rng() * (this.w - 1 - x0 - f.spec.width));
         const oy = CONFIG.ring ? room.y + Math.floor(this.rng() * Math.max(1, room.h - f.spec.height)) : S + Math.floor(this.rng() * Math.max(1, calm - S - f.spec.height));
-        if (!f.spec.cells.every((c) => this.isFree(ox + c.x, oy + c.y))) continue;
-        const ipx = this.wx(ox + f.spec.ip.x), zone = this.zoneOf(ipx), id = this.nextId(zone);
-        const wr = shaped({
-          ...f,
-          id,
-          zone,
-          gen: 1,
-          parent: f.id,
-          name: this.childName(f.lineage, id),
-          ipX: ipx,
-          ipY: oy + f.spec.ip.y,
-          ox: ipx,
-          oy: oy + f.spec.ip.y,
-          stack: [],
-          cellCount: 0,
-          executed: 0,
-          roomsSeen: /* @__PURE__ */ new Set(),
-          stats: { collected: 0, bombHits: 0, poisonWrites: 0, kills: 0, selfWrites: 0, grows: 0, swaps: 0, flows: 0, oozes: 0, squeezed: 0, rooms: 0 }
-        });
-        if (CONFIG.lifespan > 0) wr.diesAt = Math.floor(this.lifeOf(0) * (0.5 + this.rng()));
-        this.enroll(wr);
-        for (const c of f.spec.cells) {
-          const i = this.idx(ox + c.x, oy + c.y);
-          this.setOwner(i, id);
-          this.code[i] = c.code;
-          wr.cellCount++;
-        }
-        n++;
+        if (this.seed1(f, ox, oy)) n++;
       }
     }
+  }
+  /** settle(): one copy of founder `f` at (ox, oy), if it fits. */
+  seed1(f, ox, oy) {
+    if (!f.spec.cells.every((c) => this.isFree(ox + c.x, oy + c.y))) return false;
+    const ipx = this.wx(ox + f.spec.ip.x), zone = this.zoneOf(ipx), id = this.nextId(zone);
+    const wr = shaped({
+      ...f,
+      id,
+      zone,
+      gen: 1,
+      parent: f.id,
+      name: this.childName(f.lineage, id),
+      ipX: ipx,
+      ipY: oy + f.spec.ip.y,
+      ox: ipx,
+      oy: oy + f.spec.ip.y,
+      stack: [],
+      cellCount: 0,
+      executed: 0,
+      roomsSeen: /* @__PURE__ */ new Set(),
+      stats: { collected: 0, bombHits: 0, poisonWrites: 0, kills: 0, selfWrites: 0, grows: 0, swaps: 0, flows: 0, oozes: 0, squeezed: 0, rooms: 0 }
+    });
+    if (CONFIG.lifespan > 0) wr.diesAt = Math.floor(this.lifeOf(0) * (0.5 + this.rng()));
+    this.enroll(wr);
+    for (const c of f.spec.cells) {
+      const i = this.idx(ox + c.x, oy + c.y);
+      this.setOwner(i, id);
+      this.code[i] = c.code;
+      wr.cellCount++;
+    }
+    return true;
   }
   /**
    * Island survival: a body's pace, from what it's made of. Move cells (M) quicken it; mass
@@ -3376,7 +3388,7 @@ function parseWarrior(text, fallbackName = "warrior") {
   }
   const dir = header.dir ? DIR_NAMES.indexOf(header.dir.toUpperCase()) : 0;
   if (dir < 0) throw new Error(`${fallbackName}: bad dir '${header.dir}'`);
-  return { name: header.name || fallbackName, dir, ip, cells, width, height: grid.length, source: text, realm: header.realm };
+  return { name: header.name || fallbackName, dir, ip, cells, width, height: grid.length, source: text, realm: header.realm, start: header.start };
 }
 
 // src/sim/dish.ts
@@ -3658,16 +3670,16 @@ var amoeba_default = "name: Amoeba\n# The petri dish founder: a Gatherer (collec
 var bomber_default = "name: Bomber\n# Like the Stalker, but bombs at range instead of poisoning by touch.\n# Found an enemy (top row): bomb it (fails quietly if out of range), step toward it.\n# Nothing in sight (bottom row): keep wandering; turn right when blocked.\nip: 0 1\n---\nv   >ooBT\\$:M\n>C2S|\n^   >$$:Me!+\n";
 
 // warriors/climber.warrior
-var climber_default = "name: Climber\n# The cold grazer: the petri founder (collect, head for the nearest plant, move, divide)\n# with an insulation cell (I) off its code row, so it can live one level of cold up (the\n# Climb's step +1, the Ring's first level of Frozen or altitude), and copy errors on the fat can add more.\n---\nC6S$TMD\n .I.\n";
+var climber_default = "name: Climber\nstart: spread\n# The cold grazer: the petri founder (collect, head for the nearest plant, move, divide)\n# with an insulation cell (I) off its code row, so it can live one level of cold up (the\n# Climb's step +1, the Ring's first level of Frozen or altitude), and copy errors on the fat can add more.\n---\nC6S$TMD\n .I.\n";
 
 // warriors/diver.warrior
-var diver_default = "name: Diver\n# The armored grazer: the petri founder with an armor cell (K) off its code row, so it can\n# live one level of armor need in (the Climb's step -1, the Ring's first level of Scorched),\n# and copy errors on the fat can add more.\n---\nC6S$TMD\n .K.\n";
+var diver_default = "name: Diver\nstart: spread\n# The armored grazer: the petri founder with an armor cell (K) off its code row, so it can\n# live one level of armor need in (the Climb's step -1, the Ring's first level of Scorched),\n# and copy errors on the fat can add more.\n---\nC6S$TMD\n .K.\n";
 
 // warriors/gatherer.warrior
 var gatherer_default = "name: Gatherer\n# One row, so the IP just loops along it forever (the row wraps within the body).\n# Collect anything touching me; find the nearest visible resource; head toward it\n# (TOWARD of 0,0 is a random direction, so with nothing in sight it wanders).\n---\nC6S$TM\n";
 
 // warriors/hunter.warrior
-var hunter_default = "name: Hunter\n# The hunter, kraken stock: big and slow (a row of fat), one armor (K) (the Climb's step -1,\n# the Ring's first level of Scorched). B gives it a taste for\n# meat (its single C collects dead cells, not plants). Head for the nearest warrior (2 S),\n# bite the nearest foreign cell (B), head for the nearest dead cell (3 S), divide.\n---\nC2S$TMB3S$TMD\n......K......\n";
+var hunter_default = "name: Hunter\nstart: spread\n# The hunter, kraken stock: big and slow (a row of fat), one armor (K) (the Climb's step -1,\n# the Ring's first level of Scorched). On the Ring its copies start spread round the whole ring. B gives it a taste for\n# meat (its single C collects dead cells, not plants). Head for the nearest warrior (2 S),\n# bite the nearest foreign cell (B), head for the nearest dead cell (3 S), divide.\n---\nC2S$TMB3S$TMD\n......K......\n";
 
 // warriors/roamer.warrior
 var roamer_default = "name: Roamer\n# A gatherer with a memory: the wander direction lives at the bottom of the stack.\n# Found a resource (top row): head toward it, and adopt that as the wander direction.\n# Nothing in sight (bottom row): keep going the same way; turn right when blocked.\nip: 0 1\n---\nv   >T\\$:M\n>C6S|\n^   >$$:Me!+\n";

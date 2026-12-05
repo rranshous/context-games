@@ -2202,38 +2202,50 @@ var World = class {
       const room = this.board.starts[0];
       for (let n = 0, tries = 0; n < CONFIG.seals && tries < CONFIG.seals * 50; tries++) {
         const bay = this.board.starts[1], x0 = bay ? bay.x + bay.w + 2 : 0;
+        if (CONFIG.ring && f.spec.start === "spread") {
+          const ox2 = Math.floor((n + this.rng()) * this.w / CONFIG.seals), g = this.board.ring.ground;
+          let top = this.h;
+          for (const c of f.spec.cells) top = Math.min(top, g[this.wx(ox2 + c.x)]);
+          const oy2 = top - f.spec.height - Math.floor(this.rng() * 4);
+          if (this.seed1(f, ox2, oy2)) n++;
+          continue;
+        }
         const ox = CONFIG.ring ? room.x + Math.floor(this.rng() * Math.max(1, room.w - f.spec.width)) : x0 + Math.floor(this.rng() * (this.w - 1 - x0 - f.spec.width));
         const oy = CONFIG.ring ? room.y + Math.floor(this.rng() * Math.max(1, room.h - f.spec.height)) : S + Math.floor(this.rng() * Math.max(1, calm - S - f.spec.height));
-        if (!f.spec.cells.every((c) => this.isFree(ox + c.x, oy + c.y))) continue;
-        const ipx = this.wx(ox + f.spec.ip.x), zone = this.zoneOf(ipx), id = this.nextId(zone);
-        const wr = shaped({
-          ...f,
-          id,
-          zone,
-          gen: 1,
-          parent: f.id,
-          name: this.childName(f.lineage, id),
-          ipX: ipx,
-          ipY: oy + f.spec.ip.y,
-          ox: ipx,
-          oy: oy + f.spec.ip.y,
-          stack: [],
-          cellCount: 0,
-          executed: 0,
-          roomsSeen: /* @__PURE__ */ new Set(),
-          stats: { collected: 0, bombHits: 0, poisonWrites: 0, kills: 0, selfWrites: 0, grows: 0, swaps: 0, flows: 0, oozes: 0, squeezed: 0, rooms: 0 }
-        });
-        if (CONFIG.lifespan > 0) wr.diesAt = Math.floor(this.lifeOf(0) * (0.5 + this.rng()));
-        this.enroll(wr);
-        for (const c of f.spec.cells) {
-          const i = this.idx(ox + c.x, oy + c.y);
-          this.setOwner(i, id);
-          this.code[i] = c.code;
-          wr.cellCount++;
-        }
-        n++;
+        if (this.seed1(f, ox, oy)) n++;
       }
     }
+  }
+  /** settle(): one copy of founder `f` at (ox, oy), if it fits. */
+  seed1(f, ox, oy) {
+    if (!f.spec.cells.every((c) => this.isFree(ox + c.x, oy + c.y))) return false;
+    const ipx = this.wx(ox + f.spec.ip.x), zone = this.zoneOf(ipx), id = this.nextId(zone);
+    const wr = shaped({
+      ...f,
+      id,
+      zone,
+      gen: 1,
+      parent: f.id,
+      name: this.childName(f.lineage, id),
+      ipX: ipx,
+      ipY: oy + f.spec.ip.y,
+      ox: ipx,
+      oy: oy + f.spec.ip.y,
+      stack: [],
+      cellCount: 0,
+      executed: 0,
+      roomsSeen: /* @__PURE__ */ new Set(),
+      stats: { collected: 0, bombHits: 0, poisonWrites: 0, kills: 0, selfWrites: 0, grows: 0, swaps: 0, flows: 0, oozes: 0, squeezed: 0, rooms: 0 }
+    });
+    if (CONFIG.lifespan > 0) wr.diesAt = Math.floor(this.lifeOf(0) * (0.5 + this.rng()));
+    this.enroll(wr);
+    for (const c of f.spec.cells) {
+      const i = this.idx(ox + c.x, oy + c.y);
+      this.setOwner(i, id);
+      this.code[i] = c.code;
+      wr.cellCount++;
+    }
+    return true;
   }
   /**
    * Island survival: a body's pace, from what it's made of. Move cells (M) quicken it; mass
@@ -3456,7 +3468,7 @@ function parseWarrior(text, fallbackName = "warrior") {
   }
   const dir = header.dir ? DIR_NAMES.indexOf(header.dir.toUpperCase()) : 0;
   if (dir < 0) throw new Error(`${fallbackName}: bad dir '${header.dir}'`);
-  return { name: header.name || fallbackName, dir, ip, cells, width, height: grid.length, source: text, realm: header.realm };
+  return { name: header.name || fallbackName, dir, ip, cells, width, height: grid.length, source: text, realm: header.realm, start: header.start };
 }
 
 // src/ga/job.ts
