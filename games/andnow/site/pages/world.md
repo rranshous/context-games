@@ -10,6 +10,8 @@ description: The Climb is a tower of horizontal steps. What each step costs a cr
 
 <p class="lede">The Climb is two thousand cells wide and has no top or bottom. It is cut into horizontal bands called steps. Step 0 is a thin strip of sea level, twenty rows deep. Above it is air, below it is water, and every step out is taller, richer, colder or deeper, and more expensive to live in than the one before.</p>
 
+The layout borrows from the MEGA-plate experiment, where bacteria crossed bands of rising antibiotic one breakthrough at a time (see [about](/about/)).
+
 <figure>
 <img src="/img/sky.png" alt="A wide view of the upper steps, dense with small creatures">
 <figcaption>The upper steps of a crowded run. Each pixel is one cell.</figcaption>
