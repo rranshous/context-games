@@ -699,7 +699,9 @@ export class RingView {
     }).join('');
     const html = `<div class="name">The Ring</div>
       <div class="stats">tick ${world.t} · ${living.length} alive · ${world.everLived()} ever lived · pace ${living.length ? (paceSum / living.length).toFixed(2) : '-'} avg</div>
-      <div class="stats" title="the climates turn toward +x, one column every ${CONFIG.season} ticks">season: turned ${s.offset} of ${world.w} columns${turn ? ` (${((world.t % turn) / turn * 100).toFixed(1)}% of a turn)` : ' (still)'}</div>
+      <div class="stats" title="${CONFIG.tide > 0 ? `tides: the climates sway ${CONFIG.tide} columns each way and back every ${CONFIG.tidePeriod} ticks` : ''}${CONFIG.tide > 0 && CONFIG.season > 0 ? '; ' : ''}${CONFIG.season > 0 ? `the climates turn toward +x, one column every ${CONFIG.season} ticks` : ''}">${CONFIG.tide > 0 && !turn
+        ? `tide: ${s.offset > world.w / 2 ? s.offset - world.w : s.offset} columns (of ±${CONFIG.tide}), ${((world.t % CONFIG.tidePeriod) / CONFIG.tidePeriod * 100).toFixed(0)}% through a ${CONFIG.tidePeriod.toLocaleString()}-tick cycle`
+        : `season: turned ${s.offset} of ${world.w} columns${turn ? ` (${((world.t % turn) / turn * 100).toFixed(1)}% of a turn)` : ' (still)'}`}</div>
       <div class="stats">plants: ${s.plants.standing} standing of ${s.plants.spots} spots · fertility ${s.plants.fertility.toFixed(2)} avg</div>
       <div class="stats">upkeep in ${tiles.active} of ${tiles.total} tiles (only near life)</div>
       <div class="name" style="margin-top:6px">where they live <span class="stats" style="font-weight:normal">(climate × altitude, by IP)</span></div>${grid}
