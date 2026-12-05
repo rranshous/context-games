@@ -36,6 +36,6 @@ class: explore
 
 <noscript><p class="note">The explorer needs JavaScript.</p></noscript>
 
-<p class="note">How these were made: each frame is read straight from a saved checkpoint, with nothing re-run. Colours show protection: blues for insulation, oranges for armor, the deeper the colour the more points. Magenta marks bodies that eat only the dead. The close-ups are one cell per pixel, cut from the busiest part of the step. See <a href="/methods/">methods</a>.</p>
+<p class="note">How these were made: each frame is read straight from a saved checkpoint, with nothing re-run. Bodies are the only bright colour, stronger where they're denser. Blues are insulation, turning violet at seven points; yellows and oranges are armor, turning brown past four. Red marks bodies that eat only the dead. The close-ups are one cell per pixel, cut from the busiest part of the step. See <a href="/methods/">methods</a>.</p>
 
 <script type="module" src="/assets/explore.js"></script>

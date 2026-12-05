@@ -3199,3 +3199,14 @@ The Explore page lets a visitor pick a seed, scrub from tick 0 to the last check
 - **Colour.** Bodies are coloured by protection: the clips' chemistry colours without their magenta for eating both, which in the late runs covers nearly everyone and hides what each step asks for. Insulation ramps from light blue to violet at I7, armor from yellow to orange at K4 and then brown, and meat-only bodies are red. The maps' floor is kept neutral (grey-blue air, slate water, dark rock, muted plants): with a blue sky under blue bodies, an empty step read as a full one. Bodies are drawn as strong as they are dense.
 - **Cost.** The full bake took 49 min at nice 19 under heavy.lock: s4 15.6, s2 19.5, s1 6.8, s3 5.9, s7 and s13 about 1 each. The output is 134 MB: s4 40, s2 36, s1 24, s3 24, s7 7, s13 6. Map median is 52 KB (max 70), crops median 27 KB, and frame JSON is about 7 KB. Rerunning skips frames already written (the JSON is written last).
 - **Seen in passing.** The long straight lines in the crops are the thread giants' fat rows, not an artefact. s4's step −3 holds 3 bodies at 2.319M; its band is nearly all rock and dark water.
+
+### The Explore page (2026-12-04)
+
+/explore/ is built on the atlas.
+- **Runs.** Tabs for seeds 4, 2, 1 and 3; the s7 and s13 atlases are baked but not shown.
+- **Timeline.** It's the population chart: click or drag to move, play steps through the frames, and arrow keys work too. Moments from the reports are pinned in rust and step openings are dotted, and the same moments are listed below with links to their reports.
+- **The tower.** It has clickable step labels and the true-proportion strip beside it.
+- **Close-up.** The chosen step shows its close-up and a small census: what it needs, bodies and the share protected enough, top programs, the typical body, diet, and plants standing.
+- **Links.** `?run=s2&t=900000` deep-links to a run and moment.
+
+The first maps drew the sky blue, the same as insulated bodies, so an empty step looked full; they were recoloured to a neutral floor so only bodies are saturated. Checked at desktop and phone width. Deploy waits on Robby's review.
