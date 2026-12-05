@@ -31,10 +31,11 @@ export function asciiMap(world: World, opts: { glyphs?: boolean } = {}): string 
 export function asciiBody(world: World, id: number): string {
   const cells = world.cellsOf(id);
   if (!cells.length) return '(no cells)';
-  const xs = cells.map((c) => c % world.w), ys = cells.map((c) => (c / world.w) | 0);
+  const ax = cells[0] % world.w;
+  const xs = cells.map((c) => ax + world.dxw(c % world.w, ax)), ys = cells.map((c) => (c / world.w) | 0);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const wr = world.warrior(id);
-  const rows: string[] = [`ip at ${wr.ipX - x0},${wr.ipY - y0} dir ${'ESWN'[wr.dir]}`];
+  const rows: string[] = [`ip at ${ax + world.dxw(wr.ipX, ax) - x0},${wr.ipY - y0} dir ${'ESWN'[wr.dir]}`];
   for (let y = y0; y <= y1; y++) {
     let row = '';
     for (let x = x0; x <= x1; x++) {

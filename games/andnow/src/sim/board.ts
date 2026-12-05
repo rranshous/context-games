@@ -484,8 +484,8 @@ export function makeRing(seed: number, width: number, h: number, foodSpacing: nu
   const spawns: Spawn[] = [], ranks: number[] = [];
   for (let y = 1; y < h - 1; y += foodSpacing) {
     for (let x = 0; x < w; x += foodSpacing) {
-      const px = (x + randInt(rng, 0, foodSpacing - 1)) % w, py = y + randInt(rng, 0, foodSpacing - 1);
-      if (py >= h - 1) continue;
+      const px = x + randInt(rng, 0, foodSpacing - 1), py = y + randInt(rng, 0, foodSpacing - 1);
+      if (py >= h - 1 || px >= w) continue; // the last bucket must not wrap onto the first (w needn't divide by the spacing)
       const i = py * w + px;
       if (terrain[i] !== FLOOR) continue;
       const ledge = terrain[i + w] !== FLOOR ? 2 : 1, air = alt[py] > 0 ? 0.5 : 1;

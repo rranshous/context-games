@@ -507,8 +507,8 @@ function makeRing(seed, width, h, foodSpacing, o) {
   const spawns = [], ranks = [];
   for (let y = 1; y < h - 1; y += foodSpacing) {
     for (let x = 0; x < w; x += foodSpacing) {
-      const px = (x + randInt(rng, 0, foodSpacing - 1)) % w, py = y + randInt(rng, 0, foodSpacing - 1);
-      if (py >= h - 1) continue;
+      const px = x + randInt(rng, 0, foodSpacing - 1), py = y + randInt(rng, 0, foodSpacing - 1);
+      if (py >= h - 1 || px >= w) continue;
       const i = py * w + px;
       if (terrain[i] !== FLOOR) continue;
       const ledge = terrain[i + w] !== FLOOR ? 2 : 1, air = alt[py] > 0 ? 0.5 : 1;
@@ -3305,10 +3305,11 @@ function asciiMap(world2, opts = {}) {
 function asciiBody(world2, id) {
   const cells = world2.cellsOf(id);
   if (!cells.length) return "(no cells)";
-  const xs = cells.map((c) => c % world2.w), ys = cells.map((c) => c / world2.w | 0);
+  const ax = cells[0] % world2.w;
+  const xs = cells.map((c) => ax + world2.dxw(c % world2.w, ax)), ys = cells.map((c) => c / world2.w | 0);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const wr = world2.warrior(id);
-  const rows = [`ip at ${wr.ipX - x0},${wr.ipY - y0} dir ${"ESWN"[wr.dir]}`];
+  const rows = [`ip at ${ax + world2.dxw(wr.ipX, ax) - x0},${wr.ipY - y0} dir ${"ESWN"[wr.dir]}`];
   for (let y = y0; y <= y1; y++) {
     let row = "";
     for (let x = x0; x <= x1; x++) {

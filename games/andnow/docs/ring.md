@@ -31,7 +31,7 @@ The Climb answered what it could. Each run ended up with one lineage. Frontiers 
 
 ## Seasons
 
-The whole climate pattern turns around the ring toward +x: the offset is `floor(t / season) mod w`, one column every 250 ticks (`season`; 0 holds it still), so a full turn of the default ring takes 1,024,000 ticks. A fixed spot sees the climate to its west arrive: the founders' Temperate middle meets Scorched's graded edge after about 90,000 ticks. A climate's 1,024-column quarter passes over a spot in about 256,000 ticks. Altitude doesn't move.
+The whole climate pattern turns around the ring toward +x: the offset is `floor(t / season) mod w`, one column every 250 ticks (`season`; 0 holds it still), so a full turn of the default ring takes 1,024,000 ticks. A fixed spot sees the climate to its west arrive: the founders' Temperate middle first feels Scorched's graded edge after about 53,000 ticks (need 1 by about 68,000; Scorched reaches the start's middle by about 105,000). A climate's 1,024-column quarter passes over a spot in about 256,000 ticks. Altitude doesn't move.
 
 ## Food runs out
 
