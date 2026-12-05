@@ -33,7 +33,7 @@ function slip(html, no) {
   return html.replace(/<p class="kicker">([\s\S]*?)<\/p>/, (_, k) => {
     const open = /class="note open"/.test(html);
     const fields = k.split(' · ').map((x) => `<span>${x}</span>`).join('');
-    return `<div class="slip"><span class="no">Report ${no}</span>${fields}<span class="stamp${open ? ' open' : ''}">${open ? 'Open questions' : 'Filed'}</span></div>`;
+    return `<div class="slip">${no ? `<span class="no">Report ${no}</span>` : ''}${fields}<span class="stamp${open ? ' open' : ''}">${open ? 'Open questions' : 'Filed'}</span></div>`;
   });
 }
 // Lone images become plates, and every plate and recording is numbered in page order.
@@ -69,4 +69,6 @@ const atlas = join(here, '..', 'runs', 'site', 'atlas');
 if (existsSync(atlas)) cpSync(atlas, join(out, 'atlas'), { recursive: true, filter: (p) => !/(peek|plan)\.json$/.test(p) });
 // Survey images the pages reuse.
 cpSync(join(here, '..', 'docs', 'img'), join(out, 'img'), { recursive: true });
+// Workers assets serve /404.html for any path that isn't there.
+if (existsSync(join(out, '404', 'index.html'))) cpSync(join(out, '404', 'index.html'), join(out, '404.html'));
 console.log(`built ${pages.length} pages into ${out}`);

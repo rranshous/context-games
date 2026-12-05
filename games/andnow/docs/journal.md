@@ -3210,3 +3210,7 @@ The Explore page lets a visitor pick a seed, scrub from tick 0 to the last check
 - **Links.** `?run=s2&t=900000` deep-links to a run and moment.
 
 The first maps drew the sky blue, the same as insulated bodies, so an empty step looked full; they were recoloured to a neutral floor so only bodies are saturated. Checked at desktop and phone width. Deploy waits on Robby's review.
+
+### theclimb.site is live (2026-12-04)
+
+Robby reviewed the site and said go. It now runs on Cloudflare as Workers static assets: the worker is `theclimb-site`, its config is `site/wrangler.jsonc`, and it is served at theclimb.site and www.theclimb.site. The deploy is 5,169 files and 142 MB, mostly the atlas. To redeploy, run `node site/build.mjs`, then `cd site && npx wrangler deploy`. Missing paths get a "No report filed here" 404 page. Checked live: the pages, the clips, the atlas, the explorer at a deep link, and the 404. The raw checkpoints are still uploading to the R2 bucket `theclimb-data`, which has no public address yet.
