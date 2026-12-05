@@ -8,7 +8,7 @@ description: The top of seed 4's world filled with creatures that live about 30 
 
 # The high sink
 
-<p class="lede">Step 6 is the richest place seed 4's creatures can reach. Plants there are worth a million times a sea-level plant and regrow every 17 ticks, seven times as fast as at sea level. Between 2.1 and 2.2 million ticks it filled five-fold, to 52,000 bodies. Almost none of them lived to see the next 200 ticks.</p>
+<p class="lede">Step 6 is the richest place seed 4's creatures can reach. Plants there are worth a million times a sea-level plant and regrow every six ticks, seven times as fast as at sea level. Between 2.1 and 2.2 million ticks it filled five-fold, to 52,000 bodies. Almost none of them lived to see the next 200 ticks.</p>
 
 ## The arithmetic of step 6
 

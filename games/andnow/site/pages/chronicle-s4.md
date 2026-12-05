@@ -43,7 +43,7 @@ One glyph changed in the sprinter's row: `m`, which steers by fullness, became `
 
 ## Step 6: the sink · 1.8 to 2.2 million
 
-Step 6 is cold and rich, and its plants regrow every 17 ticks. It filled five-fold in 100,000 ticks, from 10,000 to 52,000 bodies, and almost none of them lived long: a body at step 6 lived about 30 ticks, and each one died and was replaced about eight times in 200. Starvation became half of all deaths in the run. [The high sink](/studies/the-high-sink/).
+Step 6 is cold and rich, and its plants regrow every six ticks. It filled five-fold in 100,000 ticks, from 10,000 to 52,000 bodies, and almost none of them lived long: a body at step 6 lived about 30 ticks, and each one died and was replaced about eight times in 200. Starvation became half of all deaths in the run. [The high sink](/studies/the-high-sink/).
 
 <climb-clip src="/clips/step6-s4.bin" caption="Step 6 at 2.2 million ticks: lookers born, starving and gone in seconds."></climb-clip>
 

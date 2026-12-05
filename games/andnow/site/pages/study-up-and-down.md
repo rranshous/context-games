@@ -16,7 +16,7 @@ The rules that make a step hard are symmetric. A step *n* away from sea level ne
 
 Two rules are not symmetric:
 
-- **Sunlight.** A plant spot in the air regrows every 120/(1+*n*) ticks: 40 at step 2, 30 at step 3, 17 at step 6. In the water it is 120 ticks at every depth.
+- **Sunlight.** A plant spot in the air regrows every 40/(1+*n*) ticks: 13 at step 2, 10 at step 3, 6 at step 6. In the water it is 40 ticks at every depth.
 - **Rock.** Air plants grow at half the density of water plants, but the deep water is mostly rock. Step +3 has about 5.6 million open cells in every seed. Step −3 has 0.6 million in seed 4, 0.7 million in seed 1 and 1.6 million in seed 3.
 
 Richness turns out not to matter. From about step 2 out, one plant fills any body to the brim, so a plant worth a thousand fills a body as well as one worth a million. What a body needs is meals often enough to keep up with an upkeep that doubles every step.
@@ -27,17 +27,17 @@ The census counted, for every step, how many plants the floor can grow per tick 
 
 | step | open floor | plants per tick | per 10,000 cells of floor | a full store lasts |
 |---|---:|---:|---:|---:|
-| +4 | 8.4M | 805 | 0.95 | 94 ticks |
-| +3 | 5.6M | 426 | 0.76 | 188 |
-| +2 | 3.7M | 210 | 0.57 | 375 |
-| +1 | 0.37M | 14 | 0.38 | 750 |
-| −1 | 0.30M | 12 | 0.39 | 750 |
-| −2 | 2.6M | 99 | 0.38 | 375 |
-| −3 | 0.73M | 28 | 0.38 | 188 |
+| +4 | 8.4M | 2,400 | 2.9 | 94 ticks |
+| +3 | 5.6M | 1,280 | 2.3 | 188 |
+| +2 | 3.7M | 650 | 1.8 | 375 |
+| +1 | 0.37M | 42 | 1.1 | 750 |
+| −1 | 0.30M | 36 | 1.2 | 750 |
+| −2 | 2.6M | 300 | 1.1 | 375 |
+| −3 | 0.73M | 84 | 1.1 | 188 |
 
 Going up, food per patch of floor rises with each step while upkeep doubles: still a losing race, but a slow one. Going down, food per patch stays flat while upkeep doubles, and the floor itself shrinks. Step −3 offers a fifteenth of the meals of step +3, to bodies that burn exactly as fast.
 
-Seeds 3 and 4 give the same picture: about 0.38 to 0.40 plants per tick per 10,000 cells at every water step, and a rising figure going up.
+Seeds 3 and 4 give the same picture: about 1.1 to 1.2 plants per tick per 10,000 cells at every water step, and a rising figure going up.
 
 ## What the census found on each side
 

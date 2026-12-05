@@ -28,18 +28,18 @@ Four rules apply to every step *n*, the same up or down:
 
 Two rules differ between up and down:
 
-- **Air plants regrow faster** with height, every 120/(1+*n*) ticks: 60 at step 1, 17 at step 6. Water plants regrow every 120 ticks at every depth.
+- **Air plants regrow faster** with height, every 40/(1+*n*) ticks: 20 at step 1, 6 at step 6. Water plants regrow every 40 ticks at every depth, as at sea level.
 - **Water is rockier.** Air plants grow at half the density of water plants, but the air has far more open floor. Step 3 in the air has about 5.6 million open cells. Step −3 has 0.6 to 1.6 million, depending on the seed; the rest is rock.
 
 | step | rows | a full store lasts | plants regrow every | room for about |
 |---|---:|---:|---:|---:|
-| ±1 | 200 | 750 ticks | 60 up, 120 down | 2,300 |
-| ±2 | 2,000 | 375 | 40 · 120 | 23,000 |
-| ±3 | 3,008 | 190 | 30 · 120 | 35,000 |
-| ±4 | 4,544 | 94 | 24 · 120 | 53,000 |
-| ±5 | 6,848 | 47 | 20 · 120 | 80,000 |
-| ±6 | 10,304 | 23 | 17 · 120 | 121,000 |
-| ±7 | 15,488 | 12 | 15 · 120 | 181,000 |
+| ±1 | 200 | 750 ticks | 20 up, 40 down | 2,300 |
+| ±2 | 2,000 | 375 | 13 · 40 | 23,000 |
+| ±3 | 3,008 | 190 | 10 · 40 | 35,000 |
+| ±4 | 4,544 | 94 | 8 · 40 | 53,000 |
+| ±5 | 6,848 | 47 | 7 · 40 | 80,000 |
+| ±6 | 10,304 | 23 | 6 · 40 | 121,000 |
+| ±7 | 15,488 | 12 | 5 · 40 | 181,000 |
 
 "Room for" is the crowding cap if the whole step were open floor. Rock lowers it, more so in the water.
 
