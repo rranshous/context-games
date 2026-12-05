@@ -3214,3 +3214,6 @@ The first maps drew the sky blue, the same as insulated bodies, so an empty step
 ### theclimb.site is live (2026-12-04)
 
 Robby reviewed the site and said go. It now runs on Cloudflare as Workers static assets: the worker is `theclimb-site`, its config is `site/wrangler.jsonc`, and it is served at theclimb.site and www.theclimb.site. The deploy is 5,169 files and 142 MB, mostly the atlas. To redeploy, run `node site/build.mjs`, then `cd site && npx wrangler deploy`. Missing paths get a "No report filed here" 404 page. Checked live: the pages, the clips, the atlas, the explorer at a deep link, and the 404. The raw checkpoints are still uploading to the R2 bucket `theclimb-data`, which has no public address yet.
+
+### R2 upload verified (2026-12-05)
+Final pass retried the one failure (s3 t8437000). Then checked against R2 itself, not the upload log: the Cloudflare API's object listing for `theclimb-data` has all 1,577 archive files (checkpoints + index.json for s1, s2, s3, s4, s7, s13), every size matching, 37.59 GB. The archive is safe to clear from the machine whenever Robby says so.
