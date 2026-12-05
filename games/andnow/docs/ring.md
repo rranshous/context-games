@@ -33,6 +33,8 @@ The Climb answered what it could. Each run ended up with one lineage. Frontiers 
 
 The whole climate pattern turns around the ring toward +x: the offset is `floor(t / season) mod w`, one column every 250 ticks (`season`; 0 holds it still), so a full turn of the default ring takes 1,024,000 ticks. A fixed spot sees the climate to its west arrive: the founders' Temperate middle first feels Scorched's graded edge after about 53,000 ticks (need 1 by about 68,000; Scorched reaches the start's middle by about 105,000). A climate's 1,024-column quarter passes over a spot in about 256,000 ticks. Altitude doesn't move.
 
+**Tides** (`tide`, `tideperiod`; off by default): the pattern also sways `tide` columns each way and back every `tideperiod` ticks, as an integer triangle wave added to the season's turn. `season=0&tide=300` gives tides alone: an edge sweeps 600 columns and comes back, so a population can survive by adapting in place or by waiting out the bad half, without having to migrate.
+
 ## Food runs out
 
 - **Plant spots** are placed like the Climb's: on a grid every 5 cells, with chance 0.3 × meadow(x) (meadows and barrens across the width: three whole waves round the ring) × 2 on a ledge or the ground × ½ above level 0. About 19,000 at the default size.

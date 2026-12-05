@@ -865,6 +865,10 @@ var CONFIG = {
   // ring: graded edge between climates, in columns (at most a quarter of a climate)
   season: 250,
   // ring: ticks for the climate pattern to turn one column (0: still)
+  tide: 0,
+  // ring: tides, the climate pattern sways this many columns each way (0: none; adds to the season's turn)…
+  tidePeriod: 2e5,
+  // …and back again every this many ticks
   graze: 0.7,
   // ring: eating a plant multiplies its spot's fertility by this…
   recover: 2e4,
@@ -1126,7 +1130,13 @@ var World = class {
   // ---------- The Ring: climate, altitude, seasons, fertility ----------
   /** The Ring: how far the climate pattern has turned at tick t (columns; it moves toward +x). */
   seasonOffset(t = this.t) {
-    return CONFIG.season > 0 ? Math.floor(t / CONFIG.season) % this.w : 0;
+    let off = CONFIG.season > 0 ? Math.floor(t / CONFIG.season) : 0;
+    if (CONFIG.tide > 0 && CONFIG.tidePeriod > 0) {
+      const A = CONFIG.tide, ph = Math.floor(t * 4 * A / CONFIG.tidePeriod) % (4 * A);
+      off += ph < 2 * A ? ph - A : 3 * A - ph;
+    }
+    off %= this.w;
+    return off < 0 ? off + this.w : off;
   }
   /** The season's offset this tick (cached: upkeep asks for every body). */
   offNow() {

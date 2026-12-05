@@ -30,6 +30,8 @@ export const DISH_DEFAULTS: Record<string, number> = {
   heat: 4,        // ring: Scorched's armor need
   edge: 300,      // ring: the graded edge between climates, in columns
   season: 250,    // ring: ticks for the climates to turn one column (0 = still)
+  tide: 0,        // ring: the climates sway this many columns each way (0 = no tides)…
+  tideperiod: 200000, // …and back every this many ticks
   graze: 0.7,     // ring: eating a plant multiplies its spot's fertility by this…
   recover: 20000, // …and it recovers toward 1 with this time constant (ticks)
   barren: 0.1,    // ring: share of plant spots that grow in Barren…
@@ -98,6 +100,8 @@ export function applyDish(get: (k: string) => string | null): Record<string, num
   CONFIG.heat = o.heat;
   CONFIG.edge = o.edge;
   CONFIG.season = o.season;
+  CONFIG.tide = o.tide;
+  CONFIG.tidePeriod = o.tideperiod;
   CONFIG.graze = o.graze;
   CONFIG.recover = o.recover;
   CONFIG.barrenSpots = o.barren;

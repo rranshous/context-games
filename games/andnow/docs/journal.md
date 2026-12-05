@@ -3316,3 +3316,5 @@ Robby: try option 2 (hunters that can graze), then each option in turn. Three tr
   | seals=200 | 873 | 757 | 369 | 218 | 54 |
 
   Gentler depletion raises the early peak, but every variant still declines once the seasons press in. A denser start doesn't help (seals=200 is the worst of the three). graze=0.9 keeps a few divers on Scorched's edge (3–18 from 40k). Next: a 32-bin map of bodies, plants and climate round the ring every 25k, to see whether the populations follow Temperate as it moves.
+- **Robby: it would take a while to evolve the ability to move with the seasons.** Agreed. The founders only head for the nearest plant, and plants don't follow the climate, so nothing tells a body which way Temperate is going. Next: (1) much slower seasons (`season=2500`, a 10M-tick turn), and (3) tides instead of a turn.
+- **Tides built:** `tide` (amplitude in columns) and `tideperiod`, an integer triangle wave added to the season offset (exact, no Math.sin). The ring golden was re-recorded: the save hash includes CONFIG, which gained two keys. Alive counts are identical at every mark.
