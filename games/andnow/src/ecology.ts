@@ -17,6 +17,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { glyphOf } from './sim/glyphs';
 import { readSave } from './readsave';
+import { ringSnapshot } from './sim/dish';
 import { loadWorld, readHeader } from './sim/save';
 import { CODE, CONFIG, DEBRIS, NONE, Warrior } from './sim/world';
 
@@ -36,7 +37,7 @@ const query = readHeader(bytes).query;
 const w = loadWorld(bytes, true) as any;
 const W: number = w.w, FAT = CODE['.'], K = CODE['K'];
 const T0: number = w.t;
-const link = (id: number) => `http://lilg:8765/?${query}&bake=${dirname(src)}&t=${T0}&pick=${id}`;
+const link = (id: number) => `http://lilg:8792/?${query}&bake=${dirname(src)}&t=${T0}&pick=${id}`;
 const mem = () => { const m = process.memoryUsage(), g = (n: number) => (n / 2 ** 30).toFixed(1); return `heap ${g(m.heapUsed)} buffers ${g(m.arrayBuffers)} rss ${g(m.rss)} GB`; };
 const log = (s: string) => console.error(`[${((Date.now() - t0clock) / 1000).toFixed(0)}s ${mem()}] ${s}`);
 log(`loaded ${src}: t${T0}, ${w.living().length} alive`);
@@ -59,6 +60,7 @@ const nameOf = (key: string) => {
 };
 
 const start: Warrior[] = w.living().slice();
+const ring = ringSnapshot(w); // where life is at t0: climates, altitude, protection, diets
 for (const b of start) met.set(b.id, b);
 for (const b of start) plan(b);
 const count = new Map<string, number>();
@@ -271,6 +273,13 @@ const top = <T>(xs: T[], n: number) => xs.slice(0, n);
 say(`# Ecology of ${src} (t${T0}, ${start.length} bodies, replayed ${R} ticks)`);
 say();
 say(`Plans by count: ${top(ranked, 10).map(([k, n], i) => `[${i}] ${nameOf(k)} (${n})`).join(', ')}`);
+
+// The ring at t0
+const list = (o: Record<string, number> | number[]) => Object.entries(o).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ');
+say(); say('## The ring');
+say(`Climates turned ${ring.offset} columns. Bodies by climate: ${list(ring.climates)}. By altitude level: ${list(ring.levels)}. By need: ${list(ring.need)}.`);
+say(`Insulation: ${list(ring.insulation)}. Armor: ${list(ring.armor)}. Diets: ${list(ring.diet)}. Founders: ${list(ring.founders)}.`);
+say(`Plants: ${ring.plants.standing} standing on ${ring.plants.spots} spots, mean fertility ${ring.plants.fertility.toFixed(2)}.${ring.biggest ? ` Biggest: ${ring.biggest.cells} cells in ${ring.biggest.climate}, level ${ring.biggest.level}${ring.biggest.meat ? ', eats meat' : ''}.` : ''}`);
 
 // Bites
 say(); say('## Bites between bodies');
@@ -541,6 +550,7 @@ if (out) {
     together: top(conv, 200), movement: [...ps.values()], eco,
     species: Object.fromEntries(spRanked.filter(([, n]) => n >= 20)), // bodies by code row, at the start
     steps: { lo: 0, hi: CONFIG.levels - 1, rows: stepRows },
+    ring,
   }));
   log(`wrote ${out} and ${out.replace(/\.json$/, '.md')}`);
 }

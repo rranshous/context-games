@@ -1,28 +1,29 @@
 #!/bin/bash
-# One round of discovery, in the background at low priority: scan each forever run's newest
+# One round of discovery, in the background at low priority: scan each long run's newest
 # checkpoint (./ecology.sh, one at a time), then list what has never been seen before
-# (dist/novelty.mjs, which keeps its ledger in runs/ecology/known.json):
+# (dist/novelty.mjs, which keeps its ledger in runs/<prefix>/ecology/known.json; PREFIX=ring1):
 #   ./discover.sh            (seeds 1 2 3 4)
 #   ./discover.sh 2 4
-#   PAUSE= ./discover.sh     (don't pause a bake; by default seed 4's is paused, see below)
-# The list goes to runs/ecology/new-<date>.md; the log to runs/discover.log.
+#   PAUSE=4 ./discover.sh    (stop seed 4's bake for the scans, for memory; none by default)
+# The list goes to runs/<prefix>/ecology/new-<date>.md; the log to runs/<prefix>/discover.log.
 cd "$(dirname "$0")"
+prefix=${PREFIX:-ring1}; mkdir -p runs/$prefix/ecology
 seeds=${*:-1 2 3 4}
-# The scans need room beside four crowded bakes: one bake (seed $PAUSE, default 4) stops for the
-# scans and carries on from its newest checkpoint after them, whatever happens to the scans.
-pause=${PAUSE-4}
+# If memory is short, one bake (seed $PAUSE) stops for the scans and carries on from its newest
+# checkpoint after them, whatever happens to the scans.
+pause=${PAUSE:-}
 (
   echo "--- start $(date): seeds $seeds"
-  pid=$([ -n "$pause" ] && pgrep -f "dist/bake.mjs .*seed=$pause forever")
+  pid=$([ -n "$pause" ] && pgrep -f "dist/bake.mjs .*seed=$pause( |$)")
   if [ -n "$pid" ]; then
     echo "pausing seed $pause's bake (pid $pid) for the scans"
     kill $pid; while kill -0 $pid 2>/dev/null; do sleep 1; done
-    trap 'HEAP=${BAKE_HEAP:-12288} ./bake.sh $pause' EXIT
+    trap './bake.sh $pause $prefix' EXIT
   fi
   FG=1 ./ecology.sh $seeds
-  [ -n "$pid" ] && { HEAP=${BAKE_HEAP:-12288} ./bake.sh $pause; trap - EXIT; }
-  out=runs/ecology/new-$(date +%F-%H%M).md
-  nice -n 19 node --max-old-space-size=8192 dist/novelty.mjs --out "$out" > /dev/null && echo "wrote $out"
+  [ -n "$pid" ] && { ./bake.sh $pause $prefix; trap - EXIT; }
+  out=runs/$prefix/ecology/new-$(date +%F-%H%M).md
+  nice -n 19 node --max-old-space-size=8192 dist/novelty.mjs --dir runs/$prefix/ecology --prefix $prefix --out "$out" > /dev/null && echo "wrote $out"
   echo "--- done $(date)"
-) >> runs/discover.log 2>&1 < /dev/null &
-echo "discovering in seeds $seeds (log: runs/discover.log)"
+) >> runs/$prefix/discover.log 2>&1 < /dev/null &
+echo "discovering in seeds $seeds (log: runs/$prefix/discover.log)"

@@ -6,7 +6,8 @@ var opt = (name, def) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : def;
 };
-var dir = opt("--dir", "runs/ecology");
+var dir = opt("--dir", "runs/ring1/ecology");
+var prefix = opt("--prefix", "ring1");
 var ledgerFile = opt("--ledger", join(dir, "known.json"));
 var out = opt("--out", "");
 var quiet = args.includes("--quiet");
@@ -32,7 +33,7 @@ var known = (...rows) => {
   const ks = [...new Set(rows.map((r) => kindOf(r) ? `\`${r}\` ${kindOf(r)}` : "").filter(Boolean))];
   return ks.length ? ` \xB7 *known kinds: ${ks.join(", ")}*` : "";
 };
-var link = (seed, t, id) => `http://lilg:8765/?climb=1&w=climber,diver,hunter&seed=${seed}&bake=runs/bake/climb7-s${seed}&t=${t}${id ? `&pick=${id}` : ""}`;
+var link = (seed, t, id) => `http://lilg:8792/?ring=1&bake=runs/bake/${prefix}-s${seed}&t=${t}${id ? `&pick=${id}` : ""}`;
 var found = /* @__PURE__ */ new Map();
 var at = (seed) => {
   let f = found.get(seed);
@@ -107,24 +108,44 @@ for (const f of files) {
   }
   if (r.steps) {
     const st = r.steps, by = new Map(st.rows.map((x) => [x.step, x]));
-    at(seed).notes.push(`steps ${st.lo}..${st.hi}: ${st.rows.map((x) => `${x.step}: ${x.n.toLocaleString()} (${x.surv ? (x.surv / x.n).toFixed(2) : "0"})`).join(" \xB7 ")} *(bodies, and survival over ${r.ticks} ticks)*`);
+    at(seed).notes.push(`levels ${st.lo}..${st.hi}: ${st.rows.map((x) => `${x.step}: ${x.n.toLocaleString()} (${x.surv ? (x.surv / x.n).toFixed(2) : "0"})`).join(" \xB7 ")} *(bodies, and survival over ${r.ticks} ticks)*`);
     for (const [end, v] of [["hi", st.hi], ["lo", st.lo]]) {
       const k = `s${seed}|board|${end}`, prev = ledger.records[k];
-      if (prev && (end === "hi" ? v > prev.v : v < prev.v)) at(seed).notes.push(`**the board opened step ${v}** (it ran to ${prev.v} at ${prev.at})`);
+      if (prev && (end === "hi" ? v > prev.v : v < prev.v)) at(seed).notes.push(`**the board opened level ${v}** (it ran to ${prev.v} at ${prev.at})`);
       if (!prev || (end === "hi" ? v > prev.v : v < prev.v)) ledger.records[k] = { v, at: where };
     }
     const held = st.rows.filter((x) => x.n >= 10).map((x) => x.step);
     if (held.length) for (const [end, v] of [["top", Math.max(...held)], ["bottom", Math.min(...held)]]) {
       const k = `s${seed}|held|${end}`, prev = ledger.records[k], x = by.get(v);
-      if (prev && (end === "top" ? v > prev.v : v < prev.v)) note(seed, "frontier", `${end} ${v}`, where, `**a new ${end === "top" ? "height" : "depth"}: step ${v}** holds ${x.n.toLocaleString()} bodies (was step ${prev.v} at ${prev.at}); survival ${(x.surv / x.n).toFixed(2)}, ${(x.births / x.n).toFixed(2)} births a body`);
+      if (prev && (end === "top" ? v > prev.v : v < prev.v)) note(seed, "frontier", `${end} ${v}`, where, `**a new ${end === "top" ? "height" : "depth"}: level ${v}** holds ${x.n.toLocaleString()} bodies (was level ${prev.v} at ${prev.at}); survival ${(x.surv / x.n).toFixed(2)}, ${(x.births / x.n).toFixed(2)} births a body`);
       if (!prev || (end === "top" ? v > prev.v : v < prev.v)) ledger.records[k] = { v, at: where };
     }
     for (const x of st.rows) {
       const k = `s${seed}|step|${x.step}`, prev = ledger.records[k];
-      if (prev && x.n >= 1e3 && x.n >= prev.v * 1.5) at(seed).notes.push(`**step ${x.step} filling**: ${Math.round(prev.v).toLocaleString()} at ${prev.at} \u2192 ${x.n.toLocaleString()}`);
-      if (prev && prev.v >= 1e3 && x.n <= prev.v / 2) at(seed).notes.push(`**step ${x.step} emptying**: ${Math.round(prev.v).toLocaleString()} at ${prev.at} \u2192 ${x.n.toLocaleString()}`);
+      if (prev && x.n >= 1e3 && x.n >= prev.v * 1.5) at(seed).notes.push(`**level ${x.step} filling**: ${Math.round(prev.v).toLocaleString()} at ${prev.at} \u2192 ${x.n.toLocaleString()}`);
+      if (prev && prev.v >= 1e3 && x.n <= prev.v / 2) at(seed).notes.push(`**level ${x.step} emptying**: ${Math.round(prev.v).toLocaleString()} at ${prev.at} \u2192 ${x.n.toLocaleString()}`);
       ledger.records[k] = { v: x.n, at: where };
     }
+  }
+  if (r.ring) {
+    const g = r.ring, n = (o) => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k} ${v.toLocaleString()}`).join(", ");
+    at(seed).notes.push(`ring: climates turned ${g.offset} \xB7 ${n(g.climates)} \xB7 levels ${n(g.levels)} \xB7 insulation ${n(g.insulation)} \xB7 armor ${n(g.armor)} \xB7 diets ${n(g.diet)}`);
+    for (const [c, v] of Object.entries(g.climates)) {
+      const k = `s${seed}|climate|${c}`, prev = ledger.records[k];
+      if (v >= 10) note(seed, "climate", c, where, `**${c} held** (${v.toLocaleString()} bodies)`);
+      if (prev && v >= 500 && v >= prev.v * 1.5) at(seed).notes.push(`**${c} filling**: ${Math.round(prev.v).toLocaleString()} at ${prev.at} \u2192 ${v.toLocaleString()}`);
+      if (prev && prev.v >= 500 && v <= prev.v / 2) at(seed).notes.push(`**${c} emptying**: ${Math.round(prev.v).toLocaleString()} at ${prev.at} \u2192 ${v.toLocaleString()}`);
+      ledger.records[k] = { v, at: where };
+    }
+    for (const [what, arr] of [["insulation", g.insulation], ["armor", g.armor]]) {
+      let hi = 0;
+      arr.forEach((v, i) => {
+        if (v >= 10) hi = i;
+      });
+      record(seed, `s${seed}|${what}`, hi, where, `**${what} ${hi}** held by ${arr[hi].toLocaleString()} bodies in s${seed}`);
+      note(seed, what, String(hi), where, `**${what} ${hi}** held by ${arr[hi].toLocaleString()} bodies`);
+    }
+    for (const [d, v] of Object.entries(g.diet)) if (v >= 10) note(seed, "diet", d, where, `diet **${d}** held by ${v.toLocaleString()} bodies`);
   }
   const bites = /* @__PURE__ */ new Map();
   for (const b of r.bites) {
@@ -255,7 +276,7 @@ var shape = (genome) => {
   const cells = rows.reduce((a, r) => a + r.replace(/ /g, "").length, 0), fill = cells / (w * h);
   return { w, h, fill, form: Math.max(w, h) >= 8 * Math.min(w, h) ? "thread" : fill >= 0.5 ? "blob" : "sprawl", row: rows[0].replace(/[ .]/g, "") };
 };
-var bakes = existsSync("runs/bake") ? readdirSync("runs/bake").filter((d) => /^climb7-s\d+$/.test(d)) : [];
+var bakes = existsSync("runs/bake") ? readdirSync("runs/bake").filter((d) => d.startsWith(`${prefix}-s`) && /-s\d+$/.test(d)) : [];
 for (const d of bakes) {
   const seed = d.match(/s(\d+)$/)[1], ixf = join("runs/bake", d, "index.json");
   if (!existsSync(ixf)) continue;

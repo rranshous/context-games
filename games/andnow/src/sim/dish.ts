@@ -197,7 +197,7 @@ export interface RingSnapshot {
 /** The Ring: the climate (CLIMATES) at column x now. */
 export function climateOf(world: World, x: number): string { return CLIMATES[Math.min(3, Math.floor(world.climateCol(x) * 4 / world.w))]; }
 
-function ringSnapshot(world: World): RingSnapshot {
+export function ringSnapshot(world: World): RingSnapshot {
   const R = world.board.ring!, climates: Record<string, number> = Object.fromEntries(CLIMATES.map((c) => [c, 0]));
   const levels = new Array(CONFIG.levels).fill(0), need: number[] = [], armor: number[] = [], insulation: number[] = [];
   const diet = { plants: 0, meat: 0, both: 0, none: 0 }, founders: Record<string, number> = {}, counts = new Map<string, number>();

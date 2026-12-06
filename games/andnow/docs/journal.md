@@ -3335,3 +3335,19 @@ Robby: tides look much more interesting, so keep them as the default for now and
 - **Checkpoints every 5,000 (Robby: try it).** bake.sh now passes `--every ${EVERY:-5000}`. A bake can't change its spacing on resume, so the four runs (≤65k ticks, minutes old) were stopped by PID, deleted and restarted fresh. Their old logs are kept as runs/bake-ring1-sN.every1000.log.
 - Deleted the 320k replay `runs/bake/ringtide300-s1` at Robby's word (stopped by PID at 315k). ring1-s1 has the same settings, so it should repeat that history; the census numbers above stay as the record.
 - **Big tides at 300k (seed 1, 600 columns, 400k period):** 10,571 alive, all climbers, spread over most of the ring. Bins 0–24 are full: Temperate 5,854, Frozen 2,264, Barren 2,013, Scorched 440. Only bins 25–30 (Scorched's interior) are empty. The population tracked the tide and then went everywhere that was survivable.
+
+## Ring watches, twice a day (2026-12-05)
+
+Robby: watch and journal these twice a day, as with the Climb. A session job runs a round at 7:47 am and pm: `./discover.sh`, then a "Ring watch N" entry here, then a commit.
+- **The Climb's discovery tools now point at the Ring.** `ecology.sh`, `discover.sh` and `novelty.mjs` default to the `ring1` prefix, with their own reports, ledger and logs in `runs/ring1/` (the Climb's ledger stays in `runs/ecology`). Links go to the Ring viewer on :8792. discover.sh no longer stops a bake for the scans by default (`PAUSE=<seed>` does): a scan of 15k bodies peaks at about 0.5 GB and takes 30 s.
+- **A ring census in each scan.** `ringSnapshot` (dish.ts) is exported, and the ecology report opens with "The ring": bodies by climate, altitude level and need, insulation, armor, diets, founders, plants and fertility, the biggest body. Novelty notes a climate held for the first time (10+ bodies), a climate filling (×1.5) or emptying (÷2) at 500+, new highs of insulation and armor held by 10+, and new diets. Altitude levels go through the Climb's step notes (a new height is a new level held).
+- **ring1-s1 repeats the deleted replay:** 7 alive at 200k, 5,304 at 300k, as before. The bakes are deterministic across the query reorder.
+
+## Ring watch 1 (2026-12-05 evening, the baseline)
+
+Scans 8:38–8:41pm: s1 t380000, s2 t1560000, s3 t180000, s4 t570000. Everything is new to the ledger, so this is the baseline.
+- **Three of four broke out and went ring-wide, and they turned into hunters.** In s1, s3 and s4 about two thirds of the bodies eat only meat and another fifth eat both. Plant-only bodies are 3–12%. They hold every climate and every altitude level: s1 has Temperate 5,470, Frozen 1,995, Barren 5,204 and Scorched 2,827. s4 is the exception in heat: only 269 in Scorched, with armor no higher than 4 held by 7 bodies.
+- **Insulation runs high.** s3 has 665 bodies at insulation 7, 46 at 8, and a few at 10. Level 4 holds about 2,500–2,800 bodies in each of the three, but survival there is 0.16–0.18 over 200 ticks, against 0.45–0.51 at level 0. Most deaths are frozen or burned: in s1, 21,117 frozen and 10,629 burned against 271 starved.
+- **s1's rows converge on the Climb's lookers:** `CLMD` is 61% of s1. `CTMD` is the next species at 2%. s3 and s4 have hunter-style plans with lots of I and K below the row (`CLMDI+BIIIKMx`, `CKDLM+#BIIKMRx`).
+- **s2 has never broken out.** It's still in Temperate after 1.56M ticks, on plants (758) or no diet (575), with `C6SDTM` at 46%. It rises and crashes with each 200k tide cycle: 1,000–1,700 at the peaks, 100–450 at the troughs. It runs fast because it's small.
+- **Giants:** s1's largest yet is a 520-cell `C[MD` thread lying flat, 502 × 16. Threads of the founder's `C6SGTM…` growers in all runs reach 100–280 cells.

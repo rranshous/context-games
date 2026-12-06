@@ -41,139 +41,6 @@ async function readSave(path) {
   return n === out2.length ? out2 : out2.subarray(0, n);
 }
 
-// src/sim/paged.ts
-var KINDS = { Uint8Array, Uint16Array, Int32Array, Float32Array };
-var ROUND = { Uint8Array: new Uint8Array(1), Uint16Array: new Uint16Array(1), Int32Array: new Int32Array(1), Float32Array: new Float32Array(1) };
-var Paged = class _Paged {
-  // (isZero's cache: undefined after a write that may change it)
-  /** `bits`: log2 of a page's entries (smaller pages for values scattered thinly). */
-  constructor(kind = "Uint8Array", length = 0, fill = 0, bits = 12) {
-    this.kind = kind;
-    this.length = length;
-    this.bits = bits;
-    this.P = 1 << bits;
-    fill = this.round(fill);
-    for (let k = 0; k < Math.ceil(length / this.P); k++) this.pages.push(fill);
-  }
-  pages = [];
-  P;
-  zero;
-  get byteLength() {
-    return this.length * KINDS[this.kind].BYTES_PER_ELEMENT;
-  }
-  /** v as the array would hold it. */
-  round(v) {
-    const r = ROUND[this.kind];
-    r[0] = v;
-    return r[0];
-  }
-  get(n) {
-    if (!(n >= 0 && n < this.length)) return void 0;
-    const p = this.pages[n >>> this.bits];
-    return typeof p === "number" ? p : p[n & this.P - 1];
-  }
-  set(n, v) {
-    if (!(n >= 0 && n < this.length)) return;
-    v = this.round(v);
-    if (v !== 0 || this.zero === false) this.zero = void 0;
-    const k = n >>> this.bits, P = this.P;
-    let p = this.pages[k];
-    if (typeof p === "number") {
-      if (p === v) return;
-      p = this.pages[k] = new KINDS[this.kind](P).fill(p);
-    } else if (p[n & P - 1] === v) return;
-    p[n & P - 1] = v;
-    if ((k + 1) * P <= this.length) {
-      for (let j = 0; j < P; j++) if (p[j] !== v) return;
-      this.pages[k] = v;
-    }
-  }
-  /** Every entry 0. */
-  isZero() {
-    if (this.zero === void 0) {
-      this.zero = true;
-      for (let k = 0; k < this.pages.length && this.zero; k++) {
-        const p = this.pages[k];
-        if (typeof p === "number") {
-          if (p !== 0) this.zero = false;
-        } else {
-          const n = Math.min(this.P, this.length - k * this.P);
-          for (let j = 0; j < n; j++) if (p[j] !== 0) {
-            this.zero = false;
-            break;
-          }
-        }
-      }
-    }
-    return this.zero;
-  }
-  /** The same values in a kind and length of its own (longer: the new tail is 0s). */
-  recast(kind, length) {
-    const out2 = new _Paged(kind, length, 0, this.bits);
-    for (let k = 0; k < this.pages.length; k++) {
-      const p = this.pages[k];
-      out2.pages[k] = typeof p === "number" ? p : kind === this.kind ? p : KINDS[kind].from(p);
-    }
-    out2.fold(this.pages.length - 1);
-    return out2;
-  }
-  /** A copy `length` long, these values starting at `at`, `fill` elsewhere (a grid growing rows). */
-  grown(length, at, fill) {
-    const out2 = new _Paged(this.kind, length, fill, this.bits), P = this.P;
-    for (let k = 0; k < this.pages.length; k++) {
-      const p = this.pages[k], n = Math.min(P, this.length - k * P), base2 = at + k * P;
-      if (typeof p === "number") {
-        if (p !== out2.round(fill)) for (let j = 0; j < n; j++) out2.set(base2 + j, p);
-      } else for (let j = 0; j < n; j++) out2.set(base2 + j, p[j]);
-    }
-    return out2;
-  }
-  fold(k) {
-    const p = this.pages[k];
-    if (k < 0 || typeof p === "number" || (k + 1) * this.P > this.length) return;
-    for (let j = 1; j < p.length; j++) if (p[j] !== p[0]) return;
-    this.pages[k] = p[0];
-  }
-  static from(a, bits = 12) {
-    const out2 = new _Paged(a.constructor.name, a.length, 0, bits), P = out2.P;
-    for (let k = 0; k < out2.pages.length; k++) {
-      const s = a.subarray(k * P, (k + 1) * P), v = s[0];
-      let same2 = s.length === P;
-      for (let j = 1; same2 && j < s.length; j++) same2 = s[j] === v;
-      if (same2) out2.pages[k] = v;
-      else {
-        const p = new KINDS[out2.kind](P);
-        p.set(s);
-        out2.pages[k] = p;
-      }
-    }
-    return out2;
-  }
-  /** The array's bytes, a piece at a time (what saving the plain array would write). */
-  *bytes() {
-    const C = KINDS[this.kind], B = C.BYTES_PER_ELEMENT, P = this.P;
-    const R2 = Math.max(1, (1 << 20) / (P * B));
-    let run, rv = 0;
-    for (let k = 0; k < this.pages.length; ) {
-      const p = this.pages[k];
-      if (typeof p === "number") {
-        let m = 1;
-        while (m < R2 && k + m < this.pages.length && this.pages[k + m] === p) m++;
-        if (!run || rv !== p) {
-          run = new Uint8Array(new C(R2 * P).fill(p).buffer);
-          rv = p;
-        }
-        const n = Math.min(m * P, this.length - k * P);
-        yield run.subarray(0, n * B);
-        k += m;
-      } else {
-        yield new Uint8Array(p.buffer, p.byteOffset, Math.min(P, this.length - k * P) * B);
-        k++;
-      }
-    }
-  }
-};
-
 // src/sim/rng.ts
 function makeRng(seed) {
   let a = seed >>> 0;
@@ -209,6 +76,7 @@ function fmix(h) {
 // src/sim/board.ts
 var FLOOR = 0;
 var WALL = 1;
+var CLIMATES = ["Temperate", "Frozen", "Barren", "Scorched"];
 var BOARD_W = 64;
 var BOARD_H = 40;
 function makeBoard(seed) {
@@ -365,11 +233,11 @@ function makeRooms(seed, attempt) {
   }
   const crossRight = rooms.map((row) => row[qcols - 1]);
   const crossDown = rooms[qrows - 1];
-  const cross = (list, horizontal) => {
-    let any = list.some((a) => horizontal ? a.x + a.w >= hw : a.y + a.h >= hh);
-    list.forEach((a, i) => {
+  const cross = (list2, horizontal) => {
+    let any = list2.some((a) => horizontal ? a.x + a.w >= hw : a.y + a.h >= hh);
+    list2.forEach((a, i) => {
       const touches = horizontal ? a.x + a.w >= hw : a.y + a.h >= hh;
-      if (touches || any && rng() < 0.5 && i !== list.length - 1) return;
+      if (touches || any && rng() < 0.5 && i !== list2.length - 1) return;
       const cw = a === rooms[0][0] ? Math.min(2, WIDTHS[Math.floor(rng() * WIDTHS.length)]) : WIDTHS[Math.floor(rng() * WIDTHS.length)];
       if (horizontal) carve({ x: a.x + a.w, y: randInt(rng, a.y, a.y + a.h - Math.min(cw, a.h)), w: hw - (a.x + a.w), h: cw });
       else carve({ x: randInt(rng, a.x, a.x + a.w - Math.min(cw, a.w)), y: a.y + a.h, w: cw, h: hh - (a.y + a.h) });
@@ -635,6 +503,139 @@ function makeRing(seed, width, h, foodSpacing, o) {
     ring: { cold, heat, barren, run, alt, rank: Float32Array.from(ranks), ground, edge: E }
   };
 }
+
+// src/sim/paged.ts
+var KINDS = { Uint8Array, Uint16Array, Int32Array, Float32Array };
+var ROUND = { Uint8Array: new Uint8Array(1), Uint16Array: new Uint16Array(1), Int32Array: new Int32Array(1), Float32Array: new Float32Array(1) };
+var Paged = class _Paged {
+  // (isZero's cache: undefined after a write that may change it)
+  /** `bits`: log2 of a page's entries (smaller pages for values scattered thinly). */
+  constructor(kind = "Uint8Array", length = 0, fill = 0, bits = 12) {
+    this.kind = kind;
+    this.length = length;
+    this.bits = bits;
+    this.P = 1 << bits;
+    fill = this.round(fill);
+    for (let k = 0; k < Math.ceil(length / this.P); k++) this.pages.push(fill);
+  }
+  pages = [];
+  P;
+  zero;
+  get byteLength() {
+    return this.length * KINDS[this.kind].BYTES_PER_ELEMENT;
+  }
+  /** v as the array would hold it. */
+  round(v) {
+    const r = ROUND[this.kind];
+    r[0] = v;
+    return r[0];
+  }
+  get(n) {
+    if (!(n >= 0 && n < this.length)) return void 0;
+    const p = this.pages[n >>> this.bits];
+    return typeof p === "number" ? p : p[n & this.P - 1];
+  }
+  set(n, v) {
+    if (!(n >= 0 && n < this.length)) return;
+    v = this.round(v);
+    if (v !== 0 || this.zero === false) this.zero = void 0;
+    const k = n >>> this.bits, P = this.P;
+    let p = this.pages[k];
+    if (typeof p === "number") {
+      if (p === v) return;
+      p = this.pages[k] = new KINDS[this.kind](P).fill(p);
+    } else if (p[n & P - 1] === v) return;
+    p[n & P - 1] = v;
+    if ((k + 1) * P <= this.length) {
+      for (let j = 0; j < P; j++) if (p[j] !== v) return;
+      this.pages[k] = v;
+    }
+  }
+  /** Every entry 0. */
+  isZero() {
+    if (this.zero === void 0) {
+      this.zero = true;
+      for (let k = 0; k < this.pages.length && this.zero; k++) {
+        const p = this.pages[k];
+        if (typeof p === "number") {
+          if (p !== 0) this.zero = false;
+        } else {
+          const n = Math.min(this.P, this.length - k * this.P);
+          for (let j = 0; j < n; j++) if (p[j] !== 0) {
+            this.zero = false;
+            break;
+          }
+        }
+      }
+    }
+    return this.zero;
+  }
+  /** The same values in a kind and length of its own (longer: the new tail is 0s). */
+  recast(kind, length) {
+    const out2 = new _Paged(kind, length, 0, this.bits);
+    for (let k = 0; k < this.pages.length; k++) {
+      const p = this.pages[k];
+      out2.pages[k] = typeof p === "number" ? p : kind === this.kind ? p : KINDS[kind].from(p);
+    }
+    out2.fold(this.pages.length - 1);
+    return out2;
+  }
+  /** A copy `length` long, these values starting at `at`, `fill` elsewhere (a grid growing rows). */
+  grown(length, at, fill) {
+    const out2 = new _Paged(this.kind, length, fill, this.bits), P = this.P;
+    for (let k = 0; k < this.pages.length; k++) {
+      const p = this.pages[k], n = Math.min(P, this.length - k * P), base2 = at + k * P;
+      if (typeof p === "number") {
+        if (p !== out2.round(fill)) for (let j = 0; j < n; j++) out2.set(base2 + j, p);
+      } else for (let j = 0; j < n; j++) out2.set(base2 + j, p[j]);
+    }
+    return out2;
+  }
+  fold(k) {
+    const p = this.pages[k];
+    if (k < 0 || typeof p === "number" || (k + 1) * this.P > this.length) return;
+    for (let j = 1; j < p.length; j++) if (p[j] !== p[0]) return;
+    this.pages[k] = p[0];
+  }
+  static from(a, bits = 12) {
+    const out2 = new _Paged(a.constructor.name, a.length, 0, bits), P = out2.P;
+    for (let k = 0; k < out2.pages.length; k++) {
+      const s = a.subarray(k * P, (k + 1) * P), v = s[0];
+      let same2 = s.length === P;
+      for (let j = 1; same2 && j < s.length; j++) same2 = s[j] === v;
+      if (same2) out2.pages[k] = v;
+      else {
+        const p = new KINDS[out2.kind](P);
+        p.set(s);
+        out2.pages[k] = p;
+      }
+    }
+    return out2;
+  }
+  /** The array's bytes, a piece at a time (what saving the plain array would write). */
+  *bytes() {
+    const C = KINDS[this.kind], B = C.BYTES_PER_ELEMENT, P = this.P;
+    const R2 = Math.max(1, (1 << 20) / (P * B));
+    let run, rv = 0;
+    for (let k = 0; k < this.pages.length; ) {
+      const p = this.pages[k];
+      if (typeof p === "number") {
+        let m = 1;
+        while (m < R2 && k + m < this.pages.length && this.pages[k + m] === p) m++;
+        if (!run || rv !== p) {
+          run = new Uint8Array(new C(R2 * P).fill(p).buffer);
+          rv = p;
+        }
+        const n = Math.min(m * P, this.length - k * P);
+        yield run.subarray(0, n * B);
+        k += m;
+      } else {
+        yield new Uint8Array(p.buffer, p.byteOffset, Math.min(P, this.length - k * P) * B);
+        k++;
+      }
+    }
+  }
+};
 
 // src/sim/world.ts
 var NONE = -1;
@@ -1866,9 +1867,9 @@ var World = class {
       burn = this.ringStress(wr, cells);
       const doomed = RING_DOOMED;
       if (doomed.length) {
-        const ins = wr.traits.insulation, arm = wr.traits.armor, list = doomed.slice();
+        const ins = wr.traits.insulation, arm = wr.traits.armor, list2 = doomed.slice();
         doomed.length = 0;
-        for (const c of list) {
+        for (const c of list2) {
           if (!wr.alive) break;
           if (this.ownerOf(c) === wr.id) this.destroy(c, void 0, this.needI(c) - ins >= this.needK(c) - arm ? "core frozen (too cold)" : "core burned (too hot)");
         }
@@ -3266,6 +3267,79 @@ var World = class {
   }
 };
 
+// src/sim/dish.ts
+var K2 = CODE["K"];
+function genomeOf(world, id, sep = "/") {
+  const cells = world.cellsOf(id);
+  if (!cells.length) return "";
+  const xr = cells[0] % world.w, xs = cells.map((c) => xr + world.dxw(c % world.w, xr)), ys = cells.map((c) => c / world.w | 0);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
+  const rows = [];
+  for (let y = y0; y <= y1; y++) {
+    let r = "";
+    for (let x = x0; x <= x1; x++) {
+      const i = world.idx(x, y);
+      r += world.ownerOf(i) === id ? glyphOf(world.code[i]) : " ";
+    }
+    rows.push(r.replace(/\s+$/, ""));
+  }
+  return rows.join(sep);
+}
+function climateOf(world, x) {
+  return CLIMATES[Math.min(3, Math.floor(world.climateCol(x) * 4 / world.w))];
+}
+function ringSnapshot(world) {
+  const R2 = world.board.ring, climates = Object.fromEntries(CLIMATES.map((c) => [c, 0]));
+  const levels = new Array(CONFIG.levels).fill(0), need = [], armor = [], insulation = [];
+  const diet = { plants: 0, meat: 0, both: 0, none: 0 }, founders = {}, counts = /* @__PURE__ */ new Map();
+  const mods = { I: 0, "~": 0, x: 0, n: 0 };
+  let biggest = null;
+  for (const w2 of world.living()) {
+    const i = world.idx(w2.ipX, w2.ipY), c = climateOf(world, w2.ipX), lv = R2.alt[w2.ipY], n = world.needI(i) + world.needK(i);
+    climates[c]++;
+    levels[lv]++;
+    need[n] = (need[n] ?? 0) + 1;
+    const t = w2.traits;
+    if (t) {
+      armor[t.armor] = (armor[t.armor] ?? 0) + 1;
+      insulation[t.insulation] = (insulation[t.insulation] ?? 0) + 1;
+      if (t.plants && t.meat) diet.both++;
+      else if (t.meat) diet.meat++;
+      else if (t.plants) diet.plants++;
+      else diet.none++;
+    }
+    const f = world.warrior(w2.lineage).name;
+    founders[f] = (founders[f] ?? 0) + 1;
+    const g = genomeOf(world, w2.id);
+    counts.set(g, (counts.get(g) ?? 0) + 1);
+    for (const ch of Object.keys(mods)) if (g.includes(ch)) mods[ch]++;
+    if (!biggest || w2.cellCount > biggest.cells) biggest = { genome: g, cells: w2.cellCount, climate: c, level: lv, meat: !!t?.meat };
+  }
+  for (const a of [armor, insulation, need]) for (let k = 0; k < a.length; k++) a[k] ??= 0;
+  const spots = world.board.spawns;
+  let standing = 0, fert = 0;
+  spots.forEach((s, k) => {
+    if (world.resource[world.idx(s.x, s.y)]) standing++;
+    fert += world.fertility(k);
+  });
+  return {
+    offset: world.seasonOffset(),
+    climates,
+    levels,
+    need,
+    armor,
+    insulation,
+    diet,
+    founders,
+    top: [...counts.entries()].sort((a, c) => c[1] - a[1]).slice(0, 12),
+    biggest,
+    mods,
+    tiles: world.tileStats().active,
+    plants: { spots: spots.length, standing, fertility: spots.length ? fert / spots.length : 0 }
+  };
+}
+var WEAPON = { B: CODE["B"], W: CODE["W"], poison: CODE["@"] };
+
 // src/sim/save.ts
 var TYPED = { Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Float32Array, Float64Array };
 var MAGIC = new TextEncoder().encode("andnow save 3\n");
@@ -3373,9 +3447,9 @@ var query = readHeader(bytes).query;
 var w = loadWorld(bytes, true);
 var W = w.w;
 var FAT2 = CODE["."];
-var K2 = CODE["K"];
+var K3 = CODE["K"];
 var T0 = w.t;
-var link = (id) => `http://lilg:8765/?${query}&bake=${dirname(src)}&t=${T0}&pick=${id}`;
+var link = (id) => `http://lilg:8792/?${query}&bake=${dirname(src)}&t=${T0}&pick=${id}`;
 var mem = () => {
   const m = process.memoryUsage(), g = (n) => (n / 2 ** 30).toFixed(1);
   return `heap ${g(m.heapUsed)} buffers ${g(m.arrayBuffers)} rss ${g(m.rss)} GB`;
@@ -3414,6 +3488,7 @@ var nameOf = (key) => {
   return rest ? `${row}+${rest}` : row || "(fat only)";
 };
 var start = w.living().slice();
+var ring = ringSnapshot(w);
 for (const b of start) met.set(b.id, b);
 for (const b of start) plan(b);
 var count = /* @__PURE__ */ new Map();
@@ -3460,7 +3535,7 @@ var wrap = (name, f) => {
 };
 wrap("opBombAt", (orig) => (wr, x, y) => {
   const by = wr, o = w.ownerAt(x, y);
-  const armored = o >= 0 && w.code[w.idx(x, y)] === K2;
+  const armored = o >= 0 && w.code[w.idx(x, y)] === K3;
   if (o >= 0) plan(body(o));
   const ok = orig(wr, x, y);
   if (ok && o >= 0 && o !== by.id) {
@@ -3654,6 +3729,12 @@ var top = (xs, n) => xs.slice(0, n);
 say(`# Ecology of ${src} (t${T0}, ${start.length} bodies, replayed ${R} ticks)`);
 say();
 say(`Plans by count: ${top(ranked, 10).map(([k, n], i) => `[${i}] ${nameOf(k)} (${n})`).join(", ")}`);
+var list = (o) => Object.entries(o).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(", ");
+say();
+say("## The ring");
+say(`Climates turned ${ring.offset} columns. Bodies by climate: ${list(ring.climates)}. By altitude level: ${list(ring.levels)}. By need: ${list(ring.need)}.`);
+say(`Insulation: ${list(ring.insulation)}. Armor: ${list(ring.armor)}. Diets: ${list(ring.diet)}. Founders: ${list(ring.founders)}.`);
+say(`Plants: ${ring.plants.standing} standing on ${ring.plants.spots} spots, mean fertility ${ring.plants.fertility.toFixed(2)}.${ring.biggest ? ` Biggest: ${ring.biggest.cells} cells in ${ring.biggest.climate}, level ${ring.biggest.level}${ring.biggest.meat ? ", eats meat" : ""}.` : ""}`);
 say();
 say("## Bites between bodies");
 var biteRows = [...bites].sort((a, b) => b[1].hits - a[1].hits);
@@ -4013,7 +4094,8 @@ if (out) {
     eco,
     species: Object.fromEntries(spRanked.filter(([, n]) => n >= 20)),
     // bodies by code row, at the start
-    steps: { lo: 0, hi: CONFIG.levels - 1, rows: stepRows }
+    steps: { lo: 0, hi: CONFIG.levels - 1, rows: stepRows },
+    ring
   }));
   log(`wrote ${out} and ${out.replace(/\.json$/, ".md")}`);
 }
