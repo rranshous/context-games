@@ -639,8 +639,11 @@ export class RingView {
     for (const w of living) if (codeRow(world, w.id) === story.row) { n++; const c = climateOf(world, w.ipX); by.set(c, (by.get(c) ?? 0) + 1); lv[R.alt[w.ipY]]++; }
     const card = this.cards?.[story.row];
     const kind = `${n.toLocaleString()} alive now (${(100 * n / Math.max(1, living.length)).toFixed(1)}%): ${CLIMATES.filter((c) => by.get(c)).map((c) => `${c} ${by.get(c)}`).join(', ')} · levels ${lv.map((k, l) => (k ? `${l}: ${k}` : '')).filter(Boolean).join(', ')}`;
+    // The watch's own description of the kind leads, when it has written one.
+    const about = card?.note ? `<div class="name"><code>${esc(story.row)}</code> <span class="stats" style="font-weight:normal">what this kind does, from the watch at tick ${card.t.toLocaleString()}</span></div>
+      <div style="font-size:13px;line-height:1.45;margin:2px 0 8px;white-space:pre-line">${esc(card.note)}</div>` : '';
     return `<div class="about" style="border:1px solid #30363d;border-radius:6px;padding:6px 8px;margin-bottom:8px">
-      <div class="name">how it works <span class="stats" style="font-weight:normal">${esc(world.warrior(this.selected).name)}</span></div>
+      ${about}<div class="name">how it works <span class="stats" style="font-weight:normal">${esc(world.warrior(this.selected).name)}</span></div>
       <div class="stats">its loop, running ${story.heading}: <code>${esc(story.loop)}</code>${story.fat ? ` <span style="color:#6e7681">(plus ${story.fat} fat cells, a tick each)</span>` : ''}</div>
       <ol style="margin:4px 0 4px 18px;padding:0;font-size:12px;line-height:1.35">${story.steps.map((s) => `<li>${s.replace(/<b>(.*?)<\/b>/, (_, g) => `<code>${esc(g)}</code>`)}</li>`).join('')}</ol>
       <div class="stats">${story.gist.map(esc).join(' · ')}</div>
@@ -749,7 +752,7 @@ export interface SpeciesCard {
   climates?: Record<string, number>; levels?: number[]; diet?: Record<string, number>;
   surv?: number; births?: number; moved?: number;
   bites?: string[]; writes?: string[]; good?: string[]; bad?: string[];
-  note?: string; // a few words from the watch, when it looked closer
+  note?: string; // the watch's description of the kind: its habits, and its place in this run
 }
 
 function speciesHtml(c: SpeciesCard, esc: (s: string) => string): string {
@@ -763,5 +766,5 @@ function speciesHtml(c: SpeciesCard, esc: (s: string) => string): string {
     c.good?.length ? `does better beside: ${c.good.join(', ')}` : '',
     c.bad?.length ? `does worse beside: ${c.bad.join(', ')}` : '',
   ].filter(Boolean);
-  return `${c.note ? `<div class="stats" style="margin-top:2px">${esc(c.note)}</div>` : ''}${lines.map((l) => `<div class="stats" style="color:#8b949e">${esc(l)}</div>`).join('')}`;
+  return `${lines.map((l) => `<div class="stats" style="color:#8b949e">${esc(l)}</div>`).join('')}`;
 }

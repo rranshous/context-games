@@ -60,7 +60,7 @@ for (const [seed, f] of newest) {
       writes: top(writes, (v) => v, (k, v) => `${v} glyphs into ${k === row ? "its own kind" : k || "husks"}`),
       good,
       bad,
-      note: notes[`s${seed}|${row}`] ?? notes[row]
+      note: [notes[row], notes[`s${seed}|${row}`]].filter(Boolean).join("\n\n") || void 0
     };
   }
   writeFileSync(join(out, "species.json"), JSON.stringify({ from: f, t: r.t, rows: cards }));

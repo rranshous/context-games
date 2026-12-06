@@ -3,7 +3,7 @@
 // or worse beside), plus the watch's own words on it from docs/species-notes.json. Written to the
 // run's bake folder as species.json, which the viewer fetches beside index.json.
 //   node dist/cards.mjs [--dir runs/ring1/ecology] [--prefix ring1] [--notes docs/species-notes.json]
-// species-notes.json: { "<row>": "words for every run", "s2|<row>": "words for s2 only" }.
+// species-notes.json: { "<row>": "what the kind does, in any run", "s2|<row>": "its place in s2" }; a card gets both, in that order.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -56,7 +56,7 @@ for (const [seed, f] of newest) {
       bites: top(bites, (v) => v[0], (k, v) => `${k === row ? 'its own kind' : k || 'husks'} ${v[0]}× (${v[1]} killed)`),
       writes: top(writes, (v) => v, (k, v) => `${v} glyphs into ${k === row ? 'its own kind' : k || 'husks'}`),
       good, bad,
-      note: notes[`s${seed}|${row}`] ?? notes[row],
+      note: [notes[row], notes[`s${seed}|${row}`]].filter(Boolean).join('\n\n') || undefined,
     };
   }
   writeFileSync(join(out, 'species.json'), JSON.stringify({ from: f, t: r.t, rows: cards }));

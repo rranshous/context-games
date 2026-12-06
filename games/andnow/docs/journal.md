@@ -3378,3 +3378,19 @@ Scans 8:17–8:24am: s1 t585000 (16,909 alive, 3 ticks a second), s2 t4720000 (1
   - Giants: s3's 1,086-cell `C]MF` thread (1,069 × 13, t300k) is the biggest in any run. s4's biggest is a 912-cell `I2C[M`.
   - s1's 0.24 cells-a-tick "fastest" is the husk `MD` and doesn't count. `CmMD` (0.18) is the real one: a Temperate ground looker on plants that survives 94% of the time.
 - Species notes were refreshed for the top rows of each run, plus the husks `L`, `CL` and `D`, and the cards were rebuilt.
+
+## What this kind does: written descriptions on top of the card (2026-12-06)
+
+Robby: when I click a body, I was hoping for a model-written description of its kind, its habits and what it does, rather than computed numbers, and expected it at the top of the card. The watch notes were short, mixed with numbers, and printed below the stats.
+- **The card now opens with "`<row>` — what this kind does, from the watch at tick N"**, followed by prose: first a general paragraph on how the kind lives (`"<row>"` in docs/species-notes.json), then one on its place in this run (`"s<seed>|<row>"`). The decode, its kind now, and the grey report numbers follow.
+- **`dist/stories.mjs <checkpoint>`** is new raw material for those descriptions. For each common row it samples bodies, decodes them with `describeBody`, and groups them by loop and gist, so the watch can see what a row's bodies typically run.
+- **Descriptions written** for the top rows of all four runs:
+  - the looker and its five layouts (`CLMD`, `LMDC`, `MDCL`, `DCLM`, `CMDL`, `IDCLM`);
+  - the grazers (`C6SDTM`, `C4SDTM`);
+  - the blind runner `CmMD`;
+  - the variants `CLM` (no D), `CLMG` (grows instead of breeding), still lookers (`CLGD`, `DCL`, `IDCL`), `DCT` and `LMD`;
+  - and the husks.
+  - One finding while writing them: `C4SDTM`'s 4 scans for one plant kind and `C6SDTM`'s 6 for either, but the Ring grows only that one kind, so the two live alike.
+- **Two decode phrases fixed.** "scans for the nearest whatever … names" now reads "scans for the nearest thing of a kind set by …", and "toward the that spot" now reads "toward the spot set by …".
+- Checked in Playwright on s4: `MDCL`, `IDCLM` and `C4SDTM` bodies show the description on top. A rare mutant goes straight to the decode.
+- The scheduled watch rounds now write and refresh both paragraphs for each run's top ~8 rows (cron recreated as e1018249).

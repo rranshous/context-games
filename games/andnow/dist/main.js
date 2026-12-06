@@ -3808,8 +3808,8 @@ function describeBody(world2, id) {
         }
         case "S": {
           const v = pop();
-          const what = v.n !== void 0 ? THING[v.n] ?? `type ${v.n}` : `whatever ${v.say} names`;
-          sayIt(g, `scans for the nearest ${what === "another body" ? "body not of its own line" : what.replace(/^an? /, "")} it can see`);
+          const what = v.n !== void 0 ? THING[v.n] ?? `type ${v.n}` : "thing";
+          sayIt(g, `scans for the nearest ${what === "another body" ? "body not of its own line" : what.replace(/^an? /, "")}${v.n === void 0 ? ` of a kind set by ${v.say}` : ""} it can see`);
           push({ say: `the way to that ${what.replace(/^an? /, "")} (east\u2013west)` });
           push({ say: `the way to it (north\u2013south)` });
           push({ say: "whether it found one", kind: "found" });
@@ -3824,9 +3824,9 @@ function describeBody(world2, id) {
         }
         case "T": {
           const dy = pop(), dx = pop();
-          const toward = /way to (that|it)/.test(dx.say + dy.say) ? dx.say.replace(/^the way to (that )?/, "").replace(/ \(.*/, "") : "that spot";
-          push({ say: `toward the ${toward}`, kind: "dir" });
-          sayIt(g, `turns that into a direction: toward the ${toward}`);
+          const toward = /way to (that|it)/.test(dx.say + dy.say) ? `the ${dx.say.replace(/^the way to (that )?/, "").replace(/ \(.*/, "")}` : `the spot set by ${dx.say} and ${dy.say}`;
+          push({ say: `toward ${toward}`, kind: "dir" });
+          sayIt(g, `turns that into a direction: toward ${toward}`);
           break;
         }
         case "M": {
@@ -4690,8 +4690,10 @@ var RingView = class {
     }
     const card = this.cards?.[story.row];
     const kind = `${n.toLocaleString()} alive now (${(100 * n / Math.max(1, living.length)).toFixed(1)}%): ${CLIMATES.filter((c) => by.get(c)).map((c) => `${c} ${by.get(c)}`).join(", ")} \xB7 levels ${lv.map((k, l) => k ? `${l}: ${k}` : "").filter(Boolean).join(", ")}`;
+    const about = card?.note ? `<div class="name"><code>${esc2(story.row)}</code> <span class="stats" style="font-weight:normal">what this kind does, from the watch at tick ${card.t.toLocaleString()}</span></div>
+      <div style="font-size:13px;line-height:1.45;margin:2px 0 8px;white-space:pre-line">${esc2(card.note)}</div>` : "";
     return `<div class="about" style="border:1px solid #30363d;border-radius:6px;padding:6px 8px;margin-bottom:8px">
-      <div class="name">how it works <span class="stats" style="font-weight:normal">${esc2(world2.warrior(this.selected).name)}</span></div>
+      ${about}<div class="name">how it works <span class="stats" style="font-weight:normal">${esc2(world2.warrior(this.selected).name)}</span></div>
       <div class="stats">its loop, running ${story.heading}: <code>${esc2(story.loop)}</code>${story.fat ? ` <span style="color:#6e7681">(plus ${story.fat} fat cells, a tick each)</span>` : ""}</div>
       <ol style="margin:4px 0 4px 18px;padding:0;font-size:12px;line-height:1.35">${story.steps.map((s) => `<li>${s.replace(/<b>(.*?)<\/b>/, (_, g) => `<code>${esc2(g)}</code>`)}</li>`).join("")}</ol>
       <div class="stats">${story.gist.map(esc2).join(" \xB7 ")}</div>
@@ -4810,7 +4812,7 @@ function speciesHtml(c, esc2) {
     c.good?.length ? `does better beside: ${c.good.join(", ")}` : "",
     c.bad?.length ? `does worse beside: ${c.bad.join(", ")}` : ""
   ].filter(Boolean);
-  return `${c.note ? `<div class="stats" style="margin-top:2px">${esc2(c.note)}</div>` : ""}${lines.map((l) => `<div class="stats" style="color:#8b949e">${esc2(l)}</div>`).join("")}`;
+  return `${lines.map((l) => `<div class="stats" style="color:#8b949e">${esc2(l)}</div>`).join("")}`;
 }
 
 // src/main.ts

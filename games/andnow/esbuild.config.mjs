@@ -32,6 +32,7 @@ const targets = [
   { ...shared, entryPoints: ['site/bake/atlas.ts'], outfile: 'dist/site-atlas.mjs', platform: 'node' },
   { ...shared, entryPoints: ['src/novelty.ts'], outfile: 'dist/novelty.mjs', platform: 'node' },
   { ...shared, entryPoints: ['src/cards.ts'], outfile: 'dist/cards.mjs', platform: 'node' },
+  { ...shared, entryPoints: ['src/stories.ts'], outfile: 'dist/stories.mjs', platform: 'node' },
   // Potluck task module: runs in browsers, so no Node built-ins and no source map comment.
   { ...shared, sourcemap: false, entryPoints: ['src/farm-task.ts'], outfile: 'dist/farm-task.mjs', platform: 'browser' },
 ];
