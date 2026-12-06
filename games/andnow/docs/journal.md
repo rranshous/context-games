@@ -3360,3 +3360,21 @@ Robby: when I click an entity, could I get a little description of how it works,
 - **The watch's card:** the ecology report now carries `rows`, which gives each code row with 20+ bodies its climates, levels and diets at t0, plus survival, children a body and the share that moved over the replay. `dist/cards.mjs` (run by discover.sh) turns each run's newest report into `runs/bake/<run>/species.json`. Each card adds who the row bites and writes into, who it does better or worse beside (|z| ≥ 3), and the watch's own words from `docs/species-notes.json` (by row, or `s<seed>|<row>` for one run). The viewer fetches the file with the bake. A row the last round didn't have says "not in the last watch round".
 - The panel shows the card on top while a body is picked; the cache now keys on the pick. Checked in Playwright on s3 and s1: a rare mutant (`C/LxMX`, 1 alive) gets the decode and the fallback, and a `CLMD` gets the decode plus s1's card (9,585 alive, 29% survive 200 ticks, 0.78 children, worse beside its own kind). No console errors apart from the 404 before cards existed.
 - The scheduled watch now also refreshes species notes for each run's top rows and anything new.
+
+## Ring watch 2 (2026-12-06 morning)
+
+Scans 8:17–8:24am: s1 t585000 (16,909 alive, 3 ticks a second), s2 t4720000 (1,616, 49 a second), s3 t340000 (19,729, 2.3 a second), s4 t775000 (18,357, 2.7 a second). All four bakes are alive.
+- **s3 and s4 split into a cold lineage and a hot lineage.** The looker's layouts have sorted themselves by climate.
+  - s3: `CLMD` (6,662) lives in Temperate, Frozen and Barren, with none in Scorched. `LMDC` (6,553, the same four instructions one place round) lives in Barren and Scorched, with none in Frozen. Their top plans carry `II` and `K` respectively. The two have the same survival and children, and they meet in Temperate and Barren.
+  - s4: `MDCL` is the armored hot side (Scorched 2,288, Frozen 5). `IDCLM` and `DCLM` hold the cold side, with none in Scorched.
+  - This is a first answer to ring.md's question about whether the two directions give separate lineages. They do, marked by layout. s1 hasn't split: `CLMD` is 65% of s1 and lives in every climate. Logged in survey.md ("Two layouts split the ring").
+- **s4 took Scorched.** 181 bodies at 575k, 3,209 at 775k. Armor 4 went from 3 bodies to 2,889, and "core burned" went from 1% to 27% of deaths as the bodies moved in. s4 is now ring-wide like s1 and s3.
+- **s2 is still Temperate-bound at 4.72M,** on plants, with 1,616 alive. Two things are new:
+  - The grazer has a second digit form. `C4SDTM` (25%) sits beside `C6SDTM` (30%) and survives as well.
+  - 880 bodies carry an insulation cell (`I`), and a few dozen briefly held Frozen at 1.64M (31 bodies). At 4.72M none were there.
+- **Only known, or small:**
+  - Bites are still a handful per 200 ticks, almost all between kin. Bodies still live on the dead.
+  - Level 4 survival is still 0.17–0.19.
+  - Giants: s3's 1,086-cell `C]MF` thread (1,069 × 13, t300k) is the biggest in any run. s4's biggest is a 912-cell `I2C[M`.
+  - s1's 0.24 cells-a-tick "fastest" is the husk `MD` and doesn't count. `CmMD` (0.18) is the real one: a Temperate ground looker on plants that survives 94% of the time.
+- Species notes were refreshed for the top rows of each run, plus the husks `L`, `CL` and `D`, and the cards were rebuilt.

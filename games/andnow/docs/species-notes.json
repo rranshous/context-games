@@ -1,5 +1,16 @@
 {
   "C6S$TMD": "The founders' program (Climber and Diver): scan for the nearest plant, drop the 'found' flag, head toward the plant, step, divide east. The Hunter starts as C2S$TMB3S$TMD.",
   "s2|C6SDTM": "s2's grazer: the founders' program with the $ gone, so the scan's 'found' flag now picks the way it divides (east if it saw no plant, south if it did). Plants only. It has stayed in Temperate for 1.6M ticks, rising and crashing with each tide.",
-  "s1|CLMD": "A looker, the same row as the Climb's s4 lookers: collect, look east, move the way set by what it saw, divide the way set by how far off it was. It never scans for food. 60% of s1 at 385k, in every climate and at every level. About half carry a B off the row, which gives them the taste for meat: they live on the dead (s1's bodies eat about 150,000 dead cells in 200 ticks and bite a handful of times)."
+  "s1|CLMD": "A looker, the same row as the Climb's s4 lookers: collect, look east, move the way set by what it saw, divide the way set by how far off it was. It never scans for food. 65% of s1 at 585k, in every climate and at every level. About half carry a B off the row, which gives them the taste for meat: they live on the dead (s1 eats about 150,000 dead cells in 200 ticks and bites a handful of times).",
+  "L": "A husk: the L left of a looker after it shed or was bitten. It never moves or divides; it waits to die.",
+  "CL": "A husk of a looker (its M and D gone). It never moves or divides.",
+  "D": "A husk: a lone D left after shedding. It never moves or divides.",
+  "s1|CmMD": "A looker with m in place of L, kept to Temperate's ground (387 of 406 at level 0), mostly on plants. It survives 200 ticks 94% of the time and is s1's fastest mover (0.18 cells a tick at 385k).",
+  "s3|CLMD": "The looker, s3's cold-side layout: 34% of s3 at 340k, in Temperate, Frozen and Barren but never Scorched. Its top plans carry two or more I. It shares the ring with LMDC, the same four instructions laid out one place round.",
+  "s3|LMDC": "The looker again, laid out L M D C: s3's hot-side lineage, 33% at 340k, in Barren and Scorched (2,517) but never Frozen. Its top plans carry K. Same survival and children as CLMD; the two meet in Temperate and Barren.",
+  "s4|MDCL": "s4's hot-side looker layout: 26% at 775k, 2,288 in Scorched and 5 in Frozen. Its top plans carry K, two of them KK. It filled Scorched between 575k and 775k (s4's Scorched went 181 → 3,209).",
+  "s4|IDCLM": "s4's cold-side looker layout, with I in the row itself: 16% at 775k, 1,736 in Frozen and none in Scorched, never on level 0. Most children of any big row (1.03 in 200 ticks) but survives only 16%; it does worse beside its own kind.",
+  "s4|DCLM": "Another cold-side looker layout: Temperate and Frozen, none in Scorched. Rose from 68 to 2,480 between 575k and 775k, and survives best of s4's big rows (0.40).",
+  "s4|CMDL": "A looker layout that lives high in Barren: 900 of its 1,160 at level 4 and the rest at 3, almost all meat-only.",
+  "s2|C4SDTM": "The grazer with 4 for 6: it differs from C6SDTM only in that digit, and survives as well (0.98). A quarter of s2 at 4.72M, more of it at level 1 than C6SDTM. Many of both carry an I off the row now (880 bodies at insulation 1)."
 }

@@ -458,6 +458,7 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-11-30 | s2 | A selective sweep: a second `x` on the crawlers' foot (`xMx`, move 18 against 10) is gained again and again, gives about 7% more survival plus children, and went from 15% to 62% of crawlers; the row swings rode along | [The crawler's digit](#the-crawlers-digit-doesnt-matter-s2) |
 | 2026-11-30 | s1 | Sprinters settled step −2 (1 → 15,717 bodies, armor 2 from `xK`); its starving are the new "core crushed" deaths (0.2% → 7.5%) | [Deep sprinters](#deep-sprinters) |
 | 2026-12-03 | s2 | `CmDM`: a young looker line (`m` for `L`, an `xM` foot) climbing 267 → 4,709 by taking step 3, where it survives better (0.52 against 0.41) and has more children than `CLDM` | [`CmDM`](#cmdm-a-looker-with-m-for-l-holding-step-3-s2) |
+| 2026-12-06 | Ring s3, s4 | The looker splits by climate into two layouts: one holds the cold side (insulated, never in Scorched), the other the hot side (armored, never or barely in Frozen); they meet in Temperate and Barren | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
 
 ## How they interact
 
@@ -626,6 +627,19 @@ At steps 5–6 the burn outruns the shedding. A 12-cell body at step 6 burns abo
 ### The farthest travellers go east because the stack is empty
 
 About 90% of the scans' farthest travellers go straight east. The table ranks by net distance, so it only catches bodies whose heading never changes, and that is usually east. Popping an empty stack gives 0, which is east. Rows that lost the instruction setting their heading (`CDM`, `CM`, `M`, `CD_M`…) go straight east forever, and the few west and south travellers are the same with another constant left on the stack (`CD2M`, `CMD5`). The main sprinter rows head every way about equally. Right after a meal a store at its cap reads as east, then north, west and south as it burns, but that's only about 1% of moves. The fastest sustained mover found so far is one of these: s4's `CMD+BCIIMMnxxxx`, a sprinter that lost its `m`, at 0.82 cells a tick net over 100+ ticks (35 bodies, 2.0M). s1's `CM` (0.725 cells a tick at 7.33M) is the same thing gone further: a sky `CDmM` partway through shedding, with no `m` and no `D`. It keeps the doubled-`M` staircase and runs east until it dies, sterile; 21 of 143 lived out the replay and none bred. Since 2026-11-30 the speed record skips rows without a `D`.
+
+## The Ring
+
+### Two layouts split the ring (s3, s4)
+
+Ring watch 2 (2026-12-06). In both runs the looker program (collect, look, move, divide) is the bulk of the run, and its layouts have sorted themselves by climate. A layout is the same instructions in a different order along the code row, and children inherit it, so each layout marks a lineage.
+
+| run, tick | cold side | hot side |
+|---|---|---|
+| s3, 340k | `CLMD` 6,662: Temperate 3,137, Frozen 2,505, Barren 1,020, Scorched 0; top plans carry `II` | `LMDC` 6,553: Scorched 2,517, Barren 3,364, Temperate 672, Frozen 0; top plans carry `K` |
+| s4, 775k | `IDCLM` 2,992 (Frozen 1,736, Scorched 0) and `DCLM` 2,480 (Scorched 0) | `MDCL` 4,740: Scorched 2,288, Frozen 5; top plans carry `K` or `KK` |
+
+The two sides have about the same survival and children (s3: 0.28 against 0.31, 0.82 children each). s1 hasn't split: `CLMD` is 65% of the run and lives in all four climates. s4's hot side is new. Scorched held 181 bodies at 575k and 3,209 at 775k, and armor 4 went from 3 bodies to 2,889.
 
 ## Method and caveats
 
