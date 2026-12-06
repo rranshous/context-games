@@ -24,6 +24,7 @@ pause=${PAUSE:-}
   [ -n "$pid" ] && { ./bake.sh $pause $prefix; trap - EXIT; }
   out=runs/$prefix/ecology/new-$(date +%F-%H%M).md
   nice -n 19 node --max-old-space-size=8192 dist/novelty.mjs --dir runs/$prefix/ecology --prefix $prefix --out "$out" > /dev/null && echo "wrote $out"
+  node dist/cards.mjs --dir runs/$prefix/ecology --prefix $prefix   # species notes for the viewer (each run's species.json)
   echo "--- done $(date)"
 ) >> runs/$prefix/discover.log 2>&1 < /dev/null &
 echo "discovering in seeds $seeds (log: runs/$prefix/discover.log)"

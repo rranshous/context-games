@@ -5,8 +5,9 @@
 // how fertile their spot still is. Pixel art: one pixel per cell, scaled up crisp.
 import { CLIMATES } from './sim/board';
 import { climateOf, genomeOf } from './sim/dish';
+import { codeRow, describeBody } from './sim/describe';
 import { glyphOf } from './sim/glyphs';
-import { CONFIG, DEBRIS, World } from './sim/world';
+import { CONFIG, DEBRIS, Warrior, World } from './sim/world';
 
 type RGB = [number, number, number];
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -625,6 +626,31 @@ export class RingView {
     return lines.join('\n');
   }
 
+  /** Species notes from the watch rounds (the bake's species.json, by code row), once fetched. */
+  cards: Record<string, SpeciesCard> | null = null;
+
+  /** The picked body, in words: its loop, what each step does, the gist, and its kind (code row) now and in the last watch. */
+  private bodyCard(esc: (s: string) => string, living: Warrior[]): string {
+    if (this.selected === null) return '';
+    const world = this.world(), story = describeBody(world, this.selected);
+    if (!story) return '';
+    const R = world.board.ring!, by = new Map<string, number>(), lv = new Array(CONFIG.levels).fill(0);
+    let n = 0;
+    for (const w of living) if (codeRow(world, w.id) === story.row) { n++; const c = climateOf(world, w.ipX); by.set(c, (by.get(c) ?? 0) + 1); lv[R.alt[w.ipY]]++; }
+    const card = this.cards?.[story.row];
+    const kind = `${n.toLocaleString()} alive now (${(100 * n / Math.max(1, living.length)).toFixed(1)}%): ${CLIMATES.filter((c) => by.get(c)).map((c) => `${c} ${by.get(c)}`).join(', ')} · levels ${lv.map((k, l) => (k ? `${l}: ${k}` : '')).filter(Boolean).join(', ')}`;
+    return `<div class="about" style="border:1px solid #30363d;border-radius:6px;padding:6px 8px;margin-bottom:8px">
+      <div class="name">how it works <span class="stats" style="font-weight:normal">${esc(world.warrior(this.selected).name)}</span></div>
+      <div class="stats">its loop, running ${story.heading}: <code>${esc(story.loop)}</code>${story.fat ? ` <span style="color:#6e7681">(plus ${story.fat} fat cells, a tick each)</span>` : ''}</div>
+      <ol style="margin:4px 0 4px 18px;padding:0;font-size:12px;line-height:1.35">${story.steps.map((s) => `<li>${s.replace(/<b>(.*?)<\/b>/, (_, g) => `<code>${esc(g)}</code>`)}</li>`).join('')}</ol>
+      <div class="stats">${story.gist.map(esc).join(' · ')}</div>
+      <div class="stats" style="color:#6e7681">off the loop: ${esc(story.idle || 'nothing')}</div>
+      <div class="name" style="margin-top:6px">its kind <span class="stats" style="font-weight:normal">code row <code>${esc(story.row)}</code></span></div>
+      <div class="stats">${esc(kind)}</div>
+      ${card ? speciesHtml(card, esc) : `<div class="stats" style="color:#6e7681">${this.cards ? 'not in the last watch round (too rare, or new since)' : 'no watch notes for this run'}</div>`}
+    </div>`;
+  }
+
   /** Living bodies by climate (under their IP, now) and altitude level, plus the plants. */
   stats() {
     const world = this.world(), R = world.board.ring!, L = CONFIG.levels;
@@ -642,14 +668,14 @@ export class RingView {
   }
 
   private panelTimer: ReturnType<typeof setTimeout> | 0 = 0;
-  private panelCache: { html: string; at: number; t: number; cost: number; world: World } | null = null;
+  private panelCache: { html: string; at: number; t: number; cost: number; world: World; sel: number | null } | null = null;
 
   /** Side panel: who lives where (climate × altitude), the season, plants, chemistry, body plans per climate, deaths. */
   panel(esc: (s: string) => string): string {
     const world = this.world(), now = performance.now(), pc = this.panelCache;
     // (It reads every body's genome: at most a couple of times a second, less when that's slow.)
-    if (pc && pc.world === world && pc.t === world.t) return pc.html;
-    const wait = pc && pc.world === world ? Math.max(500, pc.cost * 20) - (now - pc.at) : 0;
+    if (pc && pc.world === world && pc.t === world.t && pc.sel === this.selected) return pc.html;
+    const wait = pc && pc.world === world && pc.sel === this.selected ? Math.max(500, pc.cost * 20) - (now - pc.at) : 0;
     if (pc && wait > 0) {
       // (Too soon: show the last one, and come back once it's time, in case nothing else redraws by then.)
       if (!this.panelTimer) this.panelTimer = setTimeout(() => { this.panelTimer = 0; this.redraw(); }, wait);
@@ -697,7 +723,7 @@ export class RingView {
       return `<div class="stats" style="color:${css(mix(tints[q], [255, 255, 255], 0.5))}">${c}</div>` +
         top.map(([g, v]) => `<div class="genome"><span style="color:${css(bodyColor(world, v.id))}">${String(v.n).padStart(4)} ×</span> <code>${esc(g)}</code></div>`).join('');
     }).join('');
-    const html = `<div class="name">The Ring</div>
+    const html = `${this.bodyCard(esc, living)}<div class="name">The Ring</div>
       <div class="stats">tick ${world.t} · ${living.length} alive · ${world.everLived()} ever lived · pace ${living.length ? (paceSum / living.length).toFixed(2) : '-'} avg</div>
       <div class="stats" title="${CONFIG.tide > 0 ? `tides: the climates sway ${CONFIG.tide} columns each way and back every ${CONFIG.tidePeriod} ticks` : ''}${CONFIG.tide > 0 && CONFIG.season > 0 ? '; ' : ''}${CONFIG.season > 0 ? `the climates turn toward +x, one column every ${CONFIG.season} ticks` : ''}">${CONFIG.tide > 0 && !turn
         ? `tide: ${s.offset > world.w / 2 ? s.offset - world.w : s.offset} columns (of ±${CONFIG.tide}), ${((world.t % CONFIG.tidePeriod) / CONFIG.tidePeriod * 100).toFixed(0)}% through a ${CONFIG.tidePeriod.toLocaleString()}-tick cycle`
@@ -712,7 +738,30 @@ export class RingView {
       <div class="name" style="margin-top:6px">top body plans by climate</div>${planHtml}
       <div class="stats" style="margin-top:6px">deaths: ${[...deaths.entries()].sort((a, c) => c[1] - a[1]).slice(0, 6).map(([k, n]) => `${esc(k)} ${n}`).join(' · ')}</div>
       <div class="stats" style="margin-top:6px;color:#6e7681">tap a body to pick it · drag to pan (it wraps) · pinch or +/- to zoom · WASD/arrows · tap or drag the strip to jump</div>`;
-    this.panelCache = { html, at: now, t: world.t, cost: performance.now() - start, world };
+    this.panelCache = { html, at: now, t: world.t, cost: performance.now() - start, world, sel: this.selected };
     return html;
   }
+}
+
+/** One code row as the last watch round saw it (see novelty's species cards). */
+export interface SpeciesCard {
+  t: number; n: number; share: number;
+  climates?: Record<string, number>; levels?: number[]; diet?: Record<string, number>;
+  surv?: number; births?: number; moved?: number;
+  bites?: string[]; writes?: string[]; good?: string[]; bad?: string[];
+  note?: string; // a few words from the watch, when it looked closer
+}
+
+function speciesHtml(c: SpeciesCard, esc: (s: string) => string): string {
+  const list = (o?: Record<string, number> | number[]) => (o ? Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k} ${v.toLocaleString()}`).join(', ') : '');
+  const lines = [
+    `in the watch at tick ${c.t.toLocaleString()}: ${c.n.toLocaleString()} bodies (${(100 * c.share).toFixed(1)}%)${c.climates ? ` · ${list(c.climates)}` : ''}`,
+    c.surv !== undefined ? `over a 200-tick replay: ${(100 * c.surv).toFixed(0)}% survived, ${c.births?.toFixed(2)} children a body${c.moved !== undefined ? `, ${(100 * c.moved).toFixed(0)}% moved` : ''}` : '',
+    c.diet ? `diets: ${list(c.diet)}` : '',
+    c.bites?.length ? `bites: ${c.bites.join('; ')}` : '',
+    c.writes?.length ? `writes: ${c.writes.join('; ')}` : '',
+    c.good?.length ? `does better beside: ${c.good.join(', ')}` : '',
+    c.bad?.length ? `does worse beside: ${c.bad.join(', ')}` : '',
+  ].filter(Boolean);
+  return `${c.note ? `<div class="stats" style="margin-top:2px">${esc(c.note)}</div>` : ''}${lines.map((l) => `<div class="stats" style="color:#8b949e">${esc(l)}</div>`).join('')}`;
 }

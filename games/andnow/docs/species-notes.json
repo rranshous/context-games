@@ -1,0 +1,5 @@
+{
+  "C6S$TMD": "The founders' program (Climber and Diver): scan for the nearest plant, drop the 'found' flag, head toward the plant, step, divide east. The Hunter starts as C2S$TMB3S$TMD.",
+  "s2|C6SDTM": "s2's grazer: the founders' program with the $ gone, so the scan's 'found' flag now picks the way it divides (east if it saw no plant, south if it did). Plants only. It has stayed in Temperate for 1.6M ticks, rising and crashing with each tide.",
+  "s1|CLMD": "A looker, the same row as the Climb's s4 lookers: collect, look east, move the way set by what it saw, divide the way set by how far off it was. It never scans for food. 60% of s1 at 385k, in every climate and at every level. About half carry a B off the row, which gives them the taste for meat: they live on the dead (s1's bodies eat about 150,000 dead cells in 200 ticks and bite a handful of times)."
+}

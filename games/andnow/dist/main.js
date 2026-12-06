@@ -3715,6 +3715,297 @@ var viper_default = "name: Viper\n# Poison at range 2. Like the Bomber, but the 
 // src/warriors.ts
 var BUNDLED = { amoeba: amoeba_default, bomber: bomber_default, climber: climber_default, diver: diver_default, gatherer: gatherer_default, hunter: hunter_default, roamer: roamer_default, shark: shark_default, stalker: stalker_default, turtle: turtle_default, viper: viper_default };
 
+// src/sim/describe.ts
+var DIR = ["east", "south", "west", "north"];
+var THING = ["nothing", "a wall", "another body", "a dead cell", "a plant", "a plant", "a plant"];
+function describeBody(world2, id) {
+  const wr = world2.warrior(id);
+  if (!wr?.alive) return null;
+  const cells = world2.cellsOf(id), W = world2.w;
+  if (!cells.length) return null;
+  const mine = (x2, y2) => y2 >= 0 && y2 < world2.h && world2.ownerOf(world2.idx(x2, y2)) === id;
+  const at = (x2, y2) => glyphOf(world2.code[world2.idx(x2, y2)]);
+  const next = (x2, y2, d2) => {
+    const span = d2 % 2 === 0 ? W : world2.h;
+    for (let k = 1; k <= span; k++) {
+      const nx = world2.wx(x2 + DX[d2] * k), ny = y2 + DY[d2] * k;
+      const yy = (ny % world2.h + world2.h) % world2.h;
+      if (mine(nx, yy)) return [nx, yy];
+    }
+    return [x2, y2];
+  };
+  const path = [], seen = /* @__PURE__ */ new Map();
+  let x = wr.ipX, y = wr.ipY, d = wr.dir & 3, branchy = false, start = 0;
+  for (let k = 0; k < 200; k++) {
+    const key2 = `${x},${y},${d}`;
+    if (seen.has(key2)) {
+      start = seen.get(key2);
+      break;
+    }
+    seen.set(key2, path.length);
+    const g = at(x, y);
+    path.push({ x, y, g, d });
+    if (g === ">") d = 0;
+    else if (g === "v") d = 1;
+    else if (g === "<") d = 2;
+    else if (g === "^") d = 3;
+    else if (g === "r") d = (d + 2) % 4;
+    else if (g === "[") d = (d + 3) % 4;
+    else if (g === "]") d = (d + 1) % 4;
+    else if (g === "_") {
+      d = 0;
+      branchy = true;
+    } else if (g === "|") {
+      d = 1;
+      branchy = true;
+    } else if (g === "?") branchy = true;
+    [x, y] = next(x, y, d);
+    if (g === "#" || g === "'") [x, y] = next(x, y, d);
+  }
+  let loop = path.slice(start);
+  const xr0 = cells[0] % W, relx = (s) => xr0 + world2.dxw(s.x, xr0);
+  const first = loop.reduce((b, s, k) => s.g !== "." && s.y === wr.oy && (b < 0 || relx(s) < relx(loop[b])) ? k : b, -1);
+  if (first > 0) loop = loop.slice(first).concat(loop.slice(0, first));
+  let stack = [];
+  const pop = () => stack.pop() ?? { say: "0", n: 0 };
+  const push = (v) => {
+    stack.push(v);
+    if (stack.length > CONFIG.stackMax) stack.shift();
+  };
+  const num = (v) => v.n;
+  let keyed = /* @__PURE__ */ new Set();
+  const key = (k, text) => keyed.has(k) ? "" : (keyed.add(k), ` (${text})`);
+  const dirOf = (v) => {
+    if (v.n !== void 0) return DIR[(v.n % 4 + 4) % 4];
+    if (v.kind === "dir") return v.say;
+    if (v.kind === "type") return `a way set by ${v.say}${key("type", "nothing \u2192 east, wall \u2192 south, a body \u2192 west, a dead cell \u2192 north, a plant \u2192 east or south")}`;
+    if (v.kind === "found") return `east if it found nothing, south if it did`;
+    return `a way set by ${v.say}${key("mod", "counted round: 0 east, 1 south, 2 west, 3 north")}`;
+  };
+  const t = wr.traits ?? world2.traitsOf(wr);
+  const diet = t.plants && t.meat ? "plants and meat (60% of each)" : t.meat ? "meat only: dead cells" : t.plants ? "plants only" : "nothing it can digest";
+  let steps = [];
+  for (let pass = 0; pass < 2; pass++) {
+    steps = [];
+    keyed = /* @__PURE__ */ new Set();
+    const sayIt = (g, s) => steps.push(`<b>${g}</b> ${s}`);
+    for (let k = 0; k < loop.length; k++) {
+      const { g } = loop[k];
+      if (g >= "0" && g <= "9") {
+        push({ say: g, n: +g });
+        continue;
+      }
+      switch (g) {
+        case "C":
+          sayIt(g, `eats every plant or dead cell touching its body (it digests ${diet})`);
+          break;
+        case "L": {
+          const v = pop();
+          sayIt(g, `looks ${dirOf(v)}, up to ${CONFIG.sight} cells`);
+          push({ say: "how far off the thing it saw is", kind: "dist" });
+          push({ say: "what it saw", kind: "type" });
+          break;
+        }
+        case "S": {
+          const v = pop();
+          const what = v.n !== void 0 ? THING[v.n] ?? `type ${v.n}` : `whatever ${v.say} names`;
+          sayIt(g, `scans for the nearest ${what === "another body" ? "body not of its own line" : what.replace(/^an? /, "")} it can see`);
+          push({ say: `the way to that ${what.replace(/^an? /, "")} (east\u2013west)` });
+          push({ say: `the way to it (north\u2013south)` });
+          push({ say: "whether it found one", kind: "found" });
+          break;
+        }
+        case "R": {
+          pop();
+          pop();
+          push({ say: "the code of a cell it read" });
+          sayIt(g, "reads the code of a cell near it");
+          break;
+        }
+        case "T": {
+          const dy = pop(), dx = pop();
+          const toward = /way to (that|it)/.test(dx.say + dy.say) ? dx.say.replace(/^the way to (that )?/, "").replace(/ \(.*/, "") : "that spot";
+          push({ say: `toward the ${toward}`, kind: "dir" });
+          sayIt(g, `turns that into a direction: toward the ${toward}`);
+          break;
+        }
+        case "M": {
+          const v = pop();
+          sayIt(g, `moves its whole body one step ${dirOf(v)}, if the way is clear`);
+          break;
+        }
+        case "A": {
+          const v = pop();
+          sayIt(g, `oozes: its rearmost cell flows round to its front, ${dirOf(v)}`);
+          break;
+        }
+        case "F": {
+          pop();
+          pop();
+          const v = pop();
+          sayIt(g, `flows one of its cells a step ${dirOf(v)}`);
+          break;
+        }
+        case "X":
+          pop();
+          pop();
+          pop();
+          pop();
+          sayIt(g, "swaps the code of two of its own cells");
+          break;
+        case "G": {
+          const v = pop();
+          sayIt(g, `grows a fat cell ${dirOf(v)}, if it has room to (max size ${Math.floor(wr.maxSize)})`);
+          break;
+        }
+        case "D": {
+          const v = pop();
+          sayIt(g, `divides: copies itself ${dirOf(v)}, once its max size is 3\xD7 its cells (copies can mutate)`);
+          break;
+        }
+        case "B":
+          if (!stack.length) sayIt(g, "bites the nearest foreign cell holding a glyph it lacks");
+          else {
+            pop();
+            pop();
+            sayIt(g, "bites a foreign cell at a spot off its stack");
+          }
+          break;
+        case "W": {
+          const c = pop();
+          pop();
+          pop();
+          sayIt(g, `writes ${c.n !== void 0 ? `'${glyphOf(c.n)}'` : c.say} into a cell within 2 of it (its own or another body's)`);
+          break;
+        }
+        case "s":
+          push({ say: "its cell count" });
+          break;
+        case "m":
+          push({ say: "its max size" });
+          break;
+        case "f":
+          push({ say: "its speed" });
+          break;
+        case "d":
+          push({ say: "the way it faces", kind: "dir" });
+          break;
+        case "e":
+          push({ say: "whether its last action worked" });
+          break;
+        case "y": {
+          const v = pop();
+          push({ say: `a random number below ${v.n ?? v.say}` });
+          break;
+        }
+        case ":": {
+          const v = pop();
+          push(v);
+          push(v);
+          break;
+        }
+        case "\\": {
+          const b = pop(), a = pop();
+          push(b);
+          push(a);
+          break;
+        }
+        case "$":
+          pop();
+          break;
+        case "o": {
+          const b = pop(), a = pop();
+          push(a);
+          push(b);
+          push(a);
+          break;
+        }
+        case "+":
+        case "-":
+        case "*":
+        case "/":
+        case "%":
+        case "`":
+        case "=": {
+          const b = pop(), a = pop(), p = num(a), q = num(b);
+          const n = p === void 0 || q === void 0 ? void 0 : g === "+" ? p + q : g === "-" ? p - q : g === "*" ? p * q : g === "/" ? q ? Math.trunc(p / q) : 0 : g === "%" ? q ? p % q : 0 : g === "`" ? +(p > q) : +(p === q);
+          push(n !== void 0 ? { say: String(n), n } : { say: `${a.say} ${g === "`" ? ">" : g === "=" ? "==" : g} ${b.say}` });
+          break;
+        }
+        case "!": {
+          const v = pop();
+          push(v.n !== void 0 ? { say: String(+!v.n), n: +!v.n } : { say: `not ${v.say}` });
+          break;
+        }
+        case "'":
+          push({ say: "a glyph code" });
+          break;
+        case "_": {
+          const v = pop();
+          sayIt(g, `turns east if ${v.say} is 0, else west (read here as east)`);
+          break;
+        }
+        case "|": {
+          const v = pop();
+          sayIt(g, `turns south if ${v.say} is 0, else north (read here as south)`);
+          break;
+        }
+        case "?":
+          sayIt(g, "turns a random way (read here as straight on)");
+          break;
+        case "@":
+          sayIt(g, "dies (the poison glyph)");
+          break;
+        case ">":
+        case "<":
+        case "^":
+        case "v":
+        case "r":
+        case "[":
+        case "]":
+          sayIt(g, `turns its IP ${g === "r" ? "round" : g === "[" ? "left" : g === "]" ? "right" : DIR[">v<^".indexOf(g)]}`);
+          break;
+        default:
+          break;
+      }
+    }
+  }
+  const row = codeRow(world2, id);
+  const ran = new Set(loop.map((s) => world2.idx(s.x, s.y)));
+  const idle = /* @__PURE__ */ new Map();
+  for (const c of cells) if (!ran.has(c)) {
+    const g = glyphOf(world2.code[c]);
+    idle.set(g, (idle.get(g) ?? 0) + 1);
+  }
+  const NAMES = { ".": "fat", I: "insulation", K: "armor", x: "doublers", "~": "flippers", n: "weightless-makers", M: "feet", B: "jaws" };
+  const idleList = [...idle].sort((a, b) => b[1] - a[1]), shown = idleList.slice(0, 6);
+  const idleText = shown.map(([g, n]) => `${n} ${g === "." ? "" : `'${g}' `}${NAMES[g] ?? ""}`.trim()).join(", ") + (idleList.length > shown.length ? `, and ${idleList.slice(6).reduce((a, [, n]) => a + n, 0)} other cells` : "");
+  const has = (g) => loop.some((s) => s.g === g);
+  const gist = [];
+  const senses = [has("L") && "looks", has("S") && "scans", has("R") && "reads cells"].filter(Boolean);
+  gist.push(senses.length ? `senses: ${senses.join(", ")}` : "senses nothing: it runs blind");
+  gist.push(has("M") || has("A") ? `moves (pace ${t.pace.toFixed(2)})` : "never moves on its own");
+  gist.push(`eats ${diet}${has("C") ? "" : has("B") ? ", by biting" : ": but its loop has no C, so it never collects"}`);
+  if (t.meat && !has("B")) gist.push("its B is off the loop: it never bites, it just has the taste for meat, so it lives on the dead");
+  gist.push(has("D") ? "breeds by dividing" : has("G") ? "grows but never divides" : "never divides");
+  const maxCold = Math.max(...world2.board.ring.cold), maxHeat = Math.max(...world2.board.ring.heat), top = CONFIG.levels - 1;
+  const lvl = (need) => Math.min(top, t.insulation - need);
+  const where = [`Temperate and Barren up to level ${lvl(0)}`];
+  if (t.insulation >= maxCold) where.push(`Frozen's heart up to level ${lvl(maxCold)}`);
+  else where.push(`Frozen's edge only (its heart needs ${maxCold} insulation)`);
+  where.push(t.armor >= maxHeat ? `Scorched's heart up to level ${lvl(0)}` : `${t.armor ? "Scorched's edge only" : "no Scorched"} (its heart needs ${maxHeat} armor)`);
+  gist.push(`armor ${t.armor}, insulation ${t.insulation}${lvl(0) < 0 ? "" : `: safe in ${where.join("; ")}`}`);
+  if (branchy) gist.push("its loop branches, so this reads one way through it");
+  const fat = loop.filter((s) => s.g === ".").length;
+  return { row: row || "(none)", loop: loop.map((s) => s.g).filter((g) => g !== ".").join(" "), heading: DIR[loop[0]?.d ?? 0], fat, steps, gist, idle: idleText };
+}
+function codeRow(world2, id) {
+  const cells = world2.cellsOf(id), W = world2.w, oy = world2.warrior(id).oy;
+  if (!cells.length) return "";
+  const xr = cells[0] % W, rel = (c) => xr + world2.dxw(c % W, xr);
+  return cells.filter((c) => (c / W | 0) === oy && world2.code[c] !== 0).sort((a, b) => rel(a) - rel(b)).map((c) => glyphOf(world2.code[c])).join("");
+}
+
 // src/ring-view.ts
 var mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 var mod = (a, n) => {
@@ -4382,6 +4673,34 @@ var RingView = class {
     lines.push(`${climateOf(world2, x)}, altitude ${R.alt[y]} \xB7 needs ${nI} insulation, ${nK} armor \xB7 food \xD7${(10 ** (nI + nK)).toLocaleString()}${world2.board.terrain[i] ? " \xB7 rock" : ""}`);
     return lines.join("\n");
   }
+  /** Species notes from the watch rounds (the bake's species.json, by code row), once fetched. */
+  cards = null;
+  /** The picked body, in words: its loop, what each step does, the gist, and its kind (code row) now and in the last watch. */
+  bodyCard(esc2, living) {
+    if (this.selected === null) return "";
+    const world2 = this.world(), story = describeBody(world2, this.selected);
+    if (!story) return "";
+    const R = world2.board.ring, by = /* @__PURE__ */ new Map(), lv = new Array(CONFIG.levels).fill(0);
+    let n = 0;
+    for (const w of living) if (codeRow(world2, w.id) === story.row) {
+      n++;
+      const c = climateOf(world2, w.ipX);
+      by.set(c, (by.get(c) ?? 0) + 1);
+      lv[R.alt[w.ipY]]++;
+    }
+    const card = this.cards?.[story.row];
+    const kind = `${n.toLocaleString()} alive now (${(100 * n / Math.max(1, living.length)).toFixed(1)}%): ${CLIMATES.filter((c) => by.get(c)).map((c) => `${c} ${by.get(c)}`).join(", ")} \xB7 levels ${lv.map((k, l) => k ? `${l}: ${k}` : "").filter(Boolean).join(", ")}`;
+    return `<div class="about" style="border:1px solid #30363d;border-radius:6px;padding:6px 8px;margin-bottom:8px">
+      <div class="name">how it works <span class="stats" style="font-weight:normal">${esc2(world2.warrior(this.selected).name)}</span></div>
+      <div class="stats">its loop, running ${story.heading}: <code>${esc2(story.loop)}</code>${story.fat ? ` <span style="color:#6e7681">(plus ${story.fat} fat cells, a tick each)</span>` : ""}</div>
+      <ol style="margin:4px 0 4px 18px;padding:0;font-size:12px;line-height:1.35">${story.steps.map((s) => `<li>${s.replace(/<b>(.*?)<\/b>/, (_, g) => `<code>${esc2(g)}</code>`)}</li>`).join("")}</ol>
+      <div class="stats">${story.gist.map(esc2).join(" \xB7 ")}</div>
+      <div class="stats" style="color:#6e7681">off the loop: ${esc2(story.idle || "nothing")}</div>
+      <div class="name" style="margin-top:6px">its kind <span class="stats" style="font-weight:normal">code row <code>${esc2(story.row)}</code></span></div>
+      <div class="stats">${esc2(kind)}</div>
+      ${card ? speciesHtml(card, esc2) : `<div class="stats" style="color:#6e7681">${this.cards ? "not in the last watch round (too rare, or new since)" : "no watch notes for this run"}</div>`}
+    </div>`;
+  }
   /** Living bodies by climate (under their IP, now) and altitude level, plus the plants. */
   stats() {
     const world2 = this.world(), R = world2.board.ring, L = CONFIG.levels;
@@ -4408,8 +4727,8 @@ var RingView = class {
   /** Side panel: who lives where (climate × altitude), the season, plants, chemistry, body plans per climate, deaths. */
   panel(esc2) {
     const world2 = this.world(), now = performance.now(), pc = this.panelCache;
-    if (pc && pc.world === world2 && pc.t === world2.t) return pc.html;
-    const wait = pc && pc.world === world2 ? Math.max(500, pc.cost * 20) - (now - pc.at) : 0;
+    if (pc && pc.world === world2 && pc.t === world2.t && pc.sel === this.selected) return pc.html;
+    const wait = pc && pc.world === world2 && pc.sel === this.selected ? Math.max(500, pc.cost * 20) - (now - pc.at) : 0;
     if (pc && wait > 0) {
       if (!this.panelTimer) this.panelTimer = setTimeout(() => {
         this.panelTimer = 0;
@@ -4463,7 +4782,7 @@ var RingView = class {
       if (!top.length) return "";
       return `<div class="stats" style="color:${css(mix(tints[q], [255, 255, 255], 0.5))}">${c}</div>` + top.map(([g, v]) => `<div class="genome"><span style="color:${css(bodyColor(world2, v.id))}">${String(v.n).padStart(4)} \xD7</span> <code>${esc2(g)}</code></div>`).join("");
     }).join("");
-    const html = `<div class="name">The Ring</div>
+    const html = `${this.bodyCard(esc2, living)}<div class="name">The Ring</div>
       <div class="stats">tick ${world2.t} \xB7 ${living.length} alive \xB7 ${world2.everLived()} ever lived \xB7 pace ${living.length ? (paceSum / living.length).toFixed(2) : "-"} avg</div>
       <div class="stats" title="${CONFIG.tide > 0 ? `tides: the climates sway ${CONFIG.tide} columns each way and back every ${CONFIG.tidePeriod} ticks` : ""}${CONFIG.tide > 0 && CONFIG.season > 0 ? "; " : ""}${CONFIG.season > 0 ? `the climates turn toward +x, one column every ${CONFIG.season} ticks` : ""}">${CONFIG.tide > 0 && !turn ? `tide: ${s.offset > world2.w / 2 ? s.offset - world2.w : s.offset} columns (of \xB1${CONFIG.tide}), ${(world2.t % CONFIG.tidePeriod / CONFIG.tidePeriod * 100).toFixed(0)}% through a ${CONFIG.tidePeriod.toLocaleString()}-tick cycle` : `season: turned ${s.offset} of ${world2.w} columns${turn ? ` (${(world2.t % turn / turn * 100).toFixed(1)}% of a turn)` : " (still)"}`}</div>
       <div class="stats">plants: ${s.plants.standing} standing of ${s.plants.spots} spots \xB7 fertility ${s.plants.fertility.toFixed(2)} avg</div>
@@ -4476,10 +4795,23 @@ var RingView = class {
       <div class="name" style="margin-top:6px">top body plans by climate</div>${planHtml}
       <div class="stats" style="margin-top:6px">deaths: ${[...deaths.entries()].sort((a, c) => c[1] - a[1]).slice(0, 6).map(([k, n]) => `${esc2(k)} ${n}`).join(" \xB7 ")}</div>
       <div class="stats" style="margin-top:6px;color:#6e7681">tap a body to pick it \xB7 drag to pan (it wraps) \xB7 pinch or +/- to zoom \xB7 WASD/arrows \xB7 tap or drag the strip to jump</div>`;
-    this.panelCache = { html, at: now, t: world2.t, cost: performance.now() - start, world: world2 };
+    this.panelCache = { html, at: now, t: world2.t, cost: performance.now() - start, world: world2, sel: this.selected };
     return html;
   }
 };
+function speciesHtml(c, esc2) {
+  const list = (o) => o ? Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k} ${v.toLocaleString()}`).join(", ") : "";
+  const lines = [
+    `in the watch at tick ${c.t.toLocaleString()}: ${c.n.toLocaleString()} bodies (${(100 * c.share).toFixed(1)}%)${c.climates ? ` \xB7 ${list(c.climates)}` : ""}`,
+    c.surv !== void 0 ? `over a 200-tick replay: ${(100 * c.surv).toFixed(0)}% survived, ${c.births?.toFixed(2)} children a body${c.moved !== void 0 ? `, ${(100 * c.moved).toFixed(0)}% moved` : ""}` : "",
+    c.diet ? `diets: ${list(c.diet)}` : "",
+    c.bites?.length ? `bites: ${c.bites.join("; ")}` : "",
+    c.writes?.length ? `writes: ${c.writes.join("; ")}` : "",
+    c.good?.length ? `does better beside: ${c.good.join(", ")}` : "",
+    c.bad?.length ? `does worse beside: ${c.bad.join(", ")}` : ""
+  ].filter(Boolean);
+  return `${c.note ? `<div class="stats" style="margin-top:2px">${esc2(c.note)}</div>` : ""}${lines.map((l) => `<div class="stats" style="color:#8b949e">${esc2(l)}</div>`).join("")}`;
+}
 
 // src/main.ts
 var SOURCES = { ...BUNDLED };
@@ -4561,6 +4893,16 @@ function newMatch(sources, seed) {
       const cam = (params.get("cam") ?? "").split(",").map(Number);
       ringView = new RingView(canvas2, strip, () => world, () => render(), cam.length === 3 && cam.every(Number.isFinite) ? { x: cam[0], y: cam[1], zoom: cam[2] } : void 0);
       ringView.glyphs = showGlyphsEl.checked;
+      if (BAKE) {
+        const rv = ringView;
+        void fetch(`${BAKE}/species.json`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((c) => {
+          if (c) {
+            rv.cards = c.rows;
+            render();
+          }
+        }).catch(() => {
+        });
+      }
       ringView.ips = showIpEl.checked;
       $("zoom").style.display = "flex";
       $("zoomIn").onclick = () => ringView?.zoomBy(1.25);

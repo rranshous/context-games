@@ -17,7 +17,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { glyphOf } from './sim/glyphs';
 import { readSave } from './readsave';
-import { ringSnapshot } from './sim/dish';
+import { climateOf, ringSnapshot } from './sim/dish';
 import { loadWorld, readHeader } from './sim/save';
 import { CODE, CONFIG, DEBRIS, NONE, Warrior } from './sim/world';
 
@@ -61,6 +61,7 @@ const nameOf = (key: string) => {
 
 const start: Warrior[] = w.living().slice();
 const ring = ringSnapshot(w); // where life is at t0: climates, altitude, protection, diets
+const L0x = new Map<number, number>(start.map((b) => [b.id, b.ipX])); // (where each was at t0, for climate)
 for (const b of start) met.set(b.id, b);
 for (const b of start) plan(b);
 const count = new Map<string, number>();
@@ -398,6 +399,20 @@ const sp = (b: Warrior) => nameOf(plan(b)).split('+')[0];
 const spCount: Tally = new Map(); for (const b of start) bump(spCount, sp(b));
 const spRanked = [...spCount].sort((a, b) => b[1] - a[1]);
 const spRank = new Map(spRanked.map(([k], i) => [k, i]));
+// Each common row (20+ bodies) on its own, for the viewer's species notes: where its bodies were at
+// t0 (climate, altitude level), what they eat, and how they did over the replay.
+type RowStats = { n: number; climates: Record<string, number>; levels: number[]; diet: Record<string, number>; surv: number; births: number; moved: number };
+const rowStats = new Map<string, RowStats>();
+for (const b of start) {
+  const k = sp(b);
+  if ((spCount.get(k) ?? 0) < 20) continue;
+  let r = rowStats.get(k);
+  if (!r) rowStats.set(k, (r = { n: 0, climates: {}, levels: new Array(CONFIG.levels).fill(0), diet: {}, surv: 0, births: 0, moved: 0 }));
+  const L = life.get(b.id)!, c = climateOf(w, L0x.get(b.id)!), t = b.traits, d = !t ? 'none' : t.plants && t.meat ? 'both' : t.meat ? 'meat' : t.plants ? 'plants' : 'none';
+  r.n++; r.climates[c] = (r.climates[c] ?? 0) + 1; r.levels[L.step]++; r.diet[d] = (r.diet[d] ?? 0) + 1;
+  if (b.alive) r.surv++;
+  r.births += L.births; if (L.moved) r.moved++;
+}
 say(); say("## Who's good for whom");
 say('For each pair of the commonest code rows A, B: how B bodies touching an A at t0 did (survived the replay, plus children), against B bodies touching nobody on the same step, of about the same size and pace, with about as many husk cells near. z is the mean difference over a standard error that treats each 64×64 tile as one sample, read as a t with (tiles − 1) degrees of freedom.');
 // Why the matching and the tiles: a calibration on s1 and s2 (2026-11-21) found the plain z gave 3–5× too many
@@ -551,6 +566,7 @@ if (out) {
     species: Object.fromEntries(spRanked.filter(([, n]) => n >= 20)), // bodies by code row, at the start
     steps: { lo: 0, hi: CONFIG.levels - 1, rows: stepRows },
     ring,
+    rows: Object.fromEntries([...rowStats].map(([k, r]) => [k, { ...r, surv: r.surv / r.n, births: r.births / r.n, moved: r.moved / r.n }])),
   }));
   log(`wrote ${out} and ${out.replace(/\.json$/, '.md')}`);
 }

@@ -105,6 +105,8 @@ function newMatch(sources?: string[], seed?: number) {
       const cam = (params.get('cam') ?? '').split(',').map(Number);
       ringView = new RingView(canvas, strip, () => world, () => render(), cam.length === 3 && cam.every(Number.isFinite) ? { x: cam[0], y: cam[1], zoom: cam[2] } : undefined);
       ringView.glyphs = showGlyphsEl.checked;
+      // The watch rounds' notes on each species (code row), if this bake has any.
+      if (BAKE) { const rv = ringView; void fetch(`${BAKE}/species.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((c) => { if (c) { rv.cards = c.rows; render(); } }).catch(() => {}); }
       ringView.ips = showIpEl.checked;
       // Zoom buttons: around the view's middle, a step like the +/- keys.
       $('zoom').style.display = 'flex';

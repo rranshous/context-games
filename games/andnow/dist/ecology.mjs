@@ -3489,6 +3489,7 @@ var nameOf = (key) => {
 };
 var start = w.living().slice();
 var ring = ringSnapshot(w);
+var L0x = new Map(start.map((b) => [b.id, b.ipX]));
 for (const b of start) met.set(b.id, b);
 for (const b of start) plan(b);
 var count = /* @__PURE__ */ new Map();
@@ -3894,6 +3895,21 @@ var spCount = /* @__PURE__ */ new Map();
 for (const b of start) bump(spCount, sp(b));
 var spRanked = [...spCount].sort((a, b) => b[1] - a[1]);
 var spRank = new Map(spRanked.map(([k], i) => [k, i]));
+var rowStats = /* @__PURE__ */ new Map();
+for (const b of start) {
+  const k = sp(b);
+  if ((spCount.get(k) ?? 0) < 20) continue;
+  let r = rowStats.get(k);
+  if (!r) rowStats.set(k, r = { n: 0, climates: {}, levels: new Array(CONFIG.levels).fill(0), diet: {}, surv: 0, births: 0, moved: 0 });
+  const L = life.get(b.id), c = climateOf(w, L0x.get(b.id)), t = b.traits, d = !t ? "none" : t.plants && t.meat ? "both" : t.meat ? "meat" : t.plants ? "plants" : "none";
+  r.n++;
+  r.climates[c] = (r.climates[c] ?? 0) + 1;
+  r.levels[L.step]++;
+  r.diet[d] = (r.diet[d] ?? 0) + 1;
+  if (b.alive) r.surv++;
+  r.births += L.births;
+  if (L.moved) r.moved++;
+}
 say();
 say("## Who's good for whom");
 say("For each pair of the commonest code rows A, B: how B bodies touching an A at t0 did (survived the replay, plus children), against B bodies touching nobody on the same step, of about the same size and pace, with about as many husk cells near. z is the mean difference over a standard error that treats each 64\xD764 tile as one sample, read as a t with (tiles \u2212 1) degrees of freedom.");
@@ -4095,7 +4111,8 @@ if (out) {
     species: Object.fromEntries(spRanked.filter(([, n]) => n >= 20)),
     // bodies by code row, at the start
     steps: { lo: 0, hi: CONFIG.levels - 1, rows: stepRows },
-    ring
+    ring,
+    rows: Object.fromEntries([...rowStats].map(([k, r]) => [k, { ...r, surv: r.surv / r.n, births: r.births / r.n, moved: r.moved / r.n }]))
   }));
   log(`wrote ${out} and ${out.replace(/\.json$/, ".md")}`);
 }
