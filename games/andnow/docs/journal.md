@@ -3394,3 +3394,7 @@ Robby: when I click a body, I was hoping for a model-written description of its 
 - **Two decode phrases fixed.** "scans for the nearest whatever … names" now reads "scans for the nearest thing of a kind set by …", and "toward the that spot" now reads "toward the spot set by …".
 - Checked in Playwright on s4: `MDCL`, `IDCLM` and `C4SDTM` bodies show the description on top. A rare mutant goes straight to the decode.
 - The scheduled watch rounds now write and refresh both paragraphs for each run's top ~8 rows (cron recreated as e1018249).
+
+## Timeline: alive in red, biggest as the grey fill (2026-12-06)
+
+Robby asked for the bake timeline under the board to swap its series. Alive is now the red line and the biggest body is the grey filled area, and the labels read "biggest ≤N" (grey) then "alive ≤N" (red). Checked on s4: the alive line climbs to about 20k after the breakout, over the biggest body's ragged fill (up to 912 cells).

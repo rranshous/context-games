@@ -592,7 +592,7 @@ function sizeTimeline() {
 
 const kfmt = (t: number) => (t >= 1000 ? `${+(t / 1000).toFixed(t % 1000 ? 1 : 0)}k` : String(t));
 
-/** The run at a glance: alive (grey) and the biggest body (red) per checkpoint, and where we are. */
+/** The run at a glance: the biggest body (grey) and alive (red) per checkpoint, and where we are. */
 function renderTimeline() {
   if (!bake || timeline.style.display === 'none') return;
   const g = timeline.getContext('2d')!, W = timeline.width, H = timeline.height, marks = bake.marks;
@@ -605,12 +605,12 @@ function renderTimeline() {
   const top = 14, h = H - top - 2;
   g.beginPath();
   g.moveTo(X(marks[0].t), H - 2);
-  for (const m of marks) g.lineTo(X(m.t), H - 2 - (m.alive / maxAlive) * h);
+  for (const m of marks) g.lineTo(X(m.t), H - 2 - ((m.biggest?.cells ?? 0) / maxBig) * h);
   g.lineTo(X(marks[marks.length - 1].t), H - 2);
   g.fillStyle = '#30363d';
   g.fill();
   g.beginPath();
-  marks.forEach((m, k) => { const y = H - 2 - ((m.biggest?.cells ?? 0) / maxBig) * h; if (k) g.lineTo(X(m.t), y); else g.moveTo(X(m.t), y); });
+  marks.forEach((m, k) => { const y = H - 2 - (m.alive / maxAlive) * h; if (k) g.lineTo(X(m.t), y); else g.moveTo(X(m.t), y); });
   g.strokeStyle = '#ff6b8b';
   g.lineWidth = 1.5;
   g.stroke();
@@ -620,9 +620,9 @@ function renderTimeline() {
   g.font = '11px ui-monospace, Menlo, monospace';
   g.textBaseline = 'top';
   g.fillStyle = '#8b949e';
-  g.fillText(`alive ≤${maxAlive}`, 4, 2);
+  g.fillText(`biggest ≤${maxBig}`, 4, 2);
   g.fillStyle = '#ff6b8b';
-  g.fillText(`biggest ≤${maxBig}`, 4 + g.measureText(`alive ≤${maxAlive}  `).width, 2);
+  g.fillText(`alive ≤${maxAlive}`, 4 + g.measureText(`biggest ≤${maxBig}  `).width, 2);
   g.fillStyle = '#8b949e';
   g.textAlign = 'right';
   g.fillText(kfmt(T), W - 4, 2);

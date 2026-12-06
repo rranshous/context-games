@@ -5437,13 +5437,13 @@ function renderTimeline() {
   const top = 14, h = H - top - 2;
   g.beginPath();
   g.moveTo(X(marks[0].t), H - 2);
-  for (const m of marks) g.lineTo(X(m.t), H - 2 - m.alive / maxAlive * h);
+  for (const m of marks) g.lineTo(X(m.t), H - 2 - (m.biggest?.cells ?? 0) / maxBig * h);
   g.lineTo(X(marks[marks.length - 1].t), H - 2);
   g.fillStyle = "#30363d";
   g.fill();
   g.beginPath();
   marks.forEach((m, k) => {
-    const y = H - 2 - (m.biggest?.cells ?? 0) / maxBig * h;
+    const y = H - 2 - m.alive / maxAlive * h;
     if (k) g.lineTo(X(m.t), y);
     else g.moveTo(X(m.t), y);
   });
@@ -5459,9 +5459,9 @@ function renderTimeline() {
   g.font = "11px ui-monospace, Menlo, monospace";
   g.textBaseline = "top";
   g.fillStyle = "#8b949e";
-  g.fillText(`alive \u2264${maxAlive}`, 4, 2);
+  g.fillText(`biggest \u2264${maxBig}`, 4, 2);
   g.fillStyle = "#ff6b8b";
-  g.fillText(`biggest \u2264${maxBig}`, 4 + g.measureText(`alive \u2264${maxAlive}  `).width, 2);
+  g.fillText(`alive \u2264${maxAlive}`, 4 + g.measureText(`biggest \u2264${maxBig}  `).width, 2);
   g.fillStyle = "#8b949e";
   g.textAlign = "right";
   g.fillText(kfmt(T), W - 4, 2);
