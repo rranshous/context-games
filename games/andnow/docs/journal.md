@@ -3398,3 +3398,17 @@ Robby: when I click a body, I was hoping for a model-written description of its 
 ## Timeline: alive in red, biggest as the grey fill (2026-12-06)
 
 Robby asked for the bake timeline under the board to swap its series. Alive is now the red line and the biggest body is the grey filled area, and the labels read "biggest ≤N" (grey) then "alive ≤N" (red). Checked on s4: the alive line climbs to about 20k after the breakout, over the biggest body's ragged fill (up to 912 cells).
+
+## Ring watch 3 (2026-12-06 evening)
+
+Scans 8:17–8:20pm: s1 t825000 (17,056 alive, 7.9 ticks a second), s2 t9495000 (1,402, 143 a second), s3 t535000 (21,203, 5.8 a second), s4 t970000 (20,075, 6.2 a second). All four bakes are alive. Every climate is held in s1, s3 and s4, with 2,800–7,200 bodies each. s2 is still Temperate only.
+- **s3's split collapsed.** The hot-side `LMDC` replaced the cold-side `CLMD` all round the ring. A sweep of checkpoints with `stories.mjs` shows `CLMD` 7,338 and `LMDC` 5,412 at 380k, `LMDC` ahead by 400k, and `CLMD` down to 801 at 460k and under 20 at 535k. The total stayed around 19–21k throughout. `LMDC` is now 71% of s3, in every climate and at every level.
+- **s4's cold side changed hands.**
+  - `IDCLM` (2,992 at 775k) was gone by 890k, and `DCLM` went from 2,480 to 80.
+  - `CMDL` rose from 1,160 to 4,360 and now holds Frozen (2,406, none in Scorched).
+  - A blind runner laid out `MDCm` (the `CmMD` program) appeared around 830k. It reached 2,683 at 970k, in Temperate at levels 1–3. It has the best survival of s4's big kinds (0.55) and nearly all of it moves.
+  - The hot side, `MDCL`, held at about a third of the run. Armor 6 is now held by 42 bodies.
+- **s1:** a new layout, `LMDCI` (looker loop plus an insulation cell), has 1,441 bodies, nearly all in Barren at levels 2–3. It survives at 0.54, against `CLMD`'s 0.28. Insulation 9 is held by 23 bodies. The biggest body yet is an 831-cell `C[MD` thread.
+- **s2** has grown an insulated grazer, `IC4SDTM` (23.5%): `C4SDTM` with an `I` cell on the loop. 266 of its 330 bodies live at level 1, and it has more children than `C4SDTM`. `C6SDTM` has faded below 20.
+- **Only known:** bites are still a handful and almost all between kin, and starvation rose to 8% of deaths in s1 and s4.
+- Survey: added a follow-up to "Two layouts split the ring". Species descriptions were written for the new rows (`LMDCI`, `MDCm`, `IC4SDTM`, `CGMD`, `GMDC`, `LMGC`, `LGDC` and the husks), and every per-run paragraph was refreshed.

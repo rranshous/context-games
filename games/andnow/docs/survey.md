@@ -459,6 +459,7 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-11-30 | s1 | Sprinters settled step −2 (1 → 15,717 bodies, armor 2 from `xK`); its starving are the new "core crushed" deaths (0.2% → 7.5%) | [Deep sprinters](#deep-sprinters) |
 | 2026-12-03 | s2 | `CmDM`: a young looker line (`m` for `L`, an `xM` foot) climbing 267 → 4,709 by taking step 3, where it survives better (0.52 against 0.41) and has more children than `CLDM` | [`CmDM`](#cmdm-a-looker-with-m-for-l-holding-step-3-s2) |
 | 2026-12-06 | Ring s3, s4 | The looker splits by climate into two layouts: one holds the cold side (insulated, never in Scorched), the other the hot side (armored, never or barely in Frozen); they meet in Temperate and Barren | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
+| 2026-12-06 | Ring s3, s4 | The split didn't hold: s3's hot-side `LMDC` replaced the cold-side `CLMD` ring-wide (380k–500k); s4's cold side changed hands to `CMDL`, and a blind runner `MDCm` took Temperate | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
 
 ## How they interact
 
@@ -640,6 +641,11 @@ Ring watch 2 (2026-12-06). In both runs the looker program (collect, look, move,
 | s4, 775k | `IDCLM` 2,992 (Frozen 1,736, Scorched 0) and `DCLM` 2,480 (Scorched 0) | `MDCL` 4,740: Scorched 2,288, Frozen 5; top plans carry `K` or `KK` |
 
 The two sides have about the same survival and children (s3: 0.28 against 0.31, 0.82 children each). s1 hasn't split: `CLMD` is 65% of the run and lives in all four climates. s4's hot side is new. Scorched held 181 bodies at 575k and 3,209 at 775k, and armor 4 went from 3 bodies to 2,889.
+
+**It didn't last** (watch 3, the same evening):
+- **s3.** `LMDC` spread into the cold side and replaced `CLMD`. It overtook `CLMD` around 400k (7,099 against 5,297), and `CLMD` was down to 417 at 480k and under 20 at 535k. The run's total stayed around 19–21k throughout, so this was a sweep, not a crash. `LMDC` is now 71% of s3, in all four climates.
+- **s4.** The hot side, `MDCL`, held. The cold side changed hands: `IDCLM` fell from 2,992 at 775k to gone by 890k, and `DCLM` from 2,480 to 80. Another layout, `CMDL`, rose from 1,160 to 4,360 and now holds Frozen (2,406). A blind runner, `MDCm`, appeared around 830k and was 13% of the run by 970k, in Temperate at levels 1–3.
+- So a layout marks a lineage, and lineages do sort by climate. But one side can take over the other's ground within about 100k ticks.
 
 ## Method and caveats
 
