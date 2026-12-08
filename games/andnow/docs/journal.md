@@ -3424,3 +3424,15 @@ Scans 8:17–8:20am: s1 t1155000 (18,180 alive), s2 t13795000 (12,527), s3 t7850
 - **s3:** `LMDC` is still 64% of the run everywhere. A blind runner, `mMDC`, rose from 146 to 1,654 in Temperate and Barren at level 1, with 0.81 survival.
 - **s4:** `MDCm` rose to 4,379 and is now in Frozen too. `MCDL` (819, Frozen level 1) is new. The biggest body yet in any run is 1,188 cells, at 1.18M.
 - Species descriptions were added for `mMDC`, `MCDL` and `I`, and the per-run paragraphs refreshed. s2's mirrored biters have no card, since no row of theirs reaches 20 bodies.
+
+## Ring watch 5 (2026-12-08 evening; the rounds of 12-07 evening and 12-08 morning didn't fire)
+
+The session's scheduled rounds stalled: watch 4's write-up was left uncommitted (committed now as cf6eb5c), and two rounds were missed. The bakes and the viewer kept running throughout (uptime 48 days). Scans 5:40–5:46pm: s1 t1885000 (21,541 alive), s2 t14545000 (22,623), s3 t1475000 (21,817), s4 t1875000 (22,486), each at about 5.5 ticks a second now that all four are crowded. All four runs hold every climate.
+- **In all three looker runs, one layout now holds the whole ring.**
+  - s1: `LMDC`, which arose in s1 on its own, went from 4,858 to 14,965 (70%). `LMDCI` fell from 3,958 to 28, and `CLMD`, s1's majority for its first million ticks, is under 20.
+  - s4: the hot-side `MDCL` crossed into Frozen (3,248) and replaced `CMDL`, and is now 43% everywhere. The blind runner `MDCm` (29%) shares Temperate and Barren with it.
+  - s3: `LMDC`, as before.
+  - So the climate splits of watches 2–4 were a stage. `LMDC` won twice, and why that layout wins is an open question. Logged in survey.md.
+- **s2's mirrored biters keep growing:** 13,017 → 22,288 by 14.55M, with level 4 newly full (3,312 bodies). Biting is real and heavy: 70,848 bites and 854 kills in 200 ticks, mostly kin on kin, against about 100 bites in each looker run. Survival stays high (0.51–0.67 at every level). The old grazer `C6SDTM` still holds Temperate's ground (303). The biggest s2 body yet has 944 cells.
+- **Only known, or small:** armor 8 is held in s4 (10 bodies). Giants reach 1,144 cells in s1. Bites in the looker runs are still a handful, among kin.
+- Descriptions were added for s2's commonest biter rows, and every per-run paragraph was refreshed. Most s2 bodies still have no card: few of their rows reach 20 bodies.

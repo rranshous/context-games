@@ -461,6 +461,7 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-12-06 | Ring s3, s4 | The looker splits by climate into two layouts: one holds the cold side (insulated, never in Scorched), the other the hot side (armored, never or barely in Frozen); they meet in Temperate and Barren | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
 | 2026-12-06 | Ring s3, s4 | The split didn't hold: s3's hot-side `LMDC` replaced the cold-side `CLMD` ring-wide (380k–500k); s4's cold side changed hands to `CMDL`, and a blind runner `MDCm` took Temperate | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
 | 2026-12-07 | Ring s2 | After 13M ticks penned in Temperate, s2 broke out through a new lineage of mirrored biters: near-palindrome rows whose IP bounces through them, biting, growing and dividing on each pass; 1,400 → 13,000 bodies in all four climates by 13.8M | [s2 breaks out: mirrored biters](#s2-breaks-out-mirrored-biters) |
+| 2026-12-08 | Ring s1, s3, s4 | In all three looker runs one layout ends up holding the whole ring: `LMDC` in s1 (arose there on its own) and s3, `MDCL` in s4. Climate splits were a stage, not an end | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
 
 ## How they interact
 
@@ -647,6 +648,8 @@ The two sides have about the same survival and children (s3: 0.28 against 0.31, 
 - **s3.** `LMDC` spread into the cold side and replaced `CLMD`. It overtook `CLMD` around 400k (7,099 against 5,297), and `CLMD` was down to 417 at 480k and under 20 at 535k. The run's total stayed around 19–21k throughout, so this was a sweep, not a crash. `LMDC` is now 71% of s3, in all four climates.
 - **s4.** The hot side, `MDCL`, held. The cold side changed hands: `IDCLM` fell from 2,992 at 775k to gone by 890k, and `DCLM` from 2,480 to 80. Another layout, `CMDL`, rose from 1,160 to 4,360 and now holds Frozen (2,406). A blind runner, `MDCm`, appeared around 830k and was 13% of the run by 970k, in Temperate at levels 1–3.
 - So a layout marks a lineage, and lineages do sort by climate. But one side can take over the other's ground within about 100k ticks.
+
+**Then one layout takes everything** (watch 5, 2026-12-08). s1 split late, the other way round: by 1.155M `CLMD` was the hot side and two new layouts, `LMDC` and `LMDCI`, held the cold side. By 1.885M `LMDC` held all four climates (70% of s1), and `CLMD` and `LMDCI` were nearly gone. `LMDC` arose in s1 by itself; runs don't share bodies. In s4 the hot-side `MDCL` crossed into Frozen (3,248) and replaced `CMDL`, and it's now 43% of the run everywhere. So all three looker runs went the same way: a split by climate, then one layout taking the whole ring. Twice the winner was `LMDC`. Whether that layout is better in itself (the cell its `L` looks from, or the order a child inherits) is an open question.
 
 ### s2 breaks out: mirrored biters
 
