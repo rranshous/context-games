@@ -460,6 +460,7 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-12-03 | s2 | `CmDM`: a young looker line (`m` for `L`, an `xM` foot) climbing 267 → 4,709 by taking step 3, where it survives better (0.52 against 0.41) and has more children than `CLDM` | [`CmDM`](#cmdm-a-looker-with-m-for-l-holding-step-3-s2) |
 | 2026-12-06 | Ring s3, s4 | The looker splits by climate into two layouts: one holds the cold side (insulated, never in Scorched), the other the hot side (armored, never or barely in Frozen); they meet in Temperate and Barren | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
 | 2026-12-06 | Ring s3, s4 | The split didn't hold: s3's hot-side `LMDC` replaced the cold-side `CLMD` ring-wide (380k–500k); s4's cold side changed hands to `CMDL`, and a blind runner `MDCm` took Temperate | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
+| 2026-12-07 | Ring s2 | After 13M ticks penned in Temperate, s2 broke out through a new lineage of mirrored biters: near-palindrome rows whose IP bounces through them, biting, growing and dividing on each pass; 1,400 → 13,000 bodies in all four climates by 13.8M | [s2 breaks out: mirrored biters](#s2-breaks-out-mirrored-biters) |
 
 ## How they interact
 
@@ -646,6 +647,16 @@ The two sides have about the same survival and children (s3: 0.28 against 0.31, 
 - **s3.** `LMDC` spread into the cold side and replaced `CLMD`. It overtook `CLMD` around 400k (7,099 against 5,297), and `CLMD` was down to 417 at 480k and under 20 at 535k. The run's total stayed around 19–21k throughout, so this was a sweep, not a crash. `LMDC` is now 71% of s3, in all four climates.
 - **s4.** The hot side, `MDCL`, held. The cold side changed hands: `IDCLM` fell from 2,992 at 775k to gone by 890k, and `DCLM` from 2,480 to 80. Another layout, `CMDL`, rose from 1,160 to 4,360 and now holds Frozen (2,406). A blind runner, `MDCm`, appeared around 830k and was 13% of the run by 970k, in Temperate at levels 1–3.
 - So a layout marks a lineage, and lineages do sort by climate. But one side can take over the other's ground within about 100k ticks.
+
+### s2 breaks out: mirrored biters
+
+Ring watch 4 (2026-12-07 morning). For 13M ticks s2 stayed in Temperate. Its population rose and fell with each 200k-tick tide cycle, between about 300 and 1,700, living on grazers (`C6SDTM`, `C4SDTM`, `IC4SDTM`). At 13.3M it began to climb: 2,081, then 3,497 at 13.5M, 8,692 at 13.7M and 13,017 at 13.8M. By then it held every climate (Temperate 4,347, Frozen 1,333, Barren 5,815, Scorched 1,032) and levels 0–4. The grazers fell below 20 bodies each, and the old `C6SDTM` was down to 87.
+
+![s2's mirrored biters at 13.795M: one-row threads in the air at Frozen's edge, red for meat-only, magenta for both diets](img/survey/ring-s2-mirrors.png)
+
+The new bodies are threads one cell tall, and almost every code row is unique, so the reports' species are no help. `stories.mjs --random` decodes bodies picked evenly through the run. Most have a near-palindrome row with a reverse or turn pair at its middle (`r`, `[[`, `]]`, `<`, `>`), so the IP runs out along the row and back through it mirrored. A typical loop, from `xIxM>D1oDxM5+2GC6=BI[`: divide east twice, step south, grow, eat, bite a spot off the stack, turn back, bite the nearest foreign cell holding a glyph it lacks, eat, grow, step south, divide north and south. Most are blind, and most eat only meat.
+
+This is the Ring's first real predation: 13,966 bites and 183 kills over the 200-tick replay, and 2,125 of 7,890 deaths came within 500 ticks of a bite. Nearly all bites are between bodies of the same lineage. Survival is high for the Ring: 0.64–0.82 over 200 ticks at levels 0–3, against 0.3–0.5 in the looker runs.
 
 ## Method and caveats
 

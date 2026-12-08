@@ -3644,9 +3644,10 @@ var flag = (k, d) => {
 };
 var TOP = Number(flag("--top", "10"));
 var SAMPLE = Number(flag("--sample", "60"));
+var RANDOM = Number(flag("--random", "0"));
 var src = args[0];
 if (!src) {
-  console.log("usage: node dist/stories.mjs <checkpoint.andnow.gz> [--top 10] [--sample 60]");
+  console.log("usage: node dist/stories.mjs <checkpoint.andnow.gz> [--top 10] [--sample 60] [--random N]");
   process.exit(1);
 }
 var world = loadWorld(await readSave(src), true);
@@ -3676,5 +3677,16 @@ ${s.steps.map((t, i) => `  ${i + 1}. ${t.replace(/<\/?b>/g, "`")}`).join("\n")}
   for (const g of [...groups.values()].sort((a, b) => b.n - a.n).slice(0, 3)) console.log(`- ${g.n} of ${seen} sampled:
 ${g.text}`);
   console.log();
+}
+if (RANDOM) {
+  console.log(`## ${RANDOM} bodies picked evenly through the living`);
+  for (let k = 0; k < RANDOM; k++) {
+    const id = living[Math.floor((k + 0.5) * living.length / RANDOM)].id, s = describeBody(world, id);
+    if (!s) continue;
+    console.log(`- ${id}, row ${s.row}, ${world.cellsOf(id).length} cells: loop (${s.heading}) ${s.loop}
+${s.steps.map((t, i) => `  ${i + 1}. ${t.replace(/<\/?b>/g, "`")}`).join("\n")}
+  gist: ${s.gist.join(" \xB7 ")}
+  off the loop: ${s.idle}`);
+  }
 }
 //# sourceMappingURL=stories.mjs.map

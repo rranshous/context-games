@@ -3412,3 +3412,15 @@ Scans 8:17–8:20pm: s1 t825000 (17,056 alive, 7.9 ticks a second), s2 t9495000 
 - **s2** has grown an insulated grazer, `IC4SDTM` (23.5%): `C4SDTM` with an `I` cell on the loop. 266 of its 330 bodies live at level 1, and it has more children than `C4SDTM`. `C6SDTM` has faded below 20.
 - **Only known:** bites are still a handful and almost all between kin, and starvation rose to 8% of deaths in s1 and s4.
 - Survey: added a follow-up to "Two layouts split the ring". Species descriptions were written for the new rows (`LMDCI`, `MDCm`, `IC4SDTM`, `CGMD`, `GMDC`, `LMGC`, `LGDC` and the husks), and every per-run paragraph was refreshed.
+
+## Ring watch 4 (2026-12-07 morning)
+
+Scans 8:17–8:20am: s1 t1155000 (18,180 alive), s2 t13795000 (12,527), s3 t785000 (21,649), s4 t1215000 (21,226). All four bakes are alive.
+- **s2 broke out after 13M ticks in Temperate.** It had cycled with the tides between about 300 and 1,700 bodies since the start. From 13.3M it climbed to 13,017 at 13.8M, in all four climates and levels 0–4. The grazers that held it before fell below 20 each.
+  - The breakout came through a new lineage, mirrored biters: one-row threads with near-palindrome code rows and a turn or reverse pair at the middle, so the IP bounces through the row, biting, growing, eating and dividing on each pass.
+  - It's the Ring's first real predation: 13,966 bites and 183 kills in 200 ticks, mostly between kin, and 2,125 deaths within 500 ticks of a bite.
+  - Rows are nearly all unique, so I added `--random N` to `stories.mjs`, which decodes bodies picked evenly through the run. Logged in survey.md ("s2 breaks out: mirrored biters") with an image.
+- **s1 split at last, the other way round from s3.** `CLMD` fell from 10,039 to 3,691 and is now the hot side (Scorched 2,475, none in Frozen). `LMDC` (new to s1, 4,858) and `LMDCI` (3,958) hold the cold side. So `LMDC` is cold in s1 but was the hot lineage in s3: the layout is a lineage marker, not an adaptation.
+- **s3:** `LMDC` is still 64% of the run everywhere. A blind runner, `mMDC`, rose from 146 to 1,654 in Temperate and Barren at level 1, with 0.81 survival.
+- **s4:** `MDCm` rose to 4,379 and is now in Frozen too. `MCDL` (819, Frozen level 1) is new. The biggest body yet in any run is 1,188 cells, at 1.18M.
+- Species descriptions were added for `mMDC`, `MCDL` and `I`, and the per-run paragraphs refreshed. s2's mirrored biters have no card, since no row of theirs reaches 20 bodies.
