@@ -463,6 +463,7 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-12-07 | Ring s2 | After 13M ticks penned in Temperate, s2 broke out through a new lineage of mirrored biters: near-palindrome rows whose IP bounces through them, biting, growing and dividing on each pass; 1,400 → 13,000 bodies in all four climates by 13.8M | [s2 breaks out: mirrored biters](#s2-breaks-out-mirrored-biters) |
 | 2026-12-08 | Ring s1, s3, s4 | In all three looker runs one layout ends up holding the whole ring: `LMDC` in s1 (arose there on its own) and s3, `MDCL` in s4. Climate splits were a stage, not an end | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
 | 2026-12-08 | Ring s3 | The blind runner `mMDC` rises against the winning looker (146 → 2,407, 81% survival against 27%), and a random walker `TMDC` appears (T aimed at 0, 0 picks a new way each round) | [The Ring](#the-ring) |
+| 2026-12-09 | Ring s2 | Armored mirrored biters: a K at each end of the mirrored row (armor 4) takes the biters into Scorched's heart, which grew from 3,208 to 3,844 bodies; they eat plants as well as the dead | [s2 breaks out](#s2-breaks-out-mirrored-biters) |
 
 ## How they interact
 

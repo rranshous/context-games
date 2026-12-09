@@ -39,9 +39,9 @@ const nameOf = (key: string) => {
   const cells = key ? key.split(';').map((s) => { const [x, y, g] = s.split(','); return { x: +x, y: +y, g }; }) : [];
   const row = cells.filter((c) => c.y === 0).sort((a, b) => a.x - b.x).map((c) => c.g).join('');
   const rest = cells.filter((c) => c.y !== 0).map((c) => c.g).sort().join('');
-  return rest ? `${row}+${rest}` : row || '(fat only)';
+  return rest ? `${row} + ${rest}` : row || '(fat only)';
 };
-const rowOf = (key: string) => nameOf(key).split('+')[0];
+const rowOf = (key: string) => nameOf(key).split(' + ')[0];
 // Is row a what's left of row b after losing cells: its glyphs in b's order, gaps allowed (CMD in CLMD)?
 const partOf = (a: string, b: string) => { let i = 0; for (const g of b) if (g === a[i]) i++; return a !== b && i === a.length; };
 // Kinds the survey already knows, by what's in a code row: most of a round's list is these
@@ -92,7 +92,7 @@ for (const f of files) {
   // Species (code rows) with 1% of the bodies, and risers; plans among the commonest. Counting rows
   // over every body matters: a species can spread over hundreds of plans, none of them common.
   const rows = new Map<string, number>(Object.entries(r.species ?? {}));
-  if (!r.species) for (const p of r.plans) rows.set(p.name.split('+')[0], (rows.get(p.name.split('+')[0]) ?? 0) + p.n);
+  if (!r.species) for (const p of r.plans) rows.set(p.name.split(' + ')[0], (rows.get(p.name.split(' + ')[0]) ?? 0) + p.n);
   // A row that's part of a commoner one (CLD, LD, L beside CLDM) is mostly what's left of it after
   // shedding or a bite: say so, as it's rarely a species of its own.
   const whole = (row: string, n: number) => [...rows].find(([o, m]) => m > n && partOf(row, o))?.[0];
@@ -129,13 +129,13 @@ for (const f of files) {
   }
   // A plan that only has more or fewer of the same off-row glyphs than one seen before (CMDm+BCIMnxxxx
   // beside CMDm+BCIMMnnxxxxx) is the same body with a longer or shorter tail: noted, but not listed.
-  const shape = (name: string) => { const [row, rest = ''] = name.split('+'); return `${row}+${[...new Set(rest)].join('')}`; };
+  const shape = (name: string) => { const [row, rest = ''] = name.split(' + '); return `${row} + ${[...new Set(rest)].join('')}`; };
   const shapes = new Set(Object.keys(ledger.seen).filter((k) => k.startsWith('plan|')).map((k) => shape(k.slice(5))));
   // A husk (no C) is what a starving body's protection holds onto; name the commonest living layout
   // whose code cells it is a part of, since the husk rows follow their parents' layouts.
   const huskOf = (p: Report['plans'][number]) => {
-    if (p.name.split('+')[0].includes('C')) return '';
-    const mine = p.key.split(';'), from = r.plans.find((q) => q.name.split('+')[0].includes('C') && mine.every((c) => q.key.split(';').includes(c)));
+    if (p.name.split(' + ')[0].includes('C')) return '';
+    const mine = p.key.split(';'), from = r.plans.find((q) => q.name.split(' + ')[0].includes('C') && mine.every((c) => q.key.split(';').includes(c)));
     return from ? ` · *a husk of the layout **${from.name}** (${from.n.toLocaleString()}): it follows that layout's numbers*` : '';
   };
   for (const p of r.plans.slice(0, 10)) {
@@ -309,7 +309,7 @@ for (const f of files) {
     never += m.never; all += m.n;
     // Only bodies that lived 100+ ticks count: a plan of short-lived bodies scores high on a few steps.
     // A row without D (CM: a sky sprinter shedding toward death) sprints but never breeds: not a traveller.
-    if (!m.longN || m.longN < 20 || !nameOf(m.key).split('+')[0].includes('D')) continue;
+    if (!m.longN || m.longN < 20 || !nameOf(m.key).split(' + ')[0].includes('D')) continue;
     const speed = m.longNet! / m.longTicks!;
     if (speed > top) { top = speed; best = m; }
   }

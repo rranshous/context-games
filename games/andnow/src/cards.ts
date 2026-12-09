@@ -51,7 +51,7 @@ for (const [seed, f] of newest) {
     }
     const top = <T,>(m: Map<string, T>, score: (v: T) => number, say: (k: string, v: T) => string) =>
       [...m].filter(([, v]) => score(v) >= 10).sort((a, b) => score(b[1]) - score(a[1])).slice(0, 3).map(([k, v]) => say(k, v));
-    cards[row] = {
+    cards[row === '(fat only)' ? '' : row] = {
       t: r.t, n: s.n, share: s.n / r.alive, climates: s.climates, levels: s.levels, diet: s.diet, surv: s.surv, births: s.births, moved: s.moved,
       bites: top(bites, (v) => v[0], (k, v) => `${k === row ? 'its own kind' : k || 'husks'} ${v[0]}× (${v[1]} killed)`),
       writes: top(writes, (v) => v, (k, v) => `${v} glyphs into ${k === row ? 'its own kind' : k || 'husks'}`),

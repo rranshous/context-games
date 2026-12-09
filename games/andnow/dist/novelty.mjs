@@ -20,9 +20,9 @@ var nameOf = (key) => {
   }) : [];
   const row = cells.filter((c) => c.y === 0).sort((a, b) => a.x - b.x).map((c) => c.g).join("");
   const rest = cells.filter((c) => c.y !== 0).map((c) => c.g).sort().join("");
-  return rest ? `${row}+${rest}` : row || "(fat only)";
+  return rest ? `${row} + ${rest}` : row || "(fat only)";
 };
-var rowOf = (key) => nameOf(key).split("+")[0];
+var rowOf = (key) => nameOf(key).split(" + ")[0];
 var partOf = (a, b) => {
   let i = 0;
   for (const g of b) if (g === a[i]) i++;
@@ -64,7 +64,7 @@ for (const f of files) {
   const r = JSON.parse(readFileSync(join(dir, f), "utf8"));
   const where = `s${seed} t${r.t}`;
   const rows = new Map(Object.entries(r.species ?? {}));
-  if (!r.species) for (const p of r.plans) rows.set(p.name.split("+")[0], (rows.get(p.name.split("+")[0]) ?? 0) + p.n);
+  if (!r.species) for (const p of r.plans) rows.set(p.name.split(" + ")[0], (rows.get(p.name.split(" + ")[0]) ?? 0) + p.n);
   const whole = (row, n) => [...rows].find(([o, m]) => m > n && partOf(row, o))?.[0];
   const before = new Map(Object.entries(ledger.records).filter(([k]) => k.startsWith(`s${seed}|row|`) && !k.endsWith("|climb")).map(([k, r2]) => [k.slice(`s${seed}|row|`.length), r2.v]));
   const prevOf = (row) => before.get(row) ?? 0;
@@ -90,13 +90,13 @@ for (const f of files) {
     if (n >= 100 || prev) ledger.records[k] = { v: n, at: where };
   }
   const shape2 = (name) => {
-    const [row, rest = ""] = name.split("+");
-    return `${row}+${[...new Set(rest)].join("")}`;
+    const [row, rest = ""] = name.split(" + ");
+    return `${row} + ${[...new Set(rest)].join("")}`;
   };
   const shapes = new Set(Object.keys(ledger.seen).filter((k) => k.startsWith("plan|")).map((k) => shape2(k.slice(5))));
   const huskOf = (p) => {
-    if (p.name.split("+")[0].includes("C")) return "";
-    const mine = p.key.split(";"), from = r.plans.find((q) => q.name.split("+")[0].includes("C") && mine.every((c) => q.key.split(";").includes(c)));
+    if (p.name.split(" + ")[0].includes("C")) return "";
+    const mine = p.key.split(";"), from = r.plans.find((q) => q.name.split(" + ")[0].includes("C") && mine.every((c) => q.key.split(";").includes(c)));
     return from ? ` \xB7 *a husk of the layout **${from.name}** (${from.n.toLocaleString()}): it follows that layout's numbers*` : "";
   };
   for (const p of r.plans.slice(0, 10)) {
@@ -252,7 +252,7 @@ for (const f of files) {
   for (const m of r.movement) {
     never += m.never;
     all += m.n;
-    if (!m.longN || m.longN < 20 || !nameOf(m.key).split("+")[0].includes("D")) continue;
+    if (!m.longN || m.longN < 20 || !nameOf(m.key).split(" + ")[0].includes("D")) continue;
     const speed = m.longNet / m.longTicks;
     if (speed > top) {
       top = speed;

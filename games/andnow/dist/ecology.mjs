@@ -3485,7 +3485,7 @@ var nameOf = (key) => {
   }) : [];
   const row = cells.filter((c) => c.y === 0).sort((a, b) => a.x - b.x).map((c) => c.g).join("");
   const rest = cells.filter((c) => c.y !== 0).map((c) => c.g).sort().join("");
-  return rest ? `${row}+${rest}` : row || "(fat only)";
+  return rest ? `${row} + ${rest}` : row || "(fat only)";
 };
 var start = w.living().slice();
 var ring = ringSnapshot(w);
@@ -3633,7 +3633,7 @@ wrap("opShift", (orig) => (wr, d) => {
 });
 var life = /* @__PURE__ */ new Map();
 var isHusk = /* @__PURE__ */ new Set();
-for (const b of start) if (!nameOf(plan(b)).split("+")[0].includes("C")) isHusk.add(b.id);
+for (const b of start) if (!nameOf(plan(b)).split(" + ")[0].includes("C")) isHusk.add(b.id);
 var husksNear = (b) => {
   let n = 0;
   for (let y = Math.max(0, b.ipY - 10); y <= Math.min(w.h - 1, b.ipY + 10); y++) for (let x = Math.max(0, b.ipX - 10); x <= Math.min(W - 1, b.ipX + 10); x++) {
@@ -3890,7 +3890,7 @@ for (const b of top(far, 5)) {
   const L = life.get(b.id);
   say(`- ${b.id} (${label(plan(b))}, ${L.c0} cells): ${L.moved} cells moved, net (${L.net[0]}, ${L.net[1]}) \xB7 ${link(b.id)}`);
 }
-var sp = (b) => nameOf(plan(b)).split("+")[0];
+var sp = (b) => nameOf(plan(b)).split(" + ")[0];
 var spCount = /* @__PURE__ */ new Map();
 for (const b of start) bump(spCount, sp(b));
 var spRanked = [...spCount].sort((a, b) => b[1] - a[1]);

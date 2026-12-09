@@ -46,7 +46,7 @@ for (const [seed, f] of newest) {
       else if (x.z <= -3 && x.d <= -0.05) bad.push(who);
     }
     const top = (m, score, say) => [...m].filter(([, v]) => score(v) >= 10).sort((a, b) => score(b[1]) - score(a[1])).slice(0, 3).map(([k, v]) => say(k, v));
-    cards[row] = {
+    cards[row === "(fat only)" ? "" : row] = {
       t: r.t,
       n: s.n,
       share: s.n / r.alive,

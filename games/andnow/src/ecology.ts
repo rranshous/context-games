@@ -56,7 +56,7 @@ const nameOf = (key: string) => {
   const cells = key ? key.split(';').map((s) => { const [x, y, g] = s.split(','); return { x: +x, y: +y, g }; }) : [];
   const row = cells.filter((c) => c.y === 0).sort((a, b) => a.x - b.x).map((c) => c.g).join('');
   const rest = cells.filter((c) => c.y !== 0).map((c) => c.g).sort().join('');
-  return rest ? `${row}+${rest}` : row || '(fat only)';
+  return rest ? `${row} + ${rest}` : row || '(fat only)';
 };
 
 const start: Warrior[] = w.living().slice();
@@ -194,7 +194,7 @@ wrap('opShift', (orig) => (wr, d) => {
 interface Life { step: number; moved: number; net: [number, number]; still: number; births: number; c0: number; food0: number; touch0: Set<number>; pace: number; husks: number; tile: number }
 const life = new Map<number, Life>();
 const isHusk = new Set<number>(); // code row without C
-for (const b of start) if (!nameOf(plan(b)).split('+')[0].includes('C')) isHusk.add(b.id);
+for (const b of start) if (!nameOf(plan(b)).split(' + ')[0].includes('C')) isHusk.add(b.id);
 const husksNear = (b: Warrior) => {
   let n = 0;
   for (let y = Math.max(0, b.ipY - 10); y <= Math.min(w.h - 1, b.ipY + 10); y++) for (let x = Math.max(0, b.ipX - 10); x <= Math.min(W - 1, b.ipX + 10); x++) {
@@ -395,7 +395,7 @@ for (const b of top(far, 5)) { const L = life.get(b.id)!; say(`- ${b.id} (${labe
 // Who's good for whom: survival and births when touching, against the same kind alone on the same step.
 // By code row, not whole plan: the row is what a body does, and whole plans split too finely
 // (s2 has 92,000) for pairs of them to touch often enough to measure.
-const sp = (b: Warrior) => nameOf(plan(b)).split('+')[0];
+const sp = (b: Warrior) => nameOf(plan(b)).split(' + ')[0];
 const spCount: Tally = new Map(); for (const b of start) bump(spCount, sp(b));
 const spRanked = [...spCount].sort((a, b) => b[1] - a[1]);
 const spRank = new Map(spRanked.map(([k], i) => [k, i]));
