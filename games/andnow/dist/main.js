@@ -3824,6 +3824,12 @@ function describeBody(world2, id) {
         }
         case "T": {
           const dy = pop(), dx = pop();
+          if (dx.n !== void 0 && dy.n !== void 0) {
+            const way = dx.n === 0 && dy.n === 0 ? "a random way" : Math.abs(dx.n) >= Math.abs(dy.n) ? DIR[dx.n > 0 ? 0 : 2] : DIR[dy.n > 0 ? 1 : 3];
+            push({ say: way, kind: "dir" });
+            sayIt(g, way === "a random way" ? `turns that into a direction: a random one each time, since both values it aims by are 0` : `turns that into a direction: ${way}`);
+            break;
+          }
           const toward = /way to (that|it)/.test(dx.say + dy.say) ? `the ${dx.say.replace(/^the way to (that )?/, "").replace(/ \(.*/, "")}` : `the spot set by ${dx.say} and ${dy.say}`;
           push({ say: `toward ${toward}`, kind: "dir" });
           sayIt(g, `turns that into a direction: toward ${toward}`);

@@ -91,7 +91,13 @@ export function describeBody(world: World, id: number): BodyStory | null {
         case 'L': { const v = pop(); sayIt(g, `looks ${dirOf(v)}, up to ${CONFIG.sight} cells`); push({ say: 'how far off the thing it saw is', kind: 'dist' }); push({ say: 'what it saw', kind: 'type' }); break; }
         case 'S': { const v = pop(); const what = v.n !== undefined ? THING[v.n] ?? `type ${v.n}` : 'thing'; sayIt(g, `scans for the nearest ${what === 'another body' ? 'body not of its own line' : what.replace(/^an? /, '')}${v.n === undefined ? ` of a kind set by ${v.say}` : ''} it can see`); push({ say: `the way to that ${what.replace(/^an? /, '')} (east–west)` }); push({ say: `the way to it (north–south)` }); push({ say: 'whether it found one', kind: 'found' }); break; }
         case 'R': { pop(); pop(); push({ say: 'the code of a cell it read' }); sayIt(g, 'reads the code of a cell near it'); break; }
-        case 'T': { const dy = pop(), dx = pop(); const toward = /way to (that|it)/.test(dx.say + dy.say) ? `the ${dx.say.replace(/^the way to (that )?/, '').replace(/ \(.*/, '')}` : `the spot set by ${dx.say} and ${dy.say}`; push({ say: `toward ${toward}`, kind: 'dir' }); sayIt(g, `turns that into a direction: toward ${toward}`); break; }
+        case 'T': { const dy = pop(), dx = pop();
+          // (A spot of 0, 0 gives a random way each time; other known numbers give a fixed way.)
+          if (dx.n !== undefined && dy.n !== undefined) {
+            const way = dx.n === 0 && dy.n === 0 ? 'a random way' : Math.abs(dx.n) >= Math.abs(dy.n) ? DIR[dx.n > 0 ? 0 : 2] : DIR[dy.n > 0 ? 1 : 3];
+            push({ say: way, kind: 'dir' }); sayIt(g, way === 'a random way' ? `turns that into a direction: a random one each time, since both values it aims by are 0` : `turns that into a direction: ${way}`); break;
+          }
+          const toward = /way to (that|it)/.test(dx.say + dy.say) ? `the ${dx.say.replace(/^the way to (that )?/, '').replace(/ \(.*/, '')}` : `the spot set by ${dx.say} and ${dy.say}`; push({ say: `toward ${toward}`, kind: 'dir' }); sayIt(g, `turns that into a direction: toward ${toward}`); break; }
         case 'M': { const v = pop(); sayIt(g, `moves its whole body one step ${dirOf(v)}, if the way is clear`); break; }
         case 'A': { const v = pop(); sayIt(g, `oozes: its rearmost cell flows round to its front, ${dirOf(v)}`); break; }
         case 'F': { pop(); pop(); const v = pop(); sayIt(g, `flows one of its cells a step ${dirOf(v)}`); break; }
