@@ -464,6 +464,7 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-12-08 | Ring s1, s3, s4 | In all three looker runs one layout ends up holding the whole ring: `LMDC` in s1 (arose there on its own) and s3, `MDCL` in s4. Climate splits were a stage, not an end | [Two layouts split the ring](#two-layouts-split-the-ring-s3-s4) |
 | 2026-12-08 | Ring s3 | The blind runner `mMDC` rises against the winning looker (146 → 2,407, 81% survival against 27%), and a random walker `TMDC` appears (T aimed at 0, 0 picks a new way each round) | [The Ring](#the-ring) |
 | 2026-12-09 | Ring s2 | Armored mirrored biters: a K at each end of the mirrored row (armor 4) takes the biters into Scorched's heart, which grew from 3,208 to 3,844 bodies; they eat plants as well as the dead | [s2 breaks out](#s2-breaks-out-mirrored-biters) |
+| 2026-12-10 | Ring s2 | A new biter family (`MxIxMxI_GCDd…`, a branch where the older rows turn, 6 insulation) swept the top rows in Barren up high and in Frozen; insulation 6 went from 1.6k to 7.2k bodies, and the armored rows lost part of Scorched | [s2 breaks out](#s2-breaks-out-mirrored-biters) |
 
 ## How they interact
 
