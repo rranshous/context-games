@@ -26,7 +26,7 @@
       position: absolute; pointer-events: none; background: #161b22f0; border: 1px solid #30363d;
       padding: 4px 8px; border-radius: 3px; display: none; white-space: pre; font-size: 12px; z-index: 2;
     }
-    #side { width: 340px; display: flex; flex-direction: column; gap: 12px; }
+    #side { width: clamp(340px, 30vw, 760px); flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
     h1 { font-size: 16px; color: #e6edf3; letter-spacing: 1px; }
     h1 small { color: #6e7681; font-weight: normal; font-size: 12px; }
     .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -104,6 +104,6 @@
     <div id="cards"></div>
     <div id="log"></div>
   </div>
-  <script type="module" src="./dist/main.js?v=27"></script>
+  <script type="module" src="./dist/main.js?v=28"></script>
 </body>
 </html>

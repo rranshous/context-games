@@ -3466,3 +3466,7 @@ Scans 8:17–8:22am: s1 t2620000 (21,454 alive), s2 t15225000 (24,300), s3 t2225
 - **A new biter family swept s2:** rows like `MxIxMxI_GCDdBRCM<`, with a branch (`_`) where the older rows had a plain turn, and 6 insulation. They now hold s2's top rows in Barren's upper levels and in Frozen at levels 1–2. Insulation 6 went from 1,584 to 7,209 bodies. Biting rose to 98,478 bites and 1,271 kills in 200 ticks, still kin on kin. Scorched fell back from 3,878 to 3,279 as the armored rows lost ground.
 - **s2's grazer line changed label:** `C6SDTM` has left the common rows, and `C4SDTM`, a one-glyph mutant that behaves the same, holds Temperate's ground (219, all surviving 200 ticks).
 - **Only known:** armor 8 (12 bodies) is a record for s3. `mMD` husks drifting at 0.309 cells a tick are the fastest in any run. The looker runs are unchanged: `LMDC` holds 70% of s1 and 65% of s3, `MDCL` 45% of s4, and s3's blind runner `mMDC` has levelled off at about 1,780.
+
+## The side panel widens with the window (2026-12-10)
+
+Robby asked for the side panel to use more of a very wide window. `#side` is now `clamp(340px, 30vw, 760px)` instead of a fixed 340 px, and the Ring view's canvas takes the width that's left, measured from the panel. At 2,800 px the panel is 760 px and the view 1,970 px. Sizes are still set once at load, so a window resized later needs a reload, as before.

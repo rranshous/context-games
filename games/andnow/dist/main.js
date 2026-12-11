@@ -4890,7 +4890,8 @@ function newMatch(sources, seed) {
     const strip = $("minimap");
     const narrow = window.innerWidth < 900;
     const stripH = narrow ? 84 : 110;
-    canvas2.width = narrow ? document.documentElement.clientWidth - 26 : Math.max(400, window.innerWidth - 380 - 20);
+    const sideW = $("side").getBoundingClientRect().width;
+    canvas2.width = narrow ? document.documentElement.clientWidth - 26 : Math.max(400, window.innerWidth - sideW - 16 - 32 - 2 - 20);
     canvas2.height = narrow ? Math.round(window.innerHeight * 0.55) : Math.max(300, window.innerHeight - 40 - stripH - 8 - (bake ? 60 : 0));
     strip.width = canvas2.width;
     strip.height = stripH;
