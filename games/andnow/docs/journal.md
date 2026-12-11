@@ -3480,3 +3480,9 @@ Robby asked about s2's giants. The write-up is in survey.md, under "s2's giants:
 - **A 1,500-tick replay** with `log` wrapped, giving cuts, sheds and deaths for the 200+ cell bodies, against a sample of bodies of 30–60 cells.
 
 In short: giants are a side effect of the mirrored loop, which runs `G` twice a round, adding fat at the row's tip. A long thread almost never manages to divide (1.5% of tries), since a whole copy needs a clear strip as long as itself and the tiles are crowded. So the food it can't spend on children becomes more thread. The length then pays: as a net it catches three times the food of smaller bodies. Bites cut it in two again and again (57% of its starting size lost in 1,500 ticks), but the IP's piece lives on, and half the giants outlast the replay, against 10% of mid-sized bodies. They have few children. Still open: whether the run gains from them, and why the looker runs have so few.
+
+## Ring watch 10 (2026-12-10 evening)
+
+Scans 8:24–8:30pm: s1 t2860000 (20,442 alive), s2 t15440000 (24,799), s3 t2455000 (21,590), s4 t2795000 (22,676). All four bakes are alive. They ran at 3–5 ticks a second this hour, slowed by the giant replays, and every climate is held in all four runs. Nothing new in kind.
+- **s2:** the I_G family's branch has become a plain turn (`MxIxMxI>GCDdB…`), and armored versions with a K in the row now hold Scorched (3,850). Biting is at 99,912 bites and 1,647 kills in 200 ticks. The grazer line `C4SDTM` keeps Temperate's ground (158).
+- **Only known:** s1's biggest body yet, and the biggest in any run, is a 1,215-cell `[MDC` thread (1,198×14). The looker runs can make giants too, but this one is 14 rows tall, not one. Insulation 9 (16 bodies) is a record for s3. `mMD` and `MD` husks set drift-speed records in s3 and s4. Looker shares are unchanged: `LMDC` 73% of s1 and 63% of s3, `MDCL` 44% of s4.
