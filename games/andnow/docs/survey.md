@@ -465,6 +465,7 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-12-08 | Ring s3 | The blind runner `mMDC` rises against the winning looker (146 → 2,407, 81% survival against 27%), and a random walker `TMDC` appears (T aimed at 0, 0 picks a new way each round) | [The Ring](#the-ring) |
 | 2026-12-09 | Ring s2 | Armored mirrored biters: a K at each end of the mirrored row (armor 4) takes the biters into Scorched's heart, which grew from 3,208 to 3,844 bodies; they eat plants as well as the dead | [s2 breaks out](#s2-breaks-out-mirrored-biters) |
 | 2026-12-10 | Ring s2 | A new biter family (`MxIxMxI_GCDd…`, a branch where the older rows turn, 6 insulation) swept the top rows in Barren up high and in Frozen; insulation 6 went from 1.6k to 7.2k bodies, and the armored rows lost part of Scorched | [s2 breaks out](#s2-breaks-out-mirrored-biters) |
+| 2026-12-10 | Ring s2 | Giants: fat threads of 200–1,100 cells, since the breakout. The mirrored loop runs `G` twice, a long thread can't fit a full copy beside itself (1.5% of divides work), and its length is a net (3× the food of smaller bodies); cut in two constantly but long-lived | [s2's giants](#s2s-giants-fat-threads-that-cant-divide) |
 
 ## How they interact
 
@@ -663,6 +664,47 @@ Ring watch 4 (2026-12-07 morning). For 13M ticks s2 stayed in Temperate. Its pop
 The new bodies are threads one cell tall, and almost every code row is unique, so the reports' species are no help. `stories.mjs --random` decodes bodies picked evenly through the run. Most have a near-palindrome row with a reverse or turn pair at its middle (`r`, `[[`, `]]`, `<`, `>`), so the IP runs out along the row and back through it mirrored. A typical loop, from `xIxM>D1oDxM5+2GC6=BI[`: divide east twice, step south, grow, eat, bite a spot off the stack, turn back, bite the nearest foreign cell holding a glyph it lacks, eat, grow, step south, divide north and south. Most are blind, and most eat only meat.
 
 This is the Ring's first real predation: 13,966 bites and 183 kills over the 200-tick replay, and 2,125 of 7,890 deaths came within 500 ticks of a bite. Nearly all bites are between bodies of the same lineage. Survival is high for the Ring: 0.64–0.82 over 200 ticks at levels 0–3, against 0.3–0.5 in the looker runs.
+
+### s2's giants: fat threads that can't divide
+
+Robby asked after watch 9 (2026-12-10). s2 is full of giants: threads one cell tall, 200 to 1,100 cells long, almost all fat.
+
+![A 342-cell giant (picked, dashed box) at 15.435M in Scorched, among dozens of other long threads](img/survey/ring-s2-giants.png)
+
+**When.** A census of s2's checkpoints:
+- Until 13.2M, no body ever had more than 152 cells.
+- Giants arrived with the breakout. At 13.6M there were already 353 bodies of 100+ cells and 20 of 200+.
+- Since then the counts hold steady: 700–1,300 bodies of 100+ cells and 10–20 of 200+.
+- The biggest ever is 1,112 cells (14.69M).
+- At each checkpoint the median large body is 85–92% fat and holds 9–14 food per cell, enough to divide. Its median age is 3,000–10,000 ticks. The oldest seen was 57,302.
+
+**How they grow.** It comes from the mirrored biters' loop, the Ring's rules and nothing else:
+- **`G` runs twice a round.** In a near-palindrome row the IP passes `G` on the way out and again on the way back.
+- **`G` always adds at the tip.** It puts a fat cell at the first free spot found by walking from the IP along the row, so a body one cell tall grows as a straight line. That's why the giants are threads.
+- **Fat is cheap.** It burns half a plain cell's upkeep and raises the store by 16 instead of 4, so a fat thread can hold far more food than its cells cost.
+- **`G` adds a cell whenever the store allows.** It needs cells < max size, so every meal a body can't spend on a child becomes more thread.
+
+**Why they don't divide.** In a 2,000-tick replay from 15.435M, the 15 bodies of 200+ cells tried to divide 401 times and managed 6 (1.5%). Bodies under 60 cells managed 3.8%. The giants' failures:
+- 46%: their 64×64 tile already held 24 bodies.
+- 35%: there was no room for the copy. A divide copies the whole body one cell beyond itself, so a 300-cell thread needs a clear 300-cell strip beside it. For small bodies this was only 12% of failures.
+- 17%: not enough food stored.
+
+Some giant rows have lost `D` from the loop altogether, such as the 342-cell `MxKxMxI>GCB[B!`, whose loop is `> G C B [ [ B C G`. Once a body is long, food it can't turn into children turns into length.
+
+**Why being a giant pays.** `C` eats every plant or dead cell touching the body, and a long thread touches a lot. In a 600-tick replay:
+- A 200+ cell body ran `C` only 0.04 times a tick, since it's slow.
+- But each `C` found food 39% of the time, against 12–16% for smaller bodies.
+- So it took 7.8 food a tick, three times what bodies of 30–200 cells take.
+- What it catches is dead cells (bitten kin, cut-off pieces, the dead sinking past) and, for rows that digest them, plants. Which of those matters most isn't measured.
+
+**Their fate.** A thread is easy to cut:
+- In a 1,500-tick replay, 11 of the 14 giants were bitten in two.
+- Together they lost 57% of their starting size to pieces cut off from the IP's side. Those pieces become debris, which is food for others.
+- But the IP's piece lives on: half the giants survived the 1,500 ticks, against 10% of bodies of 30–60 cells.
+- The giants that died starved (3), froze (3) or had their core bitten (1).
+- They have few children (6 in the 2,000-tick replay), so each giant is mostly a dead end: a long-lived, food-catching store that the colony keeps biting pieces off. Whether the run as a whole gains from them (the cut-off debris feeding the small biters) isn't measured.
+
+**Open:** why s2 has so many more than the looker runs. Those have had big threads too, such as a 1,170-cell `]MDC` in s1, but no census of them has been run.
 
 ## Method and caveats
 

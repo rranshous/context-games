@@ -3470,3 +3470,13 @@ Scans 8:17–8:22am: s1 t2620000 (21,454 alive), s2 t15225000 (24,300), s3 t2225
 ## The side panel widens with the window (2026-12-10)
 
 Robby asked for the side panel to use more of a very wide window. `#side` is now `clamp(340px, 30vw, 760px)` instead of a fixed 340 px, and the Ring view's canvas takes the width that's left, measured from the panel. At 2,800 px the panel is 760 px and the view 1,970 px. Sizes are still set once at load, so a window resized later needs a reload, as before.
+
+## s2's giants (2026-12-10)
+
+Robby asked about s2's giants. The write-up is in survey.md, under "s2's giants: fat threads that can't divide". The method was a set of one-off scripts in the session scratchpad, built with esbuild against src/, each loading a checkpoint:
+- **A census** of 18 checkpoints from 12M to 15.3M: bodies of 100+, 200+ and 500+ cells, height, fat share, food store per cell, age.
+- **A 2,000-tick replay** from 15.435M with `opDivide` and `opGrow` wrapped, to tell why each divide failed: food store under 3× its cells, a crowded tile, or no room for the copy.
+- **A 600-tick replay** with `opCollect` wrapped, giving food per `C` by body size.
+- **A 1,500-tick replay** with `log` wrapped, giving cuts, sheds and deaths for the 200+ cell bodies, against a sample of bodies of 30–60 cells.
+
+In short: giants are a side effect of the mirrored loop, which runs `G` twice a round, adding fat at the row's tip. A long thread almost never manages to divide (1.5% of tries), since a whole copy needs a clear strip as long as itself and the tiles are crowded. So the food it can't spend on children becomes more thread. The length then pays: as a net it catches three times the food of smaller bodies. Bites cut it in two again and again (57% of its starting size lost in 1,500 ticks), but the IP's piece lives on, and half the giants outlast the replay, against 10% of mid-sized bodies. They have few children. Still open: whether the run gains from them, and why the looker runs have so few.
