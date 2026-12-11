@@ -3486,3 +3486,11 @@ In short: giants are a side effect of the mirrored loop, which runs `G` twice a 
 Scans 8:24–8:30pm: s1 t2860000 (20,442 alive), s2 t15440000 (24,799), s3 t2455000 (21,590), s4 t2795000 (22,676). All four bakes are alive. They ran at 3–5 ticks a second this hour, slowed by the giant replays, and every climate is held in all four runs. Nothing new in kind.
 - **s2:** the I_G family's branch has become a plain turn (`MxIxMxI>GCDdB…`), and armored versions with a K in the row now hold Scorched (3,850). Biting is at 99,912 bites and 1,647 kills in 200 ticks. The grazer line `C4SDTM` keeps Temperate's ground (158).
 - **Only known:** s1's biggest body yet, and the biggest in any run, is a 1,215-cell `[MDC` thread (1,198×14). The looker runs can make giants too, but this one is 14 rows tall, not one. Insulation 9 (16 bodies) is a record for s3. `mMD` and `MD` husks set drift-speed records in s3 and s4. Looker shares are unchanged: `LMDC` 73% of s1 and 63% of s3, `MDCL` 44% of s4.
+
+## Ring watch 11 (2026-12-11 morning)
+
+Scans 8:17–8:22am: s1 t3100000 (20,589 alive), s2 t15650000 (25,092), s3 t2690000 (21,541), s4 t3020000 (22,789). All four bakes are alive at 5–5.7 ticks a second. Every climate is held in all four runs, Temperate and Barren most.
+
+- **s2:** the I> family turned over again. The new top biter, `MxIxMxI>GDCdBCRM]` (243), buds before it eats (`G D C`) and turns right twice at the row's end to come back; it holds Barren. A blind `r` version (`MxIxMxIrGDCdBC=M]`, 156) holds Frozen, and an armored blind one (`MxKxMxI>GCDdB=CM<`, 93) joins Scorched. Biting eased a little: 93,930 bites and 1,400 kills in 200 ticks (from 99,912 and 1,647). The grazer line `C4SDTM` (252) is now the run's most common row. Giants go on: 29 flagged this round, 227–455 cells, nearly all one-row threads.
+- **Only known:** insulation 11 in s1 (11 bodies), a first for that run. s3's `mMDC` fell from about 1,760 to 1,040. s4's `MDCm` rose to 30%. The looker runs' giants are thick: 551–704 cells, 8–17 rows tall.
+- Notes: general ones for the new s2 rows, `MDC`, `DCm` and `MGCL`; every run's top rows refreshed.
