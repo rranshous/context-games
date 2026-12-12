@@ -3494,3 +3494,12 @@ Scans 8:17–8:22am: s1 t3100000 (20,589 alive), s2 t15650000 (25,092), s3 t2690
 - **s2:** the I> family turned over again. The new top biter, `MxIxMxI>GDCdBCRM]` (243), buds before it eats (`G D C`) and turns right twice at the row's end to come back; it holds Barren. A blind `r` version (`MxIxMxIrGDCdBC=M]`, 156) holds Frozen, and an armored blind one (`MxKxMxI>GCDdB=CM<`, 93) joins Scorched. Biting eased a little: 93,930 bites and 1,400 kills in 200 ticks (from 99,912 and 1,647). The grazer line `C4SDTM` (252) is now the run's most common row. Giants go on: 29 flagged this round, 227–455 cells, nearly all one-row threads.
 - **Only known:** insulation 11 in s1 (11 bodies), a first for that run. s3's `mMDC` fell from about 1,760 to 1,040. s4's `MDCm` rose to 30%. The looker runs' giants are thick: 551–704 cells, 8–17 rows tall.
 - Notes: general ones for the new s2 rows, `MDC`, `DCm` and `MGCL`; every run's top rows refreshed.
+
+## Ring watch 12 (2026-12-11 evening)
+
+Scans 8:17–8:22pm: s1 t3345000 (21,275 alive), s2 t15865000 (25,294), s3 t2930000 (21,595), s4 t3245000 (22,479). All four bakes are alive at 4.9–5.6 ticks a second. Every climate is held in all four runs, Temperate and Barren most.
+
+- **s2:** the I> biters turned over again, and this time the run swung to meat. The new rows mostly digest only the dead: meat-only bodies went from 8,295 to 18,271 and both-diet ones from 13,672 to 3,609 (s2's mix has swung between the two since 12-08, but never this far). One new branch has a `'` where the outward bite was, so it bites only on the way back; it carries 30–45 fat cells, moves slowly and lives high (levels 3–4) in Barren. A blind one (`…BCMe[`) holds Frozen's ground and bites its own kind most (18 kills). Bites are steady at 101,480, kills 1,579. The grazer line `C4SDTM` rose to 394.
+- **s3:** an armored `LMDCI` (K off the loop) rose from 27 to 1,062, almost all low in Scorched. It breeds fast, and 19% survive.
+- **Only known:** insulation 20 held by one body each in s3 and s4, the highest yet. 41 giants flagged across the runs, up to 573 cells; one in s1 (`GM5C`, 545 cells) is a thread standing up, 7 wide and 534 tall.
+- Notes: general ones for the eight new s2 rows; every run's top rows refreshed. A stuck wait (`pgrep -f` matching its own shell) cost ten minutes; I killed it by PID.
