@@ -3503,3 +3503,13 @@ Scans 8:17–8:22pm: s1 t3345000 (21,275 alive), s2 t15865000 (25,294), s3 t2930
 - **s3:** an armored `LMDCI` (K off the loop) rose from 27 to 1,062, almost all low in Scorched. It breeds fast, and 19% survive.
 - **Only known:** insulation 20 held by one body each in s3 and s4, the highest yet. 41 giants flagged across the runs, up to 573 cells; one in s1 (`GM5C`, 545 cells) is a thread standing up, 7 wide and 534 tall.
 - Notes: general ones for the eight new s2 rows; every run's top rows refreshed. A stuck wait (`pgrep -f` matching its own shell) cost ten minutes; I killed it by PID.
+
+## Ring watch 13 (2026-12-12 morning)
+
+Scans 8:17–8:22am: s1 t3580000 (21,217 alive), s2 t16080000 (25,523), s3 t3165000 (22,046), s4 t3480000 (22,511). All four bakes are alive at 4.9–5.5 ticks a second. Every climate is held in all four runs, Temperate and Barren most.
+
+- **s1:** the blind runner `mMDC`, s3's answer to the looker, has arisen in s1 on its own: 481 → 1,591, nearly all in Temperate, 74% surviving against the looker's 26%. `LMDC` slipped from 71% to 66%. Logged in the survey.
+- **s2:** the biters turned over again. A new branch starts its row with insulation (`IxIxMxM…`) and steps before it reads; it eats only meat and holds Frozen and high Barren. Two armored rows with an `r` end hold Scorched. Bites 98,427, kills 1,655. A 921-cell one-row thread is the longest thread yet.
+- **s3:** the armored `LMDCI` keeps rising (1,548, mostly low in Scorched); `mMDC` spread into Barren (279).
+- **s4:** the grazer line now runs as `CsSDTM` (119), a mutant of its `C4SDTM`, nothing new in kind. An 836-cell thread stands upright (5×820).
+- **Only known:** insulation 10 held by 55 bodies in s1; s2's fastest walker yet (`KxIxMxM>GDCdBMx1<`, 0.133 cells a tick).
