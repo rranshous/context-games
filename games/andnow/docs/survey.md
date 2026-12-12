@@ -703,7 +703,12 @@ Some giant rows have lost `D` from the loop altogether, such as the 342-cell `Mx
 - Together they lost 57% of their starting size to pieces cut off from the IP's side. Those pieces become debris, which is food for others.
 - But the IP's piece lives on: half the giants survived the 1,500 ticks, against 10% of bodies of 30–60 cells.
 - The giants that died starved (3), froze (3) or had their core bitten (1).
-- They have few children (6 in the 2,000-tick replay), so each giant is mostly a dead end: a long-lived, food-catching store that the colony keeps biting pieces off. Whether the run as a whole gains from them (the cut-off debris feeding the small biters) isn't measured.
+- They have few children (6 in the 2,000-tick replay), so each giant is mostly a dead end: a long-lived, food-catching store that the colony keeps biting pieces off.
+- **Measured (2026-12-12): a small pantry.** Two 2,000-tick replays (from 15.45M, with 86 bodies of 150+ cells, and from 16.08M, with 59) tagged every dead cell by where it came from and followed it as it sank until something ate it:
+  - Giants' pieces do get eaten: 94–95% of them, the same as everyone else's dead cells. Bodies of 30–149 cells eat 78% of them, small ones 14%, other giants 5%, and the giant itself only 2%.
+  - But the giants feed s2 very little. They hold 1.0–1.4% of the run's living cells and leave only 0.3–0.5% of its dead cells (9,700–12,700 of 2.8–3.0 million in 2,000 ticks), and they take about a quarter of a percent of its bites (2,000–2,600). For their size they're bitten less, not more.
+  - Most of s2's food is everyone biting everyone: about 1.3–1.4 million cells bitten off in 2,000 ticks, and about a fifth of those eaten by the body whose bite cut them off. Almost every eater is the same lineage as what it eats; at this point s2 is practically one lineage, biting itself.
+  - So a giant is more a dead end than a store: food goes in and comes back out slowly.
 
 **Open:** why s2 has so many more than the looker runs. Those have had big threads too, such as a 1,170-cell `]MDC` in s1, but no census of them has been run.
 

@@ -3513,3 +3513,12 @@ Scans 8:17–8:22am: s1 t3580000 (21,217 alive), s2 t16080000 (25,523), s3 t3165
 - **s3:** the armored `LMDCI` keeps rising (1,548, mostly low in Scorched); `mMDC` spread into Barren (279).
 - **s4:** the grazer line now runs as `CsSDTM` (119), a mutant of its `C4SDTM`, nothing new in kind. An 836-cell thread stands upright (5×820).
 - **Only known:** insulation 10 held by 55 bodies in s1; s2's fastest walker yet (`KxIxMxM>GDCdBMx1<`, 0.133 cells a tick).
+
+## Who eats the giants' pieces? (2026-12-12)
+
+Robby liked "a long-lived food store that the others keep biting pieces off" and asked to check it. A replay script (scratch `pieces.ts`) wraps `toDebris`, `destroy`, `die`, `sink`, `setOwner`, `opCollect` and `opBombAt` on the instance: every dead cell made during the replay is tagged with its source (a body of 150+ cells or not) and cause (bitten off, cut off by cold or heat, death), the tag follows the cell as it sinks, and a removal inside `opCollect` credits the eater. Two 2,000-tick runs, from s2 t15450000 and t16080000.
+
+- Giants' pieces are eaten as reliably as anyone's (94–95%), mostly by bodies of 30–149 cells (78%); the giant itself takes back 2%.
+- But they're a small pantry: 1.0–1.4% of living cells, 0.3–0.5% of the dead cells made, about 0.25% of bites. They're bitten less than their size would suggest.
+- The run eats itself: 1.3–1.4M cells bitten off per 2,000 ticks, a fifth eaten straight back by the biter. Every eater was the same lineage as its food (s2 is one lineage now), so the "kin" split in the script told nothing.
+- Survey's giants section updated: the "food store" is true in kind, small in size.
