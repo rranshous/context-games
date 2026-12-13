@@ -657,6 +657,17 @@ The two sides have about the same survival and children (s3: 0.28 against 0.31, 
 
 **Then one layout takes everything** (watch 5, 2026-12-08). s1 split late, the other way round: by 1.155M `CLMD` was the hot side and two new layouts, `LMDC` and `LMDCI`, held the cold side. By 1.885M `LMDC` held all four climates (70% of s1), and `CLMD` and `LMDCI` were nearly gone. `LMDC` arose in s1 by itself; runs don't share bodies. In s4 the hot-side `MDCL` crossed into Frozen (3,248) and replaced `CMDL`, and it's now 43% of the run everywhere. So all three looker runs went the same way: a split by climate, then one layout taking the whole ring. Twice the winner was `LMDC`. Whether that layout is better in itself (the cell its `L` looks from, or the order a child inherits) is an open question.
 
+### The lookers live about 20 ticks: a death engine (s1, s3, s4)
+
+*Found 2026-12-13 (journal: "The lookers' death engine").*
+
+The looker rows that fill s1, s3 and s4 (`LMDC`, `MDCL`, `LMDCI`) aren't settlers. Followed from birth, a looker lives a median of 24 ticks in s1 and 26 in s3: 18–20 in Frozen and Scorched, about 80 in Barren and Temperate. It has its first child at about 7 ticks and dies about 13 ticks after its last, with 1.1 children each. s1 bred 107,801 of them in 400 ticks, in a run of 21,000 bodies.
+- **They feed where they can't live.** Most of their meals are eaten at need 5–8, high in Frozen and Scorched, where a looker (at most insulation 4) is 3 or more levels short.
+- **One dead cell fills a looker there.** Food is worth 2·10^need where it's eaten: at need 7, 20 million against a store of about 116. So a looker eats once and divides, its children die within a few ticks, and their cells feed the next ones. About half of what they eat is other lookers' dead, the rest other kinds'.
+- **What holds it back is crowding** (24 bodies to a tile), not food.
+- **In Barren, the same thing, slowly.** There the dead are worth only 10–100, so a looker lasts a few hundred ticks. It divides, starves, sheds its loop and its insulation (in a thin body the plain cells hold it together, so the `I` goes early), and then freezes: the Climb's "[it's hunger](#why-they-die-of-cold-its-hunger)" again.
+- **Who really lives:** the blind runner `mMDC`, at about 470–570 ticks, and s2's biters, which barely turn over.
+
 ### s2 breaks out: mirrored biters
 
 Ring watch 4 (2026-12-07 morning). For 13M ticks s2 stayed in Temperate. Its population rose and fell with each 200k-tick tide cycle, between about 300 and 1,700, living on grazers (`C6SDTM`, `C4SDTM`, `IC4SDTM`). At 13.3M it began to climb: 2,081, then 3,497 at 13.5M, 8,692 at 13.7M and 13,017 at 13.8M. By then it held every climate (Temperate 4,347, Frozen 1,333, Barren 5,815, Scorched 1,032) and levels 0–4. The grazers fell below 20 bodies each, and the old `C6SDTM` was down to 87.
