@@ -3531,3 +3531,12 @@ Scans 8:17–8:22pm: s1 t3810000 (20,708 alive), s2 t16285000 (25,638), s3 t3390
 - **s2:** another turnover. The armored rows now have `]` after the I, so a double right turn sits at each end of the row (five of the top eight, mostly in Scorched); the `I_` branch is back in Frozen (`MxIxMxI_GDCdBMx1r`, 235, the top biter); and a K-for-I mutant (armor 2, insulation 4) lives at the very top of Temperate. Bites 98,681, kills 1,619, steady.
 - **s3:** armored `LMDCI` keeps climbing (2,256, 10% of the run) and has reached Frozen (539); `LMDC` is down to 56%.
 - **Only known:** the biggest body in any run, s1's 1,309-cell `^MDC` thread (1,291×14), and s3's biggest yet (1,213, `[MDC`). Both are 11–14 rows tall.
+
+## Ring watch 15 (2026-12-13 morning)
+
+Scans 8:17–8:22am: s1 t4040000 (20,923 alive), s2 t16495000 (26,057), s3 t3625000 (21,754), s4 t3925000 (22,599). All four bakes are alive at 4.8–5.6 ticks a second. Every climate is held in all four runs, Temperate and Barren most.
+
+- **s1:** two new lookers with a spare step hold Barren: `LMDXC` (277, levels 1–2, 76% survive against the plain looker's 24%) and `LMD_C` (188, level 3). `LMDXC`'s X never swaps anything: a 200-tick replay of all 277 saw 17,931 tries, every one 0, 0 with 0, 0, all failing. `LMDC` is down to 61%.
+- **s2:** another turnover, back to biters that eat plants too. The top two rows are new: an armored `MxKxMxI>…M]` (453, Scorched and Temperate) and an `I_` row with two left turns at the end (419, Barren and Frozen, levels 2–4). An `IxKx` row has both armor 4 and insulation 4 and lives at the top of Temperate. Bites 105,229, kills 1,613. s2's fastest walker yet: `MxIxMxI_GDCdBCR`, 0.184 cells a tick.
+- **s3:** armored `LMDCI` keeps climbing (2,745, 13%), now as much in Frozen (1,027) as in Scorched (1,298); `LMDC` 53%.
+- **Only known:** s4's first armor 9 (11 bodies) and insulation 9 (15); `C6SDTM` in s4's top 10 (155), a one-glyph cousin of its grazer line.
