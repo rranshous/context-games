@@ -3522,3 +3522,12 @@ Robby liked "a long-lived food store that the others keep biting pieces off" and
 - But they're a small pantry: 1.0–1.4% of living cells, 0.3–0.5% of the dead cells made, about 0.25% of bites. They're bitten less than their size would suggest.
 - The run eats itself: 1.3–1.4M cells bitten off per 2,000 ticks, a fifth eaten straight back by the biter. Every eater was the same lineage as its food (s2 is one lineage now), so the "kin" split in the script told nothing.
 - Survey's giants section updated: the "food store" is true in kind, small in size.
+
+## Ring watch 14 (2026-12-12 evening)
+
+Scans 8:17–8:22pm: s1 t3810000 (20,708 alive), s2 t16285000 (25,638), s3 t3390000 (21,907), s4 t3700000 (22,213). All four bakes are alive at 4.7–5.3 ticks a second. Every climate is held in all four runs, Temperate and Barren most.
+
+- **s1:** after `mMDC`, the random walker `TMDC` has arisen on its own too (605, mostly level 3 in Temperate and Barren): s1 is retracing s3's pair of challengers to the looker. Logged in the survey. `mMDC` eased to 1,008.
+- **s2:** another turnover. The armored rows now have `]` after the I, so a double right turn sits at each end of the row (five of the top eight, mostly in Scorched); the `I_` branch is back in Frozen (`MxIxMxI_GDCdBMx1r`, 235, the top biter); and a K-for-I mutant (armor 2, insulation 4) lives at the very top of Temperate. Bites 98,681, kills 1,619, steady.
+- **s3:** armored `LMDCI` keeps climbing (2,256, 10% of the run) and has reached Frozen (539); `LMDC` is down to 56%.
+- **Only known:** the biggest body in any run, s1's 1,309-cell `^MDC` thread (1,291×14), and s3's biggest yet (1,213, `[MDC`). Both are 11–14 rows tall.

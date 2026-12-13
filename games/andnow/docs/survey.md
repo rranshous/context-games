@@ -467,6 +467,7 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-12-10 | Ring s2 | A new biter family (`MxIxMxI_GCDd…`, a branch where the older rows turn, 6 insulation) swept the top rows in Barren up high and in Frozen; insulation 6 went from 1.6k to 7.2k bodies, and the armored rows lost part of Scorched | [s2 breaks out](#s2-breaks-out-mirrored-biters) |
 | 2026-12-10 | Ring s2 | Giants: fat threads of 200–1,100 cells, since the breakout. The mirrored loop runs `G` twice, a long thread can't fit a full copy beside itself (1.5% of divides work), and its length is a net (3× the food of smaller bodies); cut in two constantly but long-lived | [s2's giants](#s2s-giants-fat-threads-that-cant-divide) |
 | 2026-12-12 | Ring s1 | The blind runner `mMDC` arises on its own in s1 too, against s1's winning looker `LMDC` (481 → 1,591 between 3.345M and 3.58M, 74% survival against 26%), in Temperate at levels 0–2, as it did in s3 | [The Ring](#the-ring) |
+| 2026-12-12 | Ring s1 | The random walker `TMDC` arises on its own in s1 as well, as it did in s3 beside `mMDC`: 605 bodies at 3.81M, in Temperate and Barren, most at level 3, 52% survival | [The Ring](#the-ring) |
 
 ## How they interact
 
