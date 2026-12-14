@@ -468,6 +468,8 @@ New forms and behaviours, as they turn up. Each gets a write-up in its section a
 | 2026-12-10 | Ring s2 | Giants: fat threads of 200–1,100 cells, since the breakout. The mirrored loop runs `G` twice, a long thread can't fit a full copy beside itself (1.5% of divides work), and its length is a net (3× the food of smaller bodies); cut in two constantly but long-lived | [s2's giants](#s2s-giants-fat-threads-that-cant-divide) |
 | 2026-12-12 | Ring s1 | The blind runner `mMDC` arises on its own in s1 too, against s1's winning looker `LMDC` (481 → 1,591 between 3.345M and 3.58M, 74% survival against 26%), in Temperate at levels 0–2, as it did in s3 | [The Ring](#the-ring) |
 | 2026-12-12 | Ring s1 | The random walker `TMDC` arises on its own in s1 as well, as it did in s3 beside `mMDC`: 605 bodies at 3.81M, in Temperate and Barren, most at level 3, 52% survival | [The Ring](#the-ring) |
+| 2026-12-13 | Ring s1, s3, s4 | The lookers live about 20 ticks: a standing wave of births and deaths high in Frozen and Scorched, fed by the dead there at 10^need richness; held back by crowding, not food | [Death engine](#the-lookers-live-about-20-ticks-a-death-engine-s1-s3-s4) |
+| 2026-12-13 | Ring s1, s3, s4 | Doubler knots: an `I` or `K` with `x` on two to four sides counts ×4 to ×16. Lookers with insulation 10–20 or armor 12–20 from 3–4 protection cells; ×4 knots protect 94% of the bodies at need 5+ | [Death engine](#the-lookers-live-about-20-ticks-a-death-engine-s1-s3-s4) |
 
 ## How they interact
 
@@ -662,7 +664,7 @@ The two sides have about the same survival and children (s3: 0.28 against 0.31, 
 *Found 2026-12-13 (journal: "The lookers' death engine").*
 
 The looker rows that fill s1, s3 and s4 (`LMDC`, `MDCL`, `LMDCI`) aren't settlers. Followed from birth, a looker lives a median of 24 ticks in s1 and 26 in s3: 18–20 in Frozen and Scorched, about 80 in Barren and Temperate. It has its first child at about 7 ticks and dies about 13 ticks after its last, with 1.1 children each. s1 bred 107,801 of them in 400 ticks, in a run of 21,000 bodies.
-- **They feed where they can't live.** Most of their meals are eaten at need 5–8, high in Frozen and Scorched, where a looker (at most insulation 4) is 3 or more levels short.
+- **They feed where they can't stay.** Most of their meals are eaten at need 5–8, high in Frozen and Scorched. Most lookers there can stand the cold: an `I` (or `K`) with an `x` on each side counts ×4, so 94% of the bodies at need 5+ are fully protected. What they can't stand is the upkeep, 2^need a cell a tick, which empties a full store within a few dozen ticks. 4,144 of 4,171 protected lookers followed in s1 lost their first cell to starvation shedding, most often the `C` at the far end of their code row, so they can't eat again. Then the knot goes and they freeze (corrected in watch 16).
 - **One dead cell fills a looker there.** Food is worth 2·10^need where it's eaten: at need 7, 20 million against a store of about 116. So a looker eats once and divides, its children die within a few ticks, and their cells feed the next ones. About half of what they eat is other lookers' dead, the rest other kinds'.
 - **What holds it back is crowding** (24 bodies to a tile), not food.
 - **In Barren, the same thing, slowly.** There the dead are worth only 10–100, so a looker lasts a few hundred ticks. It divides, starves, sheds its loop and its insulation (in a thin body the plain cells hold it together, so the `I` goes early), and then freezes: the Climb's "[it's hunger](#why-they-die-of-cold-its-hunger)" again.
